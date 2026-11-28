@@ -86,6 +86,8 @@ PRON = [
     (r"\bBluetooth\b", "Blutús"), (r"\bHot Wheels\b", "Jot Uíls"), (r"\bMarsha Blackburn\b", "Másha Blákbern"), (r"\bRichard Blumenthal\b", "Ríchard Blúmental"),
     (r"\bCommon Sense Media\b", "Cómon Sens Mídia"), (r"\bAndrew Gounardes\b", "Ándru Gunárdes"), (r"\bKathy Hochul\b", "Káthi Jókol"),
     (r"\bGPT-4o\b", "yi pi ti cuatro o"),
+    (r"\bPython\b", "Páiton"), (r"\bRust\b", "Rast"), (r"98 %", "noventa y ocho por ciento"), (r"70 %", "setenta por ciento"),
+    (r"80 %", "ochenta por ciento"), (r"más de 100 ", "más de cien "), (r"abril de 2026", "abril de dos mil veintiséis"),
     (r"«|»|\"", ""),
 ]
 
