@@ -360,7 +360,7 @@ def sc_list(ctx, L, sc, t, dur):
             on = (hl is None) or (hl == i)
             col = C["accent"] if on else C["line"]
             dd.ellipse([x0, yy + oy + 4 * s, x0 + 70 * s, yy + oy + 74 * s], fill=rgba(col))
-            dd.text((x0 + 35 * s, yy + oy + 39 * s), str(i + 1), font=font("black", 40 * s), fill=rgba(C["dark"]), anchor="mm")
+            dd.text((x0 + 35 * s, yy + oy + 39 * s), str(sc["nums"][i]) if sc.get("nums") else str(i + 1), font=font("black", 40 * s), fill=rgba(C["dark"]), anchor="mm")
             draw_rich(dd, r, fi, x0 + 100 * s, yy + oy + 8 * s, rowh, align="left", base=C["text"] if on else C["muted"])
         group(ctx, L, t, (sc['_delays'][i] if sc.get('_delays') else 0.2 + i * stagger), dr, dy=0)
         y += len(r) * rowh + 34 * s

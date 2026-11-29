@@ -13,6 +13,13 @@ GAP_SECT = 1.10   # pausa entre secciones
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bShellBench\b", "Shel bench"), (r"\bOpenClaw Foundation\b", "Oupen Clo Faundéishon"), (r"\bRed Hat\b", "Red Jat"),
+    (r"\bBerkeley\b", "Bérkli"), (r"\bParsewave\b", "Pars uéiv"), (r"\bKaggle\b", "Kágol"), (r"\bGoogle DeepMind\b", "Gúgol Dip Máind"),
+    (r"\bGPT-6 Astra\b", "yi pi ti seis Ástra"), (r"\bJony Ive\b", "Yóni Áiv"), (r"\bde io\b", "de ai óu"),
+    (r"Character\.AI", "Cáracter Ei Ai"), (r"\bSmirks and Pangs Acquisition\b", "Esmérks and Pángs Acuisíshon"),
+    (r"\bDelaware\b", "Délauer"), (r"\bWashington D\.C\.", "Uáshinton di si"), (r"\bSupermicro\b", "Súper máicro"),
+    (r"\bDell\b", "Del"), (r"\bagencia AP\b", "agencia a pe"), (r"\bSegún AP\b", "Según a pe"), (r"\bTrump\b", "Tramp"),
+    (r"\bDisney\b", "Dísni"), (r"\bIP\b", "i pe"), (r"\bMeta\b", "Méta"), (r"\bHarvey Jones\b", "Járvei Yóuns"),
     (r"\bGoogle Brain\b", "Gúgol Bréin"), (r"\bNews 5 Cleveland\b", "Nius faiv Clívland"), (r"\bAkron\b", "Ácron"), (r"\bOhio\b", "Oájio"),
     (r"\bLeBron James\b", "Lebrón Yeims"), (r"\bLeBron\b", "Lebrón"), (r"\bBron\b", "Bron"), (r"\bNBA\b", "ene be a"),
     (r"\bPlayVision\b", "Pléi Víshon"), (r"\bPolymarket\b", "Polimárket"), (r"\bOsmo\b", "Ósmo"), (r"\bAlex Wiltschko\b", "Álex Uílchko"),
