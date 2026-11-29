@@ -791,6 +791,29 @@ def calendar_draw(d, n, c, r, W):
     else:
         d.text((c, c + r * 0.45), "?", font=font(r * 1.3), fill=(190, 190, 205), anchor="mm", stroke_width=int(W * 0.01), stroke_fill=COL["dark"])
 
+STORY_SPRITES = ("canasta", "plato")
+
+def story_sprite_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012)); dk = K((40, 40, 60))
+    if kind == "canasta":   # canasta de picnic con manija y moño
+        d.arc([c - r * 0.85, c - r * 1.25, c + r * 0.85, c + r * 0.55], 180, 360, fill=K((170, 110, 55)), width=int(W * 0.045))
+        d.polygon([(c - r * 1.15, c - r * 0.25), (c + r * 1.15, c - r * 0.25), (c + r * 0.85, c + r * 1.05), (c - r * 0.85, c + r * 1.05)], fill=K((205, 140, 70)))
+        for k in range(1, 4):   # tejido horizontal
+            y = c - r * 0.25 + k * r * 0.32; w = r * 1.15 - k * r * 0.075
+            d.line([(c - w, y), (c + w, y)], fill=K((165, 105, 50)), width=lw)
+        for k in range(-3, 4):   # tejido vertical
+            x0 = c + k * r * 0.3; d.line([(x0, c - r * 0.25), (x0 * 0.92 + c * 0.08, c + r * 1.05)], fill=K((165, 105, 50)), width=lw)
+        d.rounded_rectangle([c - r * 1.25, c - r * 0.4, c + r * 1.25, c - r * 0.15], radius=int(r * 0.1), fill=K((185, 120, 60)))
+        for k in range(6):   # borde a cuadritos del mantel que asoma
+            x = c - r * 1.2 + k * r * 0.4
+            d.rectangle([x, c - r * 0.55, x + r * 0.4, c - r * 0.4], fill=K((235, 60, 70)) if k % 2 == 0 else K((255, 255, 255)))
+        heart(d, c, c + r * 0.42, r * 0.28, C("red"))
+    elif kind == "plato":   # plato visto un poco desde arriba
+        d.ellipse([c - r * 1.3 + W * 0.012, c - r * 0.48 + W * 0.02, c + r * 1.3 + W * 0.012, c + r * 0.62 + W * 0.02], fill=(40, 40, 60, 70))
+        d.ellipse([c - r * 1.3, c - r * 0.5, c + r * 1.3, c + r * 0.6], fill=C("cyan"), outline=K((70, 150, 220)), width=lw)
+        d.ellipse([c - r * 1.0, c - r * 0.32, c + r * 1.0, c + r * 0.42], fill=K((255, 255, 255)))
+        d.arc([c - r * 0.9, c - r * 0.25, c + r * 0.9, c + r * 0.38], 200, 260, fill=K((215, 235, 255)), width=lw * 2)
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     c = W / 2; r = W * 0.36
@@ -983,6 +1006,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         opp_sprite_draw(d, kind, c, r, W, C, K)
     elif kind in WEEK_SPRITES:
         week_sprite_draw(d, kind, c, r, W, C, K)
+    elif kind in STORY_SPRITES:
+        story_sprite_draw(d, kind, c, r, W, C, K)
     elif kind.startswith("cal_"):   # hoja de calendario: cal_1..cal_7, cal_0 = '?'
         calendar_draw(d, int(kind[4:]), c, r, W)
     return im.resize((size, size), Image.LANCZOS)
@@ -1201,7 +1226,7 @@ def draw_frame(L, scen, t):
     im = scen.frame(t, night); d = ImageDraw.Draw(im)
     who, env = speaking(t)
     danc = 1.0 if (kind == "dance" and b["dancing"] and t >= b["dancing"]) or kind in ("title", "end") else 0.0
-    if kind in ("review", "sreview", "freview", "bowl", "lreview", "review20", "rainbow", "hop", "week", "day") and b["confetti"] and t >= b["confetti"]: danc = 1.0
+    if kind in ("review", "sreview", "freview", "bowl", "lreview", "review20", "rainbow", "hop", "week", "day", "story", "share") and b["confetti"] and t >= b["confetti"]: danc = 1.0
     if kind == "cmd" and b["rpops"] and t >= b["rpops"][0][1]: danc = 0.6
     if kind == "oreview" and b["confetti"] and t >= b["confetti"]: danc = 1.0
     # ----- contenido -----
@@ -1866,7 +1891,8 @@ def draw_frame(L, scen, t):
         for i, tt in b["rpops"]:
             if tt <= t: last = (i, tt)
         if last is None:
-            banner(d, L, "¡MUÉVETE!", bt, y=L.H * 0.36, size=150, col=COL["pink"])
+            hdr0 = b["args"][1] if len(b["args"]) > 1 else "¡MUÉVETE!"
+            banner(d, L, hdr0, bt, y=L.H * 0.36, size=150 if len(hdr0) <= 10 else 110, col=COL["pink"])
         else:
             i, tt = last; txt, cn, ic = items[i - 1]; rt = t - tt
             cy = L.H * (0.40 if not L.v else 0.36)
@@ -2229,6 +2255,108 @@ def draw_frame(L, scen, t):
             else: outlined(d, (L.W / 2 + 20, yy - 10), "¿QUÉ FALTA?", font(90), COL["yellow"], sw=10)
         elif bt > 0.5 and (sa is None or t < sa):
             outlined(d, (L.W / 2 + (0 if L.v else 20), yy - (0 if L.v else 10)), "¡MIRA BIEN!", font(100 if L.v else 90), (255, 255, 255), sw=10)
+    elif kind == "story":   # cuento: ("scene", "story", fondo, [(sprite, color|None, x, y, tam, aparece_pop, desaparece_pop|None)...], [(pop, "TEXTO", color)...]) + pop k + confetti
+        setting, items, caps = b["args"][0], b["args"][1], b["args"][2]
+        def SX(x): return x if not L.v else 540 + (x - 960) * 0.95
+        def SY(y): return y if not L.v else y + 430
+        pops = {k: tt for k, tt in b["pops"]}
+        if setting == "picnic":   # mantel a cuadros en perspectiva
+            y0, y1, xa0, xa1, xb0, xb1 = SY(612), SY(772), SX(860), SX(1380), SX(800), SX(1440)
+            rows, cols = 3, 7
+            for rr in range(rows):
+                ya, yb = y0 + (y1 - y0) * rr / rows, y0 + (y1 - y0) * (rr + 1) / rows
+                ka, kb = rr / rows, (rr + 1) / rows
+                la, ra = xa0 + (xb0 - xa0) * ka, xa1 + (xb1 - xa1) * ka
+                lb, rb = xa0 + (xb0 - xa0) * kb, xa1 + (xb1 - xa1) * kb
+                for cc in range(cols):
+                    p0a, p1a = la + (ra - la) * cc / cols, la + (ra - la) * (cc + 1) / cols
+                    p0b, p1b = lb + (rb - lb) * cc / cols, lb + (rb - lb) * (cc + 1) / cols
+                    d.polygon([(p0a, ya), (p1a, ya), (p1b, yb), (p0b, yb)], fill=(235, 60, 70) if (rr + cc) % 2 == 0 else (255, 255, 255))
+            d.line([(xa0, y0), (xa1, y0), (xb1, y1), (xb0, y1), (xa0, y0)], fill=(200, 40, 55), width=5)
+        for k, it in enumerate(items):
+            sk, cn, x, y, sz, shw, hid = it
+            if shw == 0: tt = bt - 0.15 - k * 0.12
+            elif shw in pops: tt = t - pops[shw]
+            else: continue
+            if tt < 0: continue
+            sc = elastic(tt / 0.45)
+            if hid is not None and hid in pops and t >= pops[hid]:
+                sc *= max(0.0, 1 - (t - pops[hid]) / 0.3)
+                if sc <= 0.01: continue
+            mood = sk in ("carafeliz", "caratriste")
+            if mood:   # globito de emoción
+                rr_ = sz * 0.62 * sc
+                d.ellipse([SX(x) - rr_, SY(y) - rr_, SX(x) + rr_, SY(y) + rr_], fill=(255, 255, 255, 235), outline=COL["dark"], width=5)
+                d.polygon([(SX(x) - rr_ * 0.45, SY(y) + rr_ * 0.8), (SX(x) - rr_ * 0.95, SY(y) + rr_ * 1.35), (SX(x) - rr_ * 0.05, SY(y) + rr_ * 0.95)], fill=(255, 255, 255, 235))
+            still = sk in ("arbol", "canasta")
+            bob = 0 if still else math.sin(t * 2.5 + k) * 6
+            rot = 0 if still else math.sin(t * 2 + k) * 4
+            paste_c(im, sprite(sk, sz, COL[cn] if cn else None), SX(x), SY(y) + bob, sc, rot)
+            if sk == "caratriste" and sc > 0.5:   # lagrimita
+                ph = (t * 0.6) % 1; lx = SX(x) + sz * 0.22; ly = SY(y) + sz * 0.02 + ph * sz * 0.3; lr = sz * 0.05
+                d.polygon([(lx, ly - lr * 1.8), (lx + lr, ly), (lx - lr, ly)], fill=(110, 180, 250, int(255 * (1 - ph))))
+                d.ellipse([lx - lr, ly - lr, lx + lr, ly + lr], fill=(110, 180, 250, int(255 * (1 - ph))))
+            if sk == "carafeliz" and sc > 0.5:   # corazoncitos que suben
+                for j in range(3):
+                    ph = (t * 0.5 + j / 3) % 1; hx = SX(x) + (j - 1) * sz * 0.45 + math.sin(t * 3 + j) * 10; hy = SY(y) - sz * 0.5 - ph * 140
+                    heart(d, hx, hy, 16 + 6 * (1 - ph), COL["pink"])
+        cur = None
+        for pk, txt, cn in caps:
+            tt = (b["start"] + 0.4) if pk == 0 else pops.get(pk)
+            if tt is not None and t >= tt and (cur is None or tt >= cur[0]): cur = (tt, txt, cn)
+        if q_on(b, t): qmark(d, L, t)
+        elif cur: banner(d, L, cur[1], t - cur[0], y=L.num_c[1] - 5, size=(120 if len(cur[1]) <= 11 else 96 if len(cur[1]) <= 16 else 80) if not L.v else 76, col=COL[cur[2]])
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "share":   # repartir: ("scene", "share", objeto, n, [dueños], "TEXTO", color|None) + rpop i (vuela la i) o sc (reparte solo) + qmark + numeral m + confetti
+        ok, n, owners, hdr = b["args"][0], b["args"][1], b["args"][2], b["args"][3]
+        cn = b["args"][4] if len(b["args"]) > 4 else None
+        k_ = len(owners); m = math.ceil(n / k_)
+        if not L.v:
+            rowy = 330; gap = min(140, 700 / max(1, n - 1)); rowx = [960 + 20 + (i - (n - 1) / 2) * gap for i in range(n)]
+            platey = 700; px = {2: [790, 1190], 3: [780, 1030, 1280]}.get(k_, [960 + (j - (k_ - 1) / 2) * 260 for j in range(k_)])
+            iy = 520; osz = 120 if n <= 6 else 105
+        else:
+            rowy = 700; gap = min(130, 820 / max(1, n - 1)); rowx = [540 + (i - (n - 1) / 2) * gap for i in range(n)]
+            platey = 1130; px = {2: [330, 750], 3: [220, 540, 860]}.get(k_, [540 + (j - (k_ - 1) / 2) * 300 for j in range(k_)])
+            iy = 950; osz = 115
+        spr = sprite(ok, osz, COL[cn] if cn else None)
+        # dueños y platos
+        for j, ow in enumerate(owners):
+            tt = bt - 0.2 - j * 0.15
+            if tt < 0: continue
+            sc = elastic(tt / 0.45)
+            paste_c(im, owner_icon(ow), px[j], iy + math.sin(t * 2.4 + j) * 5, sc)
+            paste_c(im, sprite("plato", 250 if k_ <= 2 else 220), px[j], platey, sc)
+        # cuándo vuela cada uno
+        fly = {}
+        for i, tt in b["rpops"]: fly[i] = tt
+        if b["sc"] is not None:
+            for i in range(1, n + 1): fly.setdefault(i, b["sc"] + (i - 1) * 0.55)
+        cnt = [0] * k_
+        for i in range(1, n + 1):
+            j = (i - 1) % k_; slot = (i - 1) // k_
+            sp_ = 62 if m <= 3 else 50
+            ex = px[j] + (slot - (m - 1) / 2) * sp_; ey = platey - 28 - (slot % 2) * 8
+            sx_, sy_ = rowx[i - 1], rowy
+            app = bt - 0.4 - (i - 1) * 0.08
+            if app < 0: continue
+            sc = elastic(app / 0.45)
+            if i in fly and t >= fly[i]:
+                p = ease((t - fly[i]) / 0.6)
+                x = sx_ + (ex - sx_) * p; y = sy_ + (ey - sy_) * p - math.sin(math.pi * p) * 130
+                if p >= 1: cnt[j] += 1
+                paste_c(im, spr, x, y + (math.sin(t * 2.5 + i) * 3 if p >= 1 else 0), sc * (1 - 0.18 * p), math.sin(t * 2 + i) * 4)
+            else:
+                paste_c(im, spr, sx_, sy_ + math.sin(t * 2.5 + i) * 6, sc, math.sin(t * 2 + i) * 4)
+        num = b["numeral"]
+        if num and t >= num[1]:
+            for j in range(k_):
+                badge(d, px[j] + (115 if k_ <= 2 else 100), platey - 85, str(cnt[j] or num[0]), r=int(44 * min(1, elastic((t - num[1]) / 0.45))) + 1, col=RAINBOW[(num[0] - 1) % 10], tc=(255, 255, 255))
+            banner(d, L, f"¡{num[0]} PARA CADA UNO!", t - num[1], y=L.num_c[1] - 5, size=96 if not L.v else 70, col=COL["yellow"])
+        elif q_on(b, t): qmark(d, L, t)
+        elif bt > 0.3:
+            outlined(d, (L.W / 2 + (20 if not L.v else 0), L.num_c[1] - 5 + math.sin(t * 5) * 6), hdr, fit_font(hdr, L.W - 200, 92 if not L.v else 70), COL["yellow"], sw=10)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
     if kind in ("card", "size", "bye", "animal", "fruit", "bowl", "word", "letter", "shape", "spattern", "teens", "odd", "paint", "colorw", "mix", "gone") and b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
@@ -2243,6 +2371,14 @@ def draw_frame(L, scen, t):
         for k, line in enumerate(SHORT_TITLE.split("|")):
             outlined(d, (L.W / 2, 150 + k * 96), line, f, COL["yellow"] if k == 0 else (255, 255, 255), sw=11)
     return im
+
+_icons = {}
+def owner_icon(name):
+    if name not in _icons:
+        if name == "tula": im_ = draw_tula(0.5, 0.0); _icons[name] = im_.resize((int(im_.width * 0.30), int(im_.height * 0.30)), Image.LANCZOS)
+        elif name == "pipo": im_ = draw_pipo(0.2, 0.0); _icons[name] = im_.resize((int(im_.width * 0.42), int(im_.height * 0.42)), Image.LANCZOS)
+        else: _icons[name] = sprite(name, 150)
+    return _icons[name]
 
 SHORT_TITLE = None
 def main():
