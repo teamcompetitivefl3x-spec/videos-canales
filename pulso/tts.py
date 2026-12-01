@@ -95,6 +95,10 @@ PRON = [
     (r"\bGPT-4o\b", "yi pi ti cuatro o"),
     (r"\bPython\b", "Páiton"), (r"\bRust\b", "Rast"), (r"98 %", "noventa y ocho por ciento"), (r"70 %", "setenta por ciento"),
     (r"80 %", "ochenta por ciento"), (r"más de 100 ", "más de cien "), (r"abril de 2026", "abril de dos mil veintiséis"),
+    (r"\bPeter Shor\b", "Píter Shor"), (r"\bML-KEM\b", "eme ele kem"), (r"\bML-DSA\b", "eme ele de ese a"), (r"\bRSA\b", "erre ese a"),
+    (r"\bNIST\b", "nist"), (r"\bCloudflare\b", "Cláud fler"), (r"\bChrome\b", "Króum"), (r"\bLean\b", "Lin"), (r"\bHAWK\b", "Jok"),
+    (r"\bClaude Mythos Preview\b", "Clod Mítos Príviu"), (r"\bYilei Chen\b", "Yiléi Chen"), (r"\bMIT\b", "em ai ti"), (r"\bIBM\b", "i be eme"),
+    (r"\bPreview\b", "Príviu"), (r"\bpost-cuántic", "post cuántic"),
     (r"«|»|\"", ""),
 ]
 

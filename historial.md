@@ -48,3 +48,4 @@ fecha · canal · título · ID de YouTube
 2026-11-29 · Peque Planeta · auto · largo · ¡Aprendemos a compartir con Tula y Pipo! 🍓 Cuento corto con valores para niños · azPH6p6Co_g
 2026-11-29 · Pulso IA · auto · largo · El jefe de NVIDIA volvió 11 días después de renunciar… y otras 4 noticias de IA · nkVdX_3dlec
 2026-12-01 · Peque Planeta · auto · largo · ¡Animales salvajes y sus sonidos con Tula y Pipo! 🦁 León, mono, elefante y más | Para niños · mm4qCOLT_vU
+2026-12-01 · Pulso IA · auto · largo · Una IA encontró una grieta en el cifrado que protege internet… ¿hay que preocuparse? · 9eBqHsGKmXw
