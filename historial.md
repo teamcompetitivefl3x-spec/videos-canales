@@ -47,3 +47,4 @@ fecha · canal · título · ID de YouTube
 2026-11-28 · Pulso IA · auto · short · Una IA reescribió su propio sistema y pasó el 98 % de las pruebas… pero algo fallaba #shorts · e0Gh3ghH2zc
 2026-11-29 · Peque Planeta · auto · largo · ¡Aprendemos a compartir con Tula y Pipo! 🍓 Cuento corto con valores para niños · azPH6p6Co_g
 2026-11-29 · Pulso IA · auto · largo · El jefe de NVIDIA volvió 11 días después de renunciar… y otras 4 noticias de IA · nkVdX_3dlec
+2026-12-01 · Peque Planeta · auto · largo · ¡Animales salvajes y sus sonidos con Tula y Pipo! 🦁 León, mono, elefante y más | Para niños · mm4qCOLT_vU

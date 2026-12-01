@@ -65,7 +65,13 @@ def rumble():
     n_ = int(2.8 * SR); tt = np.arange(n_) / SR
     x = lp(rng.normal(0, 1, n_), 300) * np.minimum(1, tt / 0.2) * np.exp(-np.maximum(0, tt - 1.2) / 0.8)
     return x / np.abs(x).max() * 0.6
-P, D, T, W, R = pop(), ding(), tada(), whoosh(), rumble()
+def hiss():   # siseo de serpiente (ruido filtrado con dos "sss")
+    n_ = int(1.3 * SR); tt = np.arange(n_) / SR
+    x = sosfilt(butter(4, [4500, 9000], "band", fs=SR, output="sos"), rng.normal(0, 1, n_))
+    env = np.minimum(1, tt / 0.05) * (0.55 + 0.45 * np.sin(np.pi * np.clip(tt / 0.6, 0, 1))) * np.where(tt < 0.62, 1, 0) + \
+          np.minimum(1, np.maximum(0, tt - 0.68) / 0.05) * np.where(tt > 0.68, np.exp(-np.maximum(0, tt - 0.9) / 0.25), 0)
+    x = x * env; return x / np.abs(x).max() * 0.5
+P, D, T, W, R, HS = pop(), ding(), tada(), whoosh(), rumble(), hiss()
 for e in EV:
     for a in e["do"]:
         k = a[0]; s0 = e["start"]
@@ -76,6 +82,7 @@ for e in EV:
         elif k == "launch": at(s0, R)
         elif k == "trace": at(s0, W, 0.7)
         elif k in ("popall", "sa", "sb"): at(s0, P, 0.8)
+        elif k == "hiss": at(e["end"] + 0.15, HS)
     if any(a[0] == "scene" and a[1] in ("title", "end", "hello") for a in e["do"]): at(e["start"] + 0.3, T, 0.8)
 
 sf.write("kids_music.wav", np.stack([music, music], 1).astype(np.float32), SR)

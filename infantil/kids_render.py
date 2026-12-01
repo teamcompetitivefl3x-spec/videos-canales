@@ -302,6 +302,147 @@ def granero(d, c, r, W):
     d.rectangle([c - r * 0.14, c - r * 0.69, c + r * 0.14, c - r * 0.41], fill=(250, 210, 90))
 
 # ---------- frutas (episodio de frutas) ----------
+# ---------- animales de la selva (caritas, mismo estilo que la granja) ----------
+JUNGLE = ("leon", "mono", "elefantito", "serpiente", "loro", "jirafa", "cocodrilo", "palmera")
+ANIMAL_COL.update({"leon": "orange", "mono": "brown", "elefantito": "blue", "serpiente": "green", "loro": "red",
+                   "jirafa": "yellow", "cocodrilo": "green", "palmera": "green"})
+
+def _ell_pts(cx, cy, a, b, ang, n=40):
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    return [(cx + a * math.cos(2 * math.pi * k / n) * ca - b * math.sin(2 * math.pi * k / n) * sa,
+             cy + a * math.cos(2 * math.pi * k / n) * sa + b * math.sin(2 * math.pi * k / n) * ca) for k in range(n)]
+
+def jungle_face(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012)); dk = COL["dark"]
+    if kind == "leon":
+        mane = K((200, 105, 30)); face = C("yellow") if C("yellow") != (205, 205, 215) else (215, 215, 222)
+        face = K((250, 200, 70)); light = K((255, 235, 170))
+        for i in range(14):   # melena
+            a = math.radians(i * 360 / 14); x, y = c + r * 0.82 * math.cos(a), c + r * 0.82 * math.sin(a)
+            d.ellipse([x - r * 0.38, y - r * 0.38, x + r * 0.38, y + r * 0.38], fill=mane)
+        d.ellipse([c - r * 0.95, c - r * 0.95, c + r * 0.95, c + r * 0.95], fill=K((225, 130, 40)))
+        for sx in (-1, 1):   # orejitas
+            d.ellipse([c + sx * r * 0.52 - r * 0.2, c - r * 0.8, c + sx * r * 0.52 + r * 0.2, c - r * 0.4], fill=face)
+            d.ellipse([c + sx * r * 0.52 - r * 0.1, c - r * 0.7, c + sx * r * 0.52 + r * 0.1, c - r * 0.5], fill=K((235, 150, 120)))
+        d.ellipse([c - r * 0.7, c - r * 0.68, c + r * 0.7, c + r * 0.72], fill=face)
+        d.ellipse([c - r * 0.42, c + r * 0.02, c + r * 0.42, c + r * 0.58], fill=light)
+        _eyes(d, c, c - r * 0.22, r, dx=0.3, s=0.14)
+        d.polygon([(c - r * 0.16, c + r * 0.05), (c + r * 0.16, c + r * 0.05), (c, c + r * 0.22)], fill=K((150, 70, 40)))
+        d.arc([c - r * 0.2, c + r * 0.12, c, c + r * 0.38], 0, 180, fill=dk, width=lw)
+        d.arc([c, c + r * 0.12, c + r * 0.2, c + r * 0.38], 0, 180, fill=dk, width=lw)
+        for sx in (-1, 1):
+            for (x, y) in ((0.2, 0.3), (0.3, 0.22), (0.3, 0.38)):
+                d.ellipse([c + sx * r * x - r * 0.03, c + r * y - r * 0.03, c + sx * r * x + r * 0.03, c + r * y + r * 0.03], fill=K((180, 120, 60)))
+        _cheeks(d, c, c + r * 0.12, r, 0.5)
+    elif kind == "mono":
+        body = K((140, 85, 45)); skin = K((245, 205, 160))
+        for sx in (-1, 1):   # orejas grandes
+            d.ellipse([c + sx * r * 0.88 - r * 0.32, c - r * 0.35, c + sx * r * 0.88 + r * 0.32, c + r * 0.3], fill=body)
+            d.ellipse([c + sx * r * 0.88 - r * 0.18, c - r * 0.2, c + sx * r * 0.88 + r * 0.18, c + r * 0.16], fill=skin)
+        d.ellipse([c - r * 0.85, c - r * 0.9, c + r * 0.85, c + r * 0.85], fill=body)
+        for (x, y, rr) in ((-0.06, -0.95, 0.14), (0.1, -1.0, 0.12)):   # pelitos
+            d.ellipse([c + r * x - r * rr, c + r * y - r * rr, c + r * x + r * rr, c + r * y + r * rr], fill=body)
+        for sx in (-1, 1):   # máscara en forma de corazón
+            d.ellipse([c + sx * r * 0.27 - r * 0.33, c - r * 0.62, c + sx * r * 0.27 + r * 0.33, c + r * 0.05], fill=skin)
+        d.ellipse([c - r * 0.55, c - r * 0.12, c + r * 0.55, c + r * 0.72], fill=skin)
+        _eyes(d, c, c - r * 0.3, r, dx=0.27, s=0.14)
+        for sx in (-1, 1):
+            d.ellipse([c + sx * r * 0.08 - r * 0.04, c + r * 0.08, c + sx * r * 0.08 + r * 0.04, c + r * 0.16], fill=K((120, 70, 40)))
+        d.chord([c - r * 0.3, c + r * 0.12, c + r * 0.3, c + r * 0.55], 10, 170, fill=K((170, 60, 60)), outline=dk, width=lw)
+        _cheeks(d, c, c + r * 0.15, r, 0.46)
+    elif kind == "elefantito":
+        body = C("blue") if C("blue") != (205, 205, 215) else (205, 205, 215)
+        body = K((150, 170, 205)); inner = K((240, 170, 190)); dark2 = K((120, 140, 180))
+        for sx in (-1, 1):   # orejas enormes
+            d.ellipse([c + sx * r * 0.78 - r * 0.55, c - r * 0.75, c + sx * r * 0.78 + r * 0.55, c + r * 0.45], fill=body, outline=dark2, width=lw)
+            d.ellipse([c + sx * r * 0.82 - r * 0.36, c - r * 0.55, c + sx * r * 0.82 + r * 0.36, c + r * 0.28], fill=inner)
+        d.ellipse([c - r * 0.68, c - r * 0.8, c + r * 0.68, c + r * 0.5], fill=body)
+        pts = []   # trompa que baja y se enrosca hacia arriba
+        for k in range(28):
+            u = k / 27
+            x = c + r * (0.0 + 0.32 * math.sin(u * math.pi * 0.9) * u)
+            y = c + r * (0.05 + 0.95 * math.sin(u * math.pi * 0.62))
+            pts.append((x, y, r * (0.22 - 0.1 * u)))
+        for (x, y, rr) in pts: d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=body)
+        for (x, y, rr) in pts[4::5]: d.arc([x - rr, y - rr * 0.3, x + rr, y + rr * 0.3], 20, 160, fill=dark2, width=max(1, lw // 2))
+        _eyes(d, c, c - r * 0.3, r, dx=0.3, s=0.14)
+        _cheeks(d, c, c + r * 0.02, r, 0.42)
+    elif kind == "serpiente":
+        body = K((90, 190, 80)); dark2 = K((60, 150, 60)); spot = K((255, 215, 60))
+        d.polygon([(c + r * 0.55, c + r * 0.75), (c + r * 1.05, c + r * 1.0), (c + r * 0.7, c + r * 0.62)], fill=dark2)   # colita
+        for k, (y, w) in enumerate(((0.72, 0.92), (0.36, 0.78))):   # cuerpo enroscado
+            d.ellipse([c - r * w, c + r * (y - 0.26), c + r * w, c + r * (y + 0.3)], fill=dark2 if k == 0 else body, outline=dark2, width=lw)
+            for j in range(-2, 3):
+                x = c + j * r * w * 0.36
+                d.ellipse([x - r * 0.07, c + r * (y + 0.06), x + r * 0.07, c + r * (y + 0.18)], fill=spot)
+        d.ellipse([c - r * 0.75, c - r * 0.85, c + r * 0.75, c + r * 0.2], fill=body)
+        for (x, y) in ((-0.35, -0.62), (0.0, -0.75), (0.35, -0.62)):
+            d.ellipse([c + r * x - r * 0.08, c + r * y - r * 0.06, c + r * x + r * 0.08, c + r * y + r * 0.06], fill=spot)
+        _eyes(d, c, c - r * 0.38, r, dx=0.3, s=0.15)
+        d.arc([c - r * 0.4, c - r * 0.3, c + r * 0.4, c + r * 0.06], 20, 160, fill=dk, width=lw)
+        tg = K((230, 40, 70)); tw = int(lw * 1.6)   # lengua bífida que sale de la boca
+        d.line([(c, c + r * 0.05), (c, c + r * 0.3)], fill=tg, width=tw)
+        d.line([(c, c + r * 0.28), (c - r * 0.1, c + r * 0.42)], fill=tg, width=tw)
+        d.line([(c, c + r * 0.28), (c + r * 0.1, c + r * 0.42)], fill=tg, width=tw)
+        for sx in (-1, 1): d.ellipse([c + sx * r * 0.1 - r * 0.03, c - r * 0.16, c + sx * r * 0.1 + r * 0.03, c - r * 0.1], fill=dark2)
+        _cheeks(d, c, c - r * 0.18, r, 0.52)
+    elif kind == "loro":
+        body = K((230, 50, 55))
+        for k, (col, ang) in enumerate(((K((255, 205, 40)), -30), (K((60, 140, 240)), 0), (K((80, 200, 90)), 30))):   # copete
+            d.polygon(_ell_pts(c + r * 0.45 * math.sin(math.radians(ang)), c - r * 0.95, r * 0.13, r * 0.38, ang), fill=col)
+        d.ellipse([c - r * 0.85, c - r * 0.85, c + r * 0.85, c + r * 0.85], fill=body)
+        for sx in (-1, 1):   # parches blancos de los ojos
+            d.ellipse([c + sx * r * 0.36 - r * 0.28, c - r * 0.52, c + sx * r * 0.36 + r * 0.28, c - r * 0.0], fill=K((255, 255, 255)))
+        _eyes(d, c, c - r * 0.26, r, dx=0.36, s=0.13)
+        # pico curvo
+        d.chord([c - r * 0.3, c - r * 0.12, c + r * 0.3, c + r * 0.7], 180, 360, fill=K((250, 215, 120)), outline=dk, width=lw)
+        d.polygon([(c - r * 0.3, c + r * 0.29), (c + r * 0.3, c + r * 0.29), (c + r * 0.02, c + r * 0.62)], fill=K((250, 215, 120)))
+        d.line([(c - r * 0.3, c + r * 0.29), (c + r * 0.02, c + r * 0.62), (c + r * 0.3, c + r * 0.29)], fill=dk, width=lw)
+        d.ellipse([c - r * 0.22, c + r * 0.3, c + r * 0.22, c + r * 0.52], fill=K((60, 60, 70)))
+        _cheeks(d, c, c + r * 0.12, r, 0.6)
+    elif kind == "jirafa":
+        face = K((250, 205, 80)); spot = K((200, 120, 40)); light = K((255, 230, 170))
+        for sx in (-1, 1):   # cuernitos (osiconos) y orejas
+            d.line([(c + sx * r * 0.22, c - r * 0.6), (c + sx * r * 0.28, c - r * 1.1)], fill=face, width=int(r * 0.14))
+            d.ellipse([c + sx * r * 0.28 - r * 0.12, c - r * 1.22, c + sx * r * 0.28 + r * 0.12, c - r * 0.98], fill=spot)
+            d.polygon(_ell_pts(c + sx * r * 0.62, c - r * 0.5, r * 0.28, r * 0.12, -sx * 25), fill=face)
+            d.polygon(_ell_pts(c + sx * r * 0.62, c - r * 0.5, r * 0.16, r * 0.06, -sx * 25), fill=K((240, 160, 140)))
+        d.ellipse([c - r * 0.55, c - r * 0.8, c + r * 0.55, c + r * 0.6], fill=face)
+        for (x, y, rr) in ((-0.32, -0.55, 0.1), (0.3, -0.6, 0.08), (-0.4, 0.05, 0.09), (0.38, 0.0, 0.1), (0.05, -0.72, 0.07)):
+            d.ellipse([c + r * x - r * rr, c + r * y - r * rr * 0.85, c + r * x + r * rr, c + r * y + r * rr * 0.85], fill=spot)
+        d.ellipse([c - r * 0.45, c + r * 0.15, c + r * 0.45, c + r * 0.98], fill=light)
+        _eyes(d, c, c - r * 0.25, r, dx=0.26, s=0.13)
+        for sx in (-1, 1): d.ellipse([c + sx * r * 0.15 - r * 0.05, c + r * 0.38, c + sx * r * 0.15 + r * 0.05, c + r * 0.5], fill=spot)
+        d.arc([c - r * 0.22, c + r * 0.55, c + r * 0.22, c + r * 0.82], 20, 160, fill=dk, width=lw)
+        _cheeks(d, c, c + r * 0.1, r, 0.42)
+    elif kind == "cocodrilo":
+        body = K((80, 170, 80)); dark2 = K((55, 135, 60)); belly = K((190, 230, 140))
+        for sx in (-1, 1):   # ojos sobre bultitos
+            d.ellipse([c + sx * r * 0.38 - r * 0.3, c - r * 0.98, c + sx * r * 0.38 + r * 0.3, c - r * 0.38], fill=body)
+        d.rounded_rectangle([c - r * 0.85, c - r * 0.6, c + r * 0.85, c + r * 0.15], radius=int(r * 0.35), fill=body)
+        d.rounded_rectangle([c - r * 0.62, c - r * 0.1, c + r * 0.62, c + r * 0.95], radius=int(r * 0.3), fill=body)   # hocico
+        d.rounded_rectangle([c - r * 0.55, c + r * 0.42, c + r * 0.55, c + r * 0.88], radius=int(r * 0.22), fill=belly)
+        d.line([(c - r * 0.6, c + r * 0.45), (c + r * 0.6, c + r * 0.45)], fill=dk, width=lw)
+        for j in range(6):   # dientitos
+            x = c - r * 0.45 + j * r * 0.18
+            d.polygon([(x - r * 0.06, c + r * 0.45), (x + r * 0.06, c + r * 0.45), (x, c + r * 0.58)], fill=K((255, 255, 255)))
+        for sx in (-1, 1): d.ellipse([c + sx * r * 0.18 - r * 0.06, c + r * 0.05, c + sx * r * 0.18 + r * 0.06, c + r * 0.15], fill=dark2)
+        for (x, y) in ((-0.5, -0.35), (0.5, -0.35), (0.0, -0.45)):
+            d.ellipse([c + r * x - r * 0.07, c + r * y - r * 0.05, c + r * x + r * 0.07, c + r * y + r * 0.05], fill=dark2)
+        _eyes(d, c, c - r * 0.68, r, dx=0.38, s=0.15)
+        _cheeks(d, c, c - r * 0.2, r, 0.6)
+    elif kind == "palmera":
+        trunk = K((160, 105, 55)); leaf = K((60, 175, 75)); leaf2 = K((40, 140, 60))
+        for k in range(9):   # tronco curvo en segmentos
+            u = k / 8; x = c + r * 0.25 * math.sin(u * 1.4) ; y = c + r * (1.2 - u * 1.35)
+            d.ellipse([x - r * 0.17, y - r * 0.12, x + r * 0.17, y + r * 0.12], fill=trunk, outline=K((120, 75, 35)), width=lw)
+        tx, ty = c + r * 0.25 * math.sin(1.4), c - r * 0.15
+        for ang, col in ((200, leaf2), (340, leaf2), (160, leaf), (20, leaf), (235, leaf), (305, leaf), (270, leaf2)):
+            a = math.radians(ang); L_ = r * 0.72
+            d.polygon(_ell_pts(tx + L_ * 0.55 * math.cos(a), ty + L_ * 0.55 * math.sin(a) + r * 0.08, L_ * 0.6, r * 0.15, ang), fill=col)
+        for sx in (-0.12, 0.08, 0.0):
+            d.ellipse([tx + r * sx - r * 0.1, ty + r * 0.02, tx + r * sx + r * 0.1, ty + r * 0.22], fill=K((120, 70, 35)))
+
 FRUITS = ("banana", "naranja", "uvas", "fresa", "pera")
 LEAF, LEAF2, STEM = (80, 175, 70), (55, 140, 55), (125, 80, 45)
 
@@ -938,6 +1079,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         animal_face(d, kind, c, r, W, C)
     elif kind == "granero":
         granero(d, c, r, W)
+    elif kind in JUNGLE:
+        jungle_face(d, kind, c, r, W, C, K)
     elif kind in FRUITS:
         fruit_draw(d, kind, c, r, W, K)
     elif kind.startswith("N_"):   # disco con número (miniatura / carteles): N_11, N_20...
@@ -2202,7 +2345,7 @@ def draw_frame(L, scen, t):
                    [(L.W / 2 + (-210 if k % 2 == 0 else 210), 720 + (k // 2) * 320) for k in range(n)])
             box = (50, 545, L.W - 50, 1215)
         else:
-            sp = min(300, 1200 / n); size = int(min(250, sp * 0.85))
+            sp = min(300, 1000 / n); size = int(min(250, sp * 0.85))
             pos = [(L.W / 2 + 20 + (k - (n - 1) / 2) * sp, (L.stage[1] + L.stage[3]) / 2 + 50) for k in range(n)]
             box = (L.stage[0] - 20, L.stage[1] + 60, L.stage[2] + 20, L.stage[3] + 40)
         sa, sb = b["sa"], b["sb"]
