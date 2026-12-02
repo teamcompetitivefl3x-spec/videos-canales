@@ -1454,13 +1454,19 @@ def draw_frame(L, scen, t):
     elif kind == "sum_intro":
         banner(d, L, "¡A SUMAR!", bt, size=150, col=COL["green"])
     elif kind == "sum":
-        a, bb = b["args"]; c = a + bb; size = 210 if not L.v else 170
-        spr = sprite("manzana", size)
+        a, bb = b["args"][:2]; c = a + bb; size = 210 if not L.v else 240
+        spr = sprite(b["args"][2] if len(b["args"]) > 2 else "manzana", size)
         x0, y0, x1, y1 = L.stage
         if not L.v:
             boxA = (x0 - 60, y0 + 140, x0 + 360, y1 - 120); boxB = (x0 + 470, y0 + 140, x0 + 850, y1 - 120)
-        else:
-            boxA = (x0, y0, x1, y0 + 260); boxB = (x0, y0 + 360, x1, y0 + 620)
+        else:   # vertical: dos grupos en tarjetas con un "+" grande entre ellos
+            boxA = (x0 + 60, y0 + 20, x1 - 60, y0 + 300); boxB = (x0 + 60, y0 + 420, x1 - 60, y0 + 700)
+            for tkey, box in (("sa", boxA), ("sb", boxB)):
+                if b[tkey] and t >= b[tkey]:
+                    p = ease((t - b[tkey]) / 0.35); bx0, by0, bx1, by1 = box; cy_ = (by0 + by1) / 2; hh = (by1 - by0) / 2 * p
+                    d.rounded_rectangle([bx0, cy_ - hh, bx1, cy_ + hh], radius=40, fill=(236, 248, 255), outline=(255, 255, 255), width=8)
+            if b["sb"] and t >= b["sb"]:
+                outlined(d, (L.W / 2, (boxA[3] + boxB[1]) / 2 + 4), "+", font(max(8, 150 * elastic((t - b["sb"]) / 0.5))), COL["yellow"], sw=10)
         for tkey, box, nn in (("sa", boxA, a), ("sb", boxB, bb)):
             if b[tkey] and t >= b[tkey]:
                 for k, (x, y) in enumerate(grid_positions(nn, box, size)):
@@ -1469,11 +1475,12 @@ def draw_frame(L, scen, t):
         parts = [str(a)]
         if b["sb"] and t >= b["sb"]: parts += ["+", str(bb)]
         if b["sc"] and t >= b["sc"]: parts += ["=", str(c)]
+        elif L.v and q_on(b, t): parts += ["=", "?"]
         txt = " ".join(parts)
         outlined(d, (L.W / 2, eq_y), txt, font(150 if not L.v else 130), COL["yellow"] if not (b["sc"] and t >= b["sc"]) else COL["green"], sw=12)
         if not L.v and b["sb"] and t >= b["sb"]:
             outlined(d, ((boxA[2] + boxB[0]) / 2, (y0 + y1) / 2 + 40), "+", font(140), (255, 255, 255), sw=10)
-        if q_on(b, t): outlined(d, (L.W / 2 + (300 if not L.v else 0), eq_y + (0 if not L.v else 150)), "?", font(170), COL["yellow"], sw=12)
+        if q_on(b, t) and not L.v: outlined(d, (L.W / 2 + 300, eq_y), "?", font(170), COL["yellow"], sw=12)
     elif kind == "rocket":
         cur = None
         for i, tt in b["cd"]:
