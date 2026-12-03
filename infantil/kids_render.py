@@ -955,6 +955,105 @@ def story_sprite_draw(d, kind, c, r, W, C, K):
         d.ellipse([c - r * 1.0, c - r * 0.32, c + r * 1.0, c + r * 0.42], fill=K((255, 255, 255)))
         d.arc([c - r * 0.9, c - r * 0.25, c + r * 0.9, c + r * 0.38], 200, 260, fill=K((215, 235, 255)), width=lw * 2)
 
+# ---------- emociones: caritas redondas + escenas de situaciones ----------
+EMO_COL = dict(feliz=(255, 212, 60), triste=(110, 170, 250), enojado=(245, 92, 80), asustado=(185, 145, 240),
+               sorprendido=(255, 158, 64), tranquilo=(125, 205, 125))
+EMO_SPRITES = ("helado_caido", "bloques_caidos", "tormenta", "vela", "abrazo")
+
+def emo_draw(d, kind, c, r, W, K):
+    lw = max(2, int(W * 0.012)); dk = K((40, 40, 60))
+    if kind.startswith("emo_"):
+        e = kind[4:]; base = EMO_COL[e]; dark = tuple(int(v * 0.72) for v in base); R = r * 1.1
+        d.ellipse([c - R + W * 0.015, c - R + W * 0.025, c + R + W * 0.015, c + R + W * 0.025], fill=(40, 40, 60, 70))
+        d.ellipse([c - R, c - R, c + R, c + R], fill=K(base), outline=K(dark), width=lw * 2)
+        d.arc([c - R * 0.8, c - R * 0.8, c + R * 0.8, c + R * 0.8], 200, 245, fill=(255, 255, 255, 170), width=lw * 2)
+        ey = c - R * 0.16
+        if e == "feliz":
+            _eyes(d, c, ey, R, dx=0.33, s=0.15)
+            d.chord([c - R * 0.55, c - R * 0.02, c + R * 0.55, c + R * 0.72], 0, 180, fill=K((150, 40, 55)))
+            d.ellipse([c - R * 0.24, c + R * 0.44, c + R * 0.24, c + R * 0.69], fill=K((255, 120, 140)))
+            _cheeks(d, c, c + R * 0.16, R, dx=0.62)
+        elif e == "triste":
+            _eyes(d, c, ey + R * 0.04, R, dx=0.33, s=0.13)
+            for sx in (-1, 1):
+                d.line([(c + sx * R * 0.16, ey - R * 0.33), (c + sx * R * 0.52, ey - R * 0.2)], fill=dk, width=int(lw * 1.6))
+            d.arc([c - R * 0.36, c + R * 0.36, c + R * 0.36, c + R * 0.86], 205, 335, fill=dk, width=int(lw * 1.8))
+            tx, ty = c + R * 0.42, ey + R * 0.3   # lagrimita
+            d.polygon([(tx, ty - R * 0.14), (tx + R * 0.08, ty + R * 0.02), (tx - R * 0.08, ty + R * 0.02)], fill=K((215, 240, 255)))
+            d.ellipse([tx - R * 0.085, ty - R * 0.04, tx + R * 0.085, ty + R * 0.12], fill=K((215, 240, 255)))
+        elif e == "enojado":
+            _eyes(d, c, ey + R * 0.04, R, dx=0.32, s=0.13)
+            for sx in (-1, 1):
+                d.line([(c + sx * R * 0.12, ey - R * 0.1), (c + sx * R * 0.55, ey - R * 0.34)], fill=dk, width=int(lw * 2.4))
+            d.arc([c - R * 0.34, c + R * 0.38, c + R * 0.34, c + R * 0.78], 200, 340, fill=dk, width=int(lw * 2.0))
+            for sx in (-1, 1):   # nubecitas de vapor
+                for k, (ox, oy, rr) in enumerate(((0.95, -0.75, 0.13), (1.08, -0.95, 0.1), (1.18, -1.12, 0.07))):
+                    x, y = c + sx * R * ox, c + R * oy
+                    d.ellipse([x - R * rr, y - R * rr, x + R * rr, y + R * rr], fill=(255, 255, 255, 220))
+        elif e == "asustado":
+            for sx in (-1, 1):
+                x = c + sx * R * 0.33
+                d.ellipse([x - R * 0.19, ey - R * 0.26, x + R * 0.19, ey + R * 0.22], fill=(255, 255, 255), outline=dk, width=lw)
+                d.ellipse([x - R * 0.065, ey - R * 0.02, x + R * 0.065, ey + R * 0.11], fill=dk)
+                d.arc([x - R * 0.22, ey - R * 0.56, x + R * 0.22, ey - R * 0.28], 200, 340, fill=dk, width=int(lw * 1.5))
+            pts = [(c - R * 0.4 + k * R * 0.1, c + R * 0.52 + (R * 0.07 if k % 2 else -R * 0.07)) for k in range(9)]
+            d.line(pts, fill=dk, width=int(lw * 1.6), joint="curve")
+            sx_, sy_ = c - R * 0.8, c - R * 0.45   # gota de sudor
+            d.polygon([(sx_, sy_ - R * 0.16), (sx_ + R * 0.09, sy_ + R * 0.02), (sx_ - R * 0.09, sy_ + R * 0.02)], fill=K((215, 240, 255)))
+            d.ellipse([sx_ - R * 0.095, sy_ - R * 0.05, sx_ + R * 0.095, sy_ + R * 0.13], fill=K((215, 240, 255)))
+        elif e == "sorprendido":
+            _eyes(d, c, ey, R, dx=0.33, s=0.19)
+            for sx in (-1, 1):
+                x = c + sx * R * 0.33
+                d.arc([x - R * 0.2, ey - R * 0.62, x + R * 0.2, ey - R * 0.3], 200, 340, fill=dk, width=int(lw * 1.5))
+            d.ellipse([c - R * 0.17, c + R * 0.3, c + R * 0.17, c + R * 0.74], fill=K((150, 40, 55)), outline=dk, width=lw)
+        elif e == "tranquilo":
+            for sx in (-1, 1):
+                x = c + sx * R * 0.33
+                d.arc([x - R * 0.17, ey - R * 0.12, x + R * 0.17, ey + R * 0.16], 15, 165, fill=dk, width=int(lw * 1.7))
+            d.arc([c - R * 0.3, c + R * 0.2, c + R * 0.3, c + R * 0.6], 25, 155, fill=dk, width=int(lw * 1.7))
+            _cheeks(d, c, c + R * 0.16, R, dx=0.6)
+            for k in range(3):   # notitas de calma
+                x, y = c + R * (0.75 + k * 0.17), c - R * (0.75 + k * 0.2); rr = R * (0.07 - k * 0.012)
+                d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(255, 255, 255, 200))
+    elif kind == "helado_caido":   # cucurucho caído y helado derretido en el piso
+        d.ellipse([c - r * 1.2, c + r * 0.55, c + r * 0.6, c + r * 1.05], fill=K((255, 170, 200)))
+        d.ellipse([c - r * 0.95, c + r * 0.25, c - r * 0.05, c + r * 0.95], fill=K((255, 150, 190)))
+        d.ellipse([c - r * 0.75, c + r * 0.4, c - r * 0.55, c + r * 0.55], fill=K((255, 215, 230)))
+        d.polygon([(c - r * 0.1, c + r * 0.45), (c + r * 1.25, c - r * 0.25), (c + r * 1.05, c + r * 0.55)], fill=K((225, 165, 90)))
+        for k in range(4):
+            a = k * 0.25
+            d.line([(c - r * 0.1 + (r * 1.15) * a, c + r * 0.45 - r * 0.7 * a + r * 0.02), (c + r * 0.25 + r * 0.8 * a, c + r * 0.62 - r * 0.05 * a)], fill=K((190, 130, 60)), width=lw)
+        for (x, y) in ((-0.5, 0.45), (-0.3, 0.62), (-0.65, 0.7)):
+            d.ellipse([c + r * x - r * 0.04, c + r * y - r * 0.04, c + r * x + r * 0.04, c + r * y + r * 0.04], fill=K(COL["yellow"]))
+    elif kind == "bloques_caidos":   # torre de bloques derribada
+        cols = (COL["red"], COL["blue"], COL["yellow"], COL["green"], COL["orange"])
+        for k, (x, y, ang) in enumerate(((-0.75, 0.7, 12), (0.1, 0.78, -6), (0.85, 0.7, 20), (-0.3, 0.05, 35), (0.55, -0.05, -28))):
+            s = Image.new("RGBA", (int(r * 0.9), int(r * 0.9)), (0, 0, 0, 0)); sd = ImageDraw.Draw(s); q = r * 0.9
+            sd.rounded_rectangle([q * 0.08, q * 0.08, q * 0.92, q * 0.92], radius=int(q * 0.12), fill=K(cols[k]), outline=K((40, 40, 60)), width=max(2, lw // 2))
+            sd.text((q / 2, q / 2), "ABCDE"[k], font=font(q * 0.5), fill=(255, 255, 255), anchor="mm")
+            s = s.rotate(ang, resample=Image.BICUBIC, expand=True)
+            d._image.alpha_composite(s, (int(c + r * x - s.width / 2), int(c + r * y - s.height / 2)))
+    elif kind == "tormenta":   # nube oscura con rayo y gotas
+        col = K((120, 125, 150))
+        for (x, y, rr) in ((-0.55, -0.1, 0.5), (0, -0.45, 0.62), (0.55, -0.12, 0.5), (0.25, 0.05, 0.42), (-0.25, 0.07, 0.42)):
+            d.ellipse([c + r * x - r * rr, c + r * y - r * rr, c + r * x + r * rr, c + r * y + r * rr], fill=col)
+        d.polygon([(c + r * 0.05, c + r * 0.25), (c - r * 0.3, c + r * 0.85), (c - r * 0.02, c + r * 0.82), (c - r * 0.22, c + r * 1.35),
+                   (c + r * 0.38, c + r * 0.62), (c + r * 0.08, c + r * 0.65), (c + r * 0.3, c + r * 0.25)], fill=K(COL["yellow"]), outline=K((230, 160, 20)))
+        for (x, y) in ((-0.75, 0.6), (-0.55, 0.95), (0.6, 0.6), (0.8, 0.95)):
+            d.ellipse([c + r * x - r * 0.06, c + r * y - r * 0.11, c + r * x + r * 0.06, c + r * y + r * 0.11], fill=K((110, 180, 250)))
+    elif kind == "vela":   # vela con llamita
+        d.rounded_rectangle([c - r * 0.32, c - r * 0.3, c + r * 0.32, c + r * 1.15], radius=int(r * 0.1), fill=K((255, 240, 245)), outline=K((230, 190, 210)), width=lw)
+        for k in range(3):
+            y = c + r * (-0.05 + k * 0.4); d.line([(c - r * 0.32, y), (c + r * 0.32, y - r * 0.2)], fill=K(COL["pink"]), width=lw * 2)
+        d.line([(c, c - r * 0.3), (c, c - r * 0.5)], fill=dk, width=lw)
+        d.ellipse([c - r * 0.24, c - r * 1.15, c + r * 0.24, c - r * 0.45], fill=K((255, 170, 40)))
+        d.polygon([(c, c - r * 1.4), (c + r * 0.2, c - r * 0.85), (c - r * 0.2, c - r * 0.85)], fill=K((255, 170, 40)))
+        d.ellipse([c - r * 0.11, c - r * 0.85, c + r * 0.11, c - r * 0.52], fill=K((255, 240, 150)))
+    elif kind == "abrazo":   # dos corazones que se abrazan
+        heart(d, c - r * 0.35, c, r * 0.8, K(COL["pink"])); heart(d, c + r * 0.35, c + r * 0.05, r * 0.8, K(COL["red"]))
+        d.ellipse([c - r * 0.78, c - r * 0.45, c - r * 0.55, c - r * 0.22], fill=(255, 255, 255, 160))
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     c = W / 2; r = W * 0.36
@@ -1151,6 +1250,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         week_sprite_draw(d, kind, c, r, W, C, K)
     elif kind in STORY_SPRITES:
         story_sprite_draw(d, kind, c, r, W, C, K)
+    elif kind.startswith("emo_") or kind in EMO_SPRITES:
+        emo_draw(d, kind, c, r, W, K)
     elif kind.startswith("cal_"):   # hoja de calendario: cal_1..cal_7, cal_0 = '?'
         calendar_draw(d, int(kind[4:]), c, r, W)
     return im.resize((size, size), Image.LANCZOS)
@@ -1718,7 +1819,7 @@ def draw_frame(L, scen, t):
     elif kind == "freview":  # repaso de frutas: ("scene", "freview", [(fruta, "NOMBRE")...]) + rpop i + confetti
         items = b["args"][0]; n = len(items); sz = 200 if not L.v else 230
         box = (L.stage[0], L.stage[1] - 20, L.stage[2], L.stage[3] - 80) if not L.v else (L.stage[0], L.stage[1] - 60, L.stage[2], L.stage[3] + 80)
-        big_n = n > 6 and not L.v   # muchos elementos: más chicos y corridos a la derecha (lejos de Tula)
+        big_n = n > 5 and not L.v   # muchos elementos: más chicos y corridos a la derecha (lejos de Tula)
         if big_n: sz = 175; box = (560, 150, 1440, 660)
         pos = grid_positions(n, box, sz) if not L.v else [(L.W * (0.2 + 0.3 * (k % 3)), box[1] + 150 + 270 * (k // 3)) for k in range(n)]
         for i, tt in b["rpops"]:
@@ -2506,6 +2607,86 @@ def draw_frame(L, scen, t):
         elif q_on(b, t): qmark(d, L, t)
         elif bt > 0.3:
             outlined(d, (L.W / 2 + (20 if not L.v else 0), L.num_c[1] - 5 + math.sin(t * 5) * 6), hdr, fit_font(hdr, L.W - 200, 92 if not L.v else 70), COL["yellow"], sw=10)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "emo":   # emoción: ("scene", "emo", "emo_feliz", "¡FELIZ!", color, [sprites de situaciones]) + qmark + reveal + pop k
+        fk, lab, cn = b["args"][0], b["args"][1], b["args"][2]; sits = b["args"][3] if len(b["args"]) > 3 else []
+        cx = (L.stage[0] + L.stage[2]) / 2 + 10; cy = (L.stage[1] + L.stage[3]) / 2 + (55 if not L.v else 90)
+        sz = 460 if not L.v else 640
+        rev = b["reveal"] is not None and t >= b["reveal"]
+        pops = [(k, tt) for k, tt in b["pops"] if tt <= t]
+        sh = ease((t - pops[0][1]) / 0.6) if pops else 0.0
+        fx = cx - (240 if not L.v else 0) * sh; fy = cy - (0 if not L.v else 170) * sh; fs = 1 - 0.22 * sh
+        bounce = abs(math.sin(t * 4)) * 14 if fk == "emo_feliz" else math.sin(t * 2.5) * 6
+        shake = math.sin(t * 30) * 4 if fk in ("emo_asustado", "emo_enojado") and not sh else 0
+        paste_c(im, sprite(fk, sz), fx + shake, fy - bounce, elastic(bt / 0.5) * fs * (1 + (0.04 * math.sin(t * 4) if rev else 0)), math.sin(t * 2) * 3)
+        if rev:
+            rt = t - b["reveal"]
+            if rt < 1.2:
+                for k in range(10):
+                    a = k * 36 + rt * 90; rr = 190 + rt * 250
+                    d.polygon(star_pts(fx + rr * math.cos(math.radians(a)), fy + rr * math.sin(math.radians(a)), 26 * (1.2 - rt), 10 * (1.2 - rt)), fill=RAINBOW[k])
+            banner(d, L, lab, rt, size=130 if len(lab) <= 10 else 104, col=COL[cn])
+        elif q_on(b, t) and bt > 0.3:
+            outlined(d, (L.W / 2 + 10, L.num_c[1] + math.sin(t * 6) * 10), "¿CÓMO SE SIENTE?", font(96 if not L.v else 80), COL["yellow"], sw=10)
+        for k, tt in pops:
+            sk = sits[k - 1]; ns = len(sits); ssz = (250 if ns <= 2 else 165) if not L.v else (300 if ns <= 2 else 250)
+            if not L.v: x, y = cx + 250, cy + (-20 if ns <= 2 else 40) + (k - 1 - (ns - 1) / 2) * (290 if ns <= 2 else 195)
+            else: x, y = L.W / 2 + (k - 1 - (ns - 1) / 2) * (380 if ns <= 2 else 310), cy + 300
+            pr = elastic((t - tt) / 0.5)
+            d.ellipse([x - ssz * 0.62 * pr, y - ssz * 0.62 * pr, x + ssz * 0.62 * pr, y + ssz * 0.62 * pr], fill=(255, 255, 255, 200), outline=COL[cn], width=8)
+            paste_c(im, sprite(sk, ssz), x, y + math.sin(t * 3 + k) * 6, pr, math.sin(t * 2 + k) * 4)
+    elif kind == "efind":   # ¿cómo se siente?: ("scene", "efind", situación, [caritas], idx, "¡TRISTE!", color) + qmark + reveal
+        sk, faces, idx, lab, cn = b["args"][0], b["args"][1], b["args"][2], b["args"][3], b["args"][4]
+        cx = (L.stage[0] + L.stage[2]) / 2 + 10
+        rev = b["reveal"] is not None and t >= b["reveal"]
+        sy = 370 if not L.v else 760; ssz = 290 if not L.v else 420; pw = ssz * 0.62
+        p = elastic(bt / 0.5)
+        if p > 0:
+            d.rounded_rectangle([cx - pw * 1.25 * p, sy - pw * p, cx + pw * 1.25 * p, sy + pw * p], radius=int(40 * p), fill=(255, 255, 255, 215), outline=COL[cn], width=8)
+            paste_c(im, sprite(sk, ssz), cx, sy + math.sin(t * 2.5) * 6, p, math.sin(t * 2) * 3)
+        if rev: banner(d, L, lab, t - b["reveal"], size=120 if len(lab) <= 11 else 100, col=COL[cn])
+        elif bt > 0.3: outlined(d, (L.W / 2 + 10, L.num_c[1] + (math.sin(t * 6) * 10 if q_on(b, t) else 0)), "¿CÓMO SE SIENTE?", font(92 if not L.v else 80), COL["yellow"], sw=10)
+        fy = 665 if not L.v else 1130; fsz = 200 if not L.v else 250; gap = 260 if not L.v else 320
+        for k, fk in enumerate(faces):
+            x = cx + (k - (len(faces) - 1) / 2) * gap; y = fy + math.sin(t * 2.6 + k) * 7; tt = bt - 0.6 - k * 0.22
+            if tt < 0: continue
+            sc = elastic(tt / 0.45); al = 1.0
+            if rev:
+                if k == idx:
+                    rt = t - b["reveal"]; sc *= 1.18 + 0.07 * math.sin(rt * 6)
+                    rr = fsz * 0.68 + 5 * math.sin(t * 6); d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(255, 255, 255, 210), outline=COL["yellow"], width=14)
+                else: al = 0.35
+            paste_c(im, sprite(fk, fsz), x, y, sc, math.sin(t * 2 + k) * 4, alpha=al)
+    elif kind == "breathe":   # respira conmigo: ("scene", "breathe", n) + rpop i (impar: huele la flor / par: sopla la vela) + confetti
+        n = b["args"][0] if b["args"] else 6; last = None
+        for i, tt in b["rpops"]:
+            if tt <= t: last = (i, tt)
+        cx = L.W / 2 + 10; cy = (L.stage[1] + L.stage[3]) / 2 + (60 if not L.v else 100)
+        if last is None:
+            banner(d, L, "¡RESPIRA CONMIGO!", bt, y=L.H * 0.36, size=110 if not L.v else 80, col=COL["green"])
+            paste_c(im, sprite("flor", 220), cx - 170, cy + 120, elastic((bt - 0.5) / 0.5), math.sin(t * 2) * 5)
+            paste_c(im, sprite("vela", 220), cx + 170, cy + 120, elastic((bt - 0.8) / 0.5), math.sin(t * 2 + 1) * 5)
+        else:
+            i, tt = last; rt = t - tt; inh = i % 2 == 1
+            pr = ease(rt / 3.6); R = (150 + 170 * pr) if inh else (320 - 170 * pr)
+            if not L.v: R *= 0.95
+            col = (255, 190, 225) if inh else (255, 220, 150)
+            for k, a_ in enumerate((50, 80, 120)):
+                rr = R * (1 - k * 0.14); d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=col + (a_,))
+            d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=(255, 255, 255), width=8)
+            paste_c(im, sprite("flor" if inh else "vela", 250), cx, cy + math.sin(t * 2.5) * 5, elastic(rt / 0.5), (math.sin(t * 9) * 6 * (1 - pr)) if not inh else 0)
+            txt = "¡HUELE LA FLOR!" if inh else "¡SOPLA LA VELA!"
+            outlined(d, (L.W / 2 + 10, L.num_c[1]), txt, font((100 if not L.v else 84) * elastic(rt / 0.5) + 1), COL["pink"] if inh else COL["orange"], sw=10)
+            sub = "INHALA…" if inh else "EXHALA…"
+            if rt > 0.5: outlined(d, (cx, cy + R + 50 if not L.v else cy + 380), sub, font(54), (255, 255, 255), sw=8)
+            if not inh and rt < 3.2:   # soplido
+                for k in range(5):
+                    ph = (rt * 1.4 + k * 0.2) % 1.0; x = cx - 70 - ph * 260; y = cy - 80 + (k - 2) * 26
+                    d.line([(x, y), (x - 60, y)], fill=(255, 255, 255, int(220 * (1 - ph))), width=7)
+            for k in range(n):
+                x = L.W / 2 + 20 + (k - (n - 1) / 2) * 70; y = 38 if not L.v else L.H * 0.06 + 30
+                done = any(j == k + 1 and tj <= t for j, tj in b["rpops"])
+                d.ellipse([x - 20, y - 20, x + 20, y + 20], fill=(COL["pink"] if k % 2 == 0 else COL["orange"]) if done else (255, 255, 255, 150), outline=(255, 255, 255), width=4)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])

@@ -51,3 +51,4 @@ fecha · canal · título · ID de YouTube
 2026-12-01 · Pulso IA · auto · largo · Una IA encontró una grieta en el cifrado que protege internet… ¿hay que preocuparse? · 9eBqHsGKmXw
 2026-12-02 · Peque Planeta · auto · short · ¿Cuánto es? ➕ ¡Sumas fáciles con Tula y Pipo! #shorts · PobpUzp7WJk
 2026-12-02 · Pulso IA · auto · short · Tardaron 5 meses en crear su prueba de hackeo más difícil… una IA la superó en 5 horas #shorts · PgLKwL1pWNU
+2026-12-03 · Peque Planeta · auto · largo · ¡Las emociones con Tula y Pipo! 😊 Feliz, triste, enojado y más | Para niños · YCQxEqhZtrQ
