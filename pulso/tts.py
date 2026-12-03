@@ -99,6 +99,13 @@ PRON = [
     (r"\bNIST\b", "nist"), (r"\bCloudflare\b", "Cláud fler"), (r"\bChrome\b", "Króum"), (r"\bLean\b", "Lin"), (r"\bHAWK\b", "Jok"),
     (r"\bClaude Mythos Preview\b", "Clod Mítos Príviu"), (r"\bYilei Chen\b", "Yiléi Chen"), (r"\bMIT\b", "em ai ti"), (r"\bIBM\b", "i be eme"),
     (r"\bPreview\b", "Príviu"), (r"\bpost-cuántic", "post cuántic"),
+    (r"\bBBC\b", "be be ce"), (r"\bWilly Wonka\b", "Uíli Uónka"), (r"\bGlasgow\b", "Glásgou"), (r"\bIllinois\b", "Ilinói"),
+    (r"\bUS Steel\b", "Iu Es Stil"), (r"\bNancy Rosenstengel\b", "Nánsi Róusensténguel"), (r"\bDonald Knuth\b", "Dónald Kanúz"), (r"\bKnuth\b", "Kanúz"),
+    (r"\bNamyangju\b", "Namyángyu"), (r"\bNuance Labs\b", "Niúans Labs"), (r"\bSeattle\b", "Siátel"), (r"\bCourtney Goffney\b", "Córtni Gófni"),
+    (r"\bOxford\b", "Óxford"), (r"\bslopaganda\b", "eslopagánda"), (r"\b1968\b", "mil novecientos sesenta y ocho"), (r"\ben 2024\b", "en dos mil veinticuatro"),
+    (r"\bEn 2023\b", "En dos mil veintitrés"), (r"\baño 2026\b", "año dos mil veintiséis"), (r"\b25 de noviembre\b", "veinticinco de noviembre"),
+    (r"\b30 de noviembre\b", "treinta de noviembre"), (r"\b9 de noviembre\b", "nueve de noviembre"), (r"\b2 de diciembre\b", "dos de diciembre"),
+    (r"\bhexadecimal\b", "exadecimal"), (r"\bsheriff\b", "chérif"),
     (r"«|»|\"", ""),
 ]
 
