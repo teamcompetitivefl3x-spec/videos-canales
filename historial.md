@@ -53,3 +53,4 @@ fecha · canal · título · ID de YouTube
 2026-12-02 · Pulso IA · auto · short · Tardaron 5 meses en crear su prueba de hackeo más difícil… una IA la superó en 5 horas #shorts · PgLKwL1pWNU
 2026-12-03 · Peque Planeta · auto · largo · ¡Las emociones con Tula y Pipo! 😊 Feliz, triste, enojado y más | Para niños · YCQxEqhZtrQ
 2026-12-03 · Pulso IA · auto · largo · Le pidieron a una IA decir «A» 100 veces… y terminó riéndose | 5 locuras reales de la IA · xqdCVmI-U88
+2026-12-04 · Peque Planeta · auto · short · ¿De quién es la sombra? 🐘 ¡Adivina el animal con Tula y Pipo! #shorts · goEmuiwbgYc

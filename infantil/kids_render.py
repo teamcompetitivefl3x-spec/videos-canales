@@ -818,7 +818,11 @@ def two_arrow(d, cx, cy, w, col):
                (cx - w / 2 + h * 1.2, cy + h * 0.5), (cx - w / 2 + h * 1.2, cy + h * 1.3)], fill=col, outline=COL["dark"], width=5)
 
 def silhouette(spr, col=(120, 110, 170)):
-    s = Image.new("RGBA", spr.size, col + (255,)); s.putalpha(spr.getchannel("A")); return s
+    # sombra sólida: rellena los huecos semitransparentes del interior (cachetes, brillos) y conserva el borde suave
+    from scipy.ndimage import binary_fill_holes, binary_erosion
+    a = np.array(spr.getchannel("A")); inner = binary_erosion(binary_fill_holes(a > 8), iterations=2)
+    a = np.maximum(a, (inner * 255).astype(np.uint8))
+    s = Image.new("RGBA", spr.size, col + (255,)); s.putalpha(Image.fromarray(a)); return s
 
 def mancha(d, c, r, W, base):
     """Mancha de pintura redondeada con gotitas y carita sonriente."""
@@ -1626,7 +1630,13 @@ def draw_frame(L, scen, t):
             if all(o.startswith("L_") for o in objs):   # letras: una sola fila
                 sz = 230; gp = [(L.W / 2 + 30 + (k - (len(objs) - 1) / 2) * 175, (L.stage[1] + L.stage[3]) / 2 + 120) for k in range(len(objs))]
             for k, (x, y) in enumerate(gp):
-                paste_c(im, sprite(objs[k], sz), x, y + math.sin(t * 3 + k) * 8, elastic((bt - 0.5 - k * 0.25) / 0.45), math.sin(t * 2 + k) * 5)
+                o = objs[k]
+                if o.startswith("sil:"):   # "sil:animal" -> su sombra
+                    key = ("sil", o[4:], sz)
+                    if key not in _sp: _sp[key] = silhouette(sprite(o[4:], sz))
+                    spr_ = _sp[key]
+                else: spr_ = sprite(o, sz)
+                paste_c(im, spr_, x, y + math.sin(t * 3 + k) * 8, elastic((bt - 0.5 - k * 0.25) / 0.45), math.sin(t * 2 + k) * 5)
     elif kind == "shape":  # forma grande que se dibuja: trace -> fill (cara) -> reveal (nombre) -> side i (lados/puntas)
         sk = b["args"][0]; cx = (L.stage[0] + L.stage[2]) / 2; cy = (L.stage[1] + L.stage[3]) / 2 + (40 if not L.v else 60)
         R = 225 if not L.v else 250; col = COL[SHAPE_COL[sk]]
@@ -1768,7 +1778,7 @@ def draw_frame(L, scen, t):
                 outlined(d, (xs, yy + math.sin(t * 8) * 6), snd, font(fs * p), COL["yellow"] if not rev else (255, 255, 255), sw=max(1, int(11 * p)))
         if rev:
             banner(d, L, name, t - b["reveal"], y=ys - (0 if L.v else 0), size=140 if L.v else 120, col=COL[ANIMAL_COL[ak]])
-    elif kind == "fruit":  # ¿qué fruta es? / ¿de qué color es?: ("scene", "fruit", fruta, "guess"|"color", "TEXTO", color) + qmark + reveal
+    elif kind == "fruit":  # ¿qué fruta es? / ¿de qué color es?: ("scene", "fruit", fruta, "guess"|"color", "TEXTO", color[, "¿PREGUNTA?"]) + qmark + reveal (sirve para cualquier sprite: sombras de animales)
         fk, mode, lab, cn = b["args"][0], b["args"][1], b["args"][2], b["args"][3]
         cx = (L.stage[0] + L.stage[2]) / 2; cy = (L.stage[1] + L.stage[3]) / 2 + (50 if not L.v else 80)
         sz = 500 if not L.v else 720
@@ -1791,7 +1801,7 @@ def draw_frame(L, scen, t):
                     d.polygon(star_pts(cx + rr * math.cos(math.radians(a)), cy + rr * math.sin(math.radians(a)), 26 * (1.2 - rt), 10 * (1.2 - rt)), fill=RAINBOW[k])
             banner(d, L, lab, rt, size=130 if len(lab) <= 10 else 105, col=COL[cn])
         if q_on(b, t) and mode == "color": qmark(d, L, t)
-        elif q_on(b, t) and bt > 0.4: outlined(d, (L.W / 2, L.num_c[1] + math.sin(t * 6) * 10), "¿QUÉ FRUTA ES?", font(90 if not L.v else 76), COL["yellow"], sw=10)
+        elif q_on(b, t) and bt > 0.4: outlined(d, (L.W / 2, L.num_c[1] + math.sin(t * 6) * 10), (b["args"][4] if len(b["args"]) > 4 else "¿QUÉ FRUTA ES?"), font(90 if not L.v else 76), COL["yellow"], sw=10)
     elif kind == "bowl":  # ensalada de frutas: ("scene", "bowl", [frutas]) + pop i (cae la fruta i) + confetti
         objs = b["args"][0]; n = len(objs)
         bx = L.W * (0.52 if not L.v else 0.5); top = L.H * (0.60 if not L.v else 0.56); bw = 330 if not L.v else 400; bh = 250 if not L.v else 290
