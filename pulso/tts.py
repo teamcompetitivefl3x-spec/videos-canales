@@ -13,6 +13,14 @@ GAP_SECT = 1.10   # pausa entre secciones
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bIlya Sutskever\b", "Ília Sútskever"), (r"\bSutskever\b", "Sútskever"), (r"\bGreg Brockman\b", "Greg Brókman"), (r"\bBrockman\b", "Brókman"),
+    (r"\bHelen Toner\b", "Jélen Tóuner"), (r"\bToner\b", "Tóuner"), (r"\bTasha McCauley\b", "Tásha Macóli"), (r"\bMcCauley\b", "Macóli"),
+    (r"\bAdam D'Angelo\b", "Ádam Dányelo"), (r"\bD'Angelo\b", "Dányelo"), (r"\bQuora\b", "Cuóra"), (r"\bUBS\b", "u be ese"),
+    (r"\bGoogle Meet\b", "Gúgol Mit"), (r"\bEmmett Shear\b", "Émet Shíer"), (r"\bTwitch\b", "Tuích"), (r"\bSatya Nadella\b", "Sátia Nadéla"),
+    (r"\bBret Taylor\b", "Bret Téilor"), (r"\bSalesforce\b", "Séilsfors"), (r"\bLarry Summers\b", "Lári Sámers"), (r"\bWilmerHale\b", "Uílmer Jéil"),
+    (r"\bTED\b", "Ted"), (r"\bTwitter\b", "Tuíter"), (r"\bSafe Superintelligence\b", "Séif Superintélijens"), (r"\bThinking Machines Lab\b", "Zínkin Mashíns Lab"),
+    (r"\bLuca Guadagnino\b", "Lúca Guadañíno"), (r"\bAndrew Garfield\b", "Ándru Gárfild"), (r"\bYura Borisov\b", "Iúra Borísov"),
+    (r"\bMonica Barbaro\b", "Mónica Barbáro"), (r"\bHollywood\b", "Jólibud"), (r"\bSam\b", "Sam"),
     (r"\bShellBench\b", "Shel bench"), (r"\bOpenClaw Foundation\b", "Oupen Clo Faundéishon"), (r"\bRed Hat\b", "Red Jat"),
     (r"\bBerkeley\b", "Bérkli"), (r"\bParsewave\b", "Pars uéiv"), (r"\bKaggle\b", "Kágol"), (r"\bGoogle DeepMind\b", "Gúgol Dip Máind"),
     (r"\bGPT-6 Astra\b", "yi pi ti seis Ástra"), (r"\bJony Ive\b", "Yóni Áiv"), (r"\bde io\b", "de ai óu"),
