@@ -54,3 +54,4 @@ fecha · canal · título · ID de YouTube
 2026-12-03 · Peque Planeta · auto · largo · ¡Las emociones con Tula y Pipo! 😊 Feliz, triste, enojado y más | Para niños · YCQxEqhZtrQ
 2026-12-03 · Pulso IA · auto · largo · Le pidieron a una IA decir «A» 100 veces… y terminó riéndose | 5 locuras reales de la IA · xqdCVmI-U88
 2026-12-04 · Peque Planeta · auto · short · ¿De quién es la sombra? 🐘 ¡Adivina el animal con Tula y Pipo! #shorts · goEmuiwbgYc
+2026-12-05 · Peque Planeta · auto · largo · ¡Contamos del 10 al 1 con Tula y Pipo! 🚀 Cuenta regresiva para niños | Contar hacia atrás · rP7LfZTjHUc

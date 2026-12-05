@@ -1,4 +1,4 @@
-# Episodio infantil: "¡Las emociones con Tula y Pipo!" (largo, 2026-12-03) — feliz, triste, enojado, tranquilo, asustado y sorprendido + respirar para calmarse
+# Episodio infantil: "¡Contamos del 10 al 1 con Tula y Pipo!" (largo, 2026-12-05) — contar hacia atrás y "uno menos"
 # Cada evento: who (tula/pipo/None), text, pause (silencio después, en s), do (acciones visuales), chap (capítulo opcional)
 OBJS = {
     1: ("sol", "sol", "soles", "amarillo", "amarillos"),
@@ -13,8 +13,9 @@ OBJS = {
     10: ("corazon", "corazón", "corazones", "de colores", "de colores"),
 }
 WORDS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"]
-TITLE = ("¡LAS", "EMOCIONES!")
-THUMB = {"lines": ("¿CÓMO TE", "SIENTES?"), "objs": ["emo_feliz", "emo_triste", "emo_enojado", "emo_sorprendido"], "x": (800, 1350), "y": 615, "size": 235}
+FEM = ["cero", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"]
+TITLE = ("¡CONTAMOS", "DEL 10 AL 1!")
+THUMB = {"lines": ("¡CONTAMOS", "DEL 10 AL 1!"), "objs": ["globo", "cohete", "estrella"], "x": (820, 1320), "y": 650, "size": 260}
 
 def E(who=None, text=None, pause=0.35, do=None, chap=None):
     e = dict(who=who, text=text, pause=pause, do=do or [])
@@ -22,173 +23,154 @@ def E(who=None, text=None, pause=0.35, do=None, chap=None):
     return e
 
 def other(w): return "tula" if w == "pipo" else "pipo"
+def cap(s): return s[0].upper() + s[1:]
 
 INTRO = [
     E(None, None, pause=4.5, do=[("scene", "title")], chap="Hola, Tula y Pipo"),
     E("tula", "¡Hola, amiguitos! Soy Tula, la tortuga.", do=[("scene", "hello")]),
     E("pipo", "¡Y yo soy Pipo, el pajarito! ¡Pío, pío!"),
     E("pipo", "Tula, ¿qué vamos a aprender hoy?"),
-    E("tula", "Hoy vamos a hablar de cómo nos sentimos. ¡Vamos a conocer las emociones!", pause=0.6,
-      do=[("scene", "card", "¡LAS EMOCIONES!", "pink", ["emo_feliz", "emo_triste", "emo_sorprendido"])]),
-    E("pipo", "¿Emociones? ¿Qué son las emociones?"),
-    E("tula", "Son lo que sentimos por dentro. A veces estamos felices, a veces tristes… ¡y todo eso está bien!", pause=0.5),
-    E("pipo", "¡Y la cara nos ayuda a mostrar lo que sentimos! ¿Me ayudas a descubrir cada emoción?", pause=0.6),
-    E("tula", "¡Mira bien cada carita! ¡Vamos!", pause=0.8),
+    E("tula", "¡Hoy vamos a contar hacia atrás! Del diez… al uno.", pause=0.6,
+      do=[("scene", "card", "¡DEL 10 AL 1!", "cyan", ["cohete", "globo", "estrella"])]),
+    E("pipo", "¿Hacia atrás? ¿Cómo es eso?"),
+    E("tula", "Contar hacia atrás es empezar por el número grande, y bajar, uno por uno, hasta el más pequeño.", pause=0.5),
+    E("pipo", "¡Como una cuenta regresiva! ¡Qué divertido! ¿Empezamos?", pause=0.7),
 ]
 
-# Cada emoción: (sprite, BANNER, color, situaciones, pregunta, respuesta, descripción, [frases de situación (una por pop)], [cierre...])
-EM = {
-    "feliz": ("emo_feliz", "¡FELIZ!", "yellow", ["pastel", "pelota"],
-              "Mira a este amiguito. ¿Cómo se siente?", "¡Feliz! ¡Está muy feliz!",
-              "Cuando estamos felices, sonreímos bien grande… ¡y a veces hasta saltamos de alegría!",
-              ["Yo me siento feliz en los cumpleaños, con pastel y velitas.", "Y yo, cuando juego a la pelota con mis amigos."],
-              [("¿Y tú? ¿Qué te hace sentir feliz?", 3.2), ("¡Muéstrame tu cara feliz! ¡Una sonrisa bien grande!", 2.6), ("¡Qué linda sonrisa!", 0.6)]),
-    "triste": ("emo_triste", "¡TRISTE!", "blue", ["helado_caido", "globo", "abrazo"],
-               "Ahora mira a este amiguito. ¿Cómo se siente?", "Está triste. Mira, tiene una lagrimita.",
-               "Cuando estamos tristes, la boquita va para abajo, y a veces lloramos. ¡Y está bien llorar!",
-               ["Una vez se me cayó el helado al piso… y me sentí muy triste.", "Y yo me puse triste cuando se me voló mi globo rojo.",
-                "Cuando estoy triste, me ayuda mucho un abrazo."],
-               [("Pon cara triste, así… con la boquita para abajo.", 2.4), ("Y ahora, dale un abrazo a alguien que quieres. ¡Un abrazo apretadito!", 3.0)]),
-    "enojado": ("emo_enojado", "¡ENOJADO!", "red", ["bloques_caidos"],
-                "¿Y este amiguito? ¿Cómo se siente?", "¡Enojado! ¡Está muy enojado!",
-                "Cuando nos enojamos, fruncimos las cejas, apretamos los dientes… ¡y sentimos calor por dentro!",
-                ["Yo me enojé cuando alguien tiró mi torre de bloques. ¡Grrr!"],
-                [("Pon cara de enojado. ¡Frunce las cejas! ¡Grrr!", 2.4),
-                 ("Enojarse está bien. Pero no pegamos, ni gritamos, ni rompemos cosas. ¿Sabes qué podemos hacer?", 1.2),
-                 ("¡Respirar despacito! Vamos a practicar juntos.", 0.6)]),
-    "tranquilo": ("emo_tranquilo", "¡TRANQUILO!", "green", ["luna", "flor"],
-                  "Mira a este amiguito, con los ojitos cerrados. ¿Cómo se siente?", "¡Tranquilo! Está calmado y en paz.",
-                  "Cuando estamos tranquilos, el cuerpo está suavecito, y respiramos despacio.",
-                  ["Yo me siento tranquila de noche, cuando me acuestan y me leen un cuento.", "Y yo, cuando miro las flores del jardín."],
-                  [("Cierra los ojitos… respira despacito… y sonríe suave.", 3.2), ("Mmm… ¡qué tranquilos estamos!", 0.6)]),
-    "asustado": ("emo_asustado", "¡ASUSTADO!", "purple", ["tormenta", "abrazo"],
-                 "¿Y este amiguito? Tiene los ojos bien abiertos… ¿Cómo se siente?", "¡Asustado! ¡Tiene miedo!",
-                 "Cuando tenemos miedo, el corazón late rápido: pum, pum, pum. ¡Y nos dan ganas de escondernos!",
-                 ["A mí me asustan los truenos de las tormentas. ¡Bum!",
-                  "Cuando tengo miedo, busco a alguien grande que me cuide, y le digo: tengo miedo. Y me abraza."],
-                 [("Pon cara de susto. ¡Ojos bien grandes!", 2.4), ("Pedir ayuda es muy valiente. ¡Siempre puedes contar lo que sientes!", 0.6)]),
-    "sorprendido": ("emo_sorprendido", "¡SORPRENDIDO!", "orange", ["regalo", "varita"],
-                    "¡Y ahora, este amiguito! Tiene la boca abierta, así: ¡oh! ¿Cómo se siente?", "¡Sorprendido! ¡Algo lo sorprendió!",
-                    "La sorpresa llega de repente. Abrimos bien los ojos y la boca… ¡oh!",
-                    ["Como cuando te dan un regalo que no esperabas.", "¡O cuando ves un truco de magia! ¡Tachán!"],
-                    [("Pon cara de sorpresa. ¡Oh!", 2.4), ("¡Uy, qué sorpresa tan linda!", 0.6)]),
-}
+# ---------- el cohete ----------
+ROCKET = [E(None, None, pause=0.6, do=[("scene", "rocket")], chap="La cuenta regresiva del cohete"),
+          E("tula", "Mira, amiguito: ¡un cohete! El cohete quiere viajar hasta las estrellas.", pause=0.5),
+          E("pipo", "Pero para despegar, necesita una cuenta regresiva. ¡Cuenta con nosotros, bien fuerte!", pause=0.8)]
+for i in range(10, 0, -1):
+    ROCKET.append(E("tula" if i % 2 == 0 else "pipo", "¡" + cap(WORDS[i]) + "!", pause=0.75, do=[("cd", i)]))
+ROCKET += [E("pipo", "¡Despegue!", pause=3.0, do=[("launch", 1)]),
+           E("pipo", "¡Wiii! ¡El cohete se fue volando hasta el cielo!", pause=0.5),
+           E("tula", "Contamos diez, nueve, ocho… ¡hasta llegar al uno! ¡Muy bien!", pause=0.8)]
 
-def emo_segment(ek, who, chap=None):
-    spr, lab, cn, sits, q, a, desc, sit_lines, close = EM[ek]; o = other(who)
-    seg = [E(None, None, pause=0.6, do=[("scene", "emo", spr, lab, cn, sits)], chap=chap),
-           E(who, q, pause=3.0, do=[("qmark", 1)]),
-           E(o, a, pause=0.8, do=[("qmark", 0), ("reveal", 1)]),
-           E(who, desc, pause=0.7)]
-    sp = o
-    for k, ln in enumerate(sit_lines, 1):
-        seg.append(E(sp, ln, pause=1.0, do=[("pop", k)])); sp = other(sp)
-    for ln, pz in close:
-        seg.append(E(sp, ln, pause=pz)); sp = other(sp)
-    return seg
+# ---------- diez globos ----------
+GLOBOS = [E(None, None, pause=0.8, do=[("scene", "down", 10, "globo", "¡GLOBOS DE COLORES!", "multi")], chap="Diez globos se van volando"),
+          E("pipo", "¡Mira cuántos globos de colores! ¿Cuántos hay? Cuéntalos con tu dedito.", pause=3.2),
+          E("tula", "¡Hay diez globos!", pause=0.6, do=[("numeral", 10)]),
+          E("pipo", "Pero hace mucho viento… ¡Uy! ¡Un globo se va volando!", pause=1.0, do=[("rpop", 10)]),
+          E("tula", "Teníamos diez… se fue uno… ¿Cuántos quedan?", pause=2.8, do=[("qmark", 1)]),
+          E("pipo", "¡Nueve! Quedan nueve globos.", pause=0.6, do=[("qmark", 0), ("numeral", 9)])]
+LEAVE = ["¡Otro globo se va volando!", "¡Fuuu! ¡Se va otro!", "¡Adiós, globito!", "¡Ahí va otro globo!",
+         "¡Fuuu! ¡Otro más!", "¡Chau, globito!", "¡Otro globo sube al cielo!", "¡El último globo se va volando!"]
+for k, n in enumerate(range(9, 0, -1)):
+    who = "pipo" if k % 2 == 0 else "tula"
+    GLOBOS.append(E(who, LEAVE[min(k, len(LEAVE) - 1)] if n > 1 else "¡El último globo se va volando!", pause=0.9, do=[("rpop", n)]))
+    if n == 1:
+        GLOBOS.append(E(other(who), "¿Cuántos globos quedan ahora?", pause=2.6, do=[("qmark", 1)]))
+        GLOBOS.append(E(who, "¡Ninguno! ¡Cero globos!", pause=0.6, do=[("qmark", 0), ("numeral", 0)]))
+    elif n in (7, 5, 3):
+        GLOBOS.append(E(other(who), "¿Cuántos quedan?", pause=2.6, do=[("qmark", 1)]))
+        GLOBOS.append(E(who, "¡" + cap(WORDS[n - 1]) + "! Quedan " + WORDS[n - 1] + ".", pause=0.6, do=[("qmark", 0), ("numeral", n - 1)]))
+    else:
+        GLOBOS.append(E(other(who), "Quedan " + WORDS[n - 1] + (" globo." if n - 1 == 1 else " globos.") if n - 1 != 1 else "Queda un globo. ¡Solo uno!", pause=0.7, do=[("numeral", n - 1)]))
+GLOBOS += [E("tula", "Diez, nueve, ocho, siete, seis, cinco, cuatro, tres, dos, uno… ¡y cero!", pause=0.5, do=[("confetti", 1)]),
+           E("pipo", "¡Adiós, globitos! Diles adiós con la mano.", pause=2.4)]
 
 def dance(intro_who, intro, chap):
-    return [E(None, None, pause=0.6, do=[("scene", "dance")], chap=chap), E(intro_who, intro, pause=12.5, do=[("dancing", 1)])]
+    return [E(None, None, pause=0.6, do=[("scene", "dance")], chap=chap), E(intro_who, intro, pause=15.0, do=[("dancing", 1)])]
 
-BREATHE = [E(None, None, pause=0.6, do=[("scene", "breathe", 6)], chap="Respira conmigo"),
-           E("tula", "Imagina que en una mano tienes una flor… y en la otra, una velita.", pause=1.2)]
-for i in range(1, 7):
-    who = "pipo" if i % 2 else "tula"
-    if i % 2: txt = ["Primero, huele la flor… por la nariz, despacito.", "Otra vez. Huele la flor… despacito.", "Una vez más. Huele la flor…"][i // 2]
-    else: txt = ["Ahora, sopla la vela… fuuuu, despacito.", "Y sopla la vela… fuuuu.", "Y sopla la vela… fuuuu."][i // 2 - 1]
-    BREATHE.append(E(who, txt, pause=3.2, do=[("rpop", i)]))
-BREATHE += [E("pipo", "¡Muy bien! ¿Ves? Ahora el cuerpo está más tranquilo.", pause=0.6, do=[("confetti", 1)]),
-            E("tula", "Cuando te enojes, acuérdate: huele la flor, y sopla la vela.", pause=0.8)]
+# ---------- las galletas de Pipo ----------
+GALLETAS = [E(None, None, pause=0.8, do=[("scene", "down", 5, "galleta", "¡GALLETAS!")], chap="Pipo se come las galletas"),
+            E("tula", "Pipo tiene galletas de corazón. ¿Cuántas hay? ¡Cuéntalas!", pause=3.0),
+            E("pipo", "¡Una, dos, tres, cuatro, cinco! ¡Cinco galletas!", pause=0.6, do=[("numeral", 5)]),
+            E("pipo", "Mmm… ¡me voy a comer una! ¡Ñam, ñam!", pause=0.8, do=[("rpop", 5)]),
+            E("tula", "Había cinco galletas, y Pipo se comió una. ¿Cuántas quedan?", pause=2.8, do=[("qmark", 1)]),
+            E("pipo", "¡Cuatro! Quedan cuatro galletas.", pause=0.6, do=[("qmark", 0), ("numeral", 4)]),
+            E("pipo", "¡Están muy ricas! Otra más… ¡ñam, ñam!", pause=0.8, do=[("rpop", 4)]),
+            E("tula", "¿Y ahora? ¿Cuántas quedan?", pause=2.6, do=[("qmark", 1)]),
+            E("pipo", "¡Tres! Quedan tres.", pause=0.6, do=[("qmark", 0), ("numeral", 3)]),
+            E("pipo", "¡Ñam!", pause=0.8, do=[("rpop", 3)]),
+            E("tula", "¡Pipo! ¿Te vas a comer todas? ¿Cuántas quedan ahora?", pause=2.6, do=[("qmark", 1)]),
+            E("pipo", "¡Dos! Quedan dos galletas.", pause=0.6, do=[("qmark", 0), ("numeral", 2)]),
+            E("pipo", "Solo una más… ¡ñam, ñam!", pause=0.8, do=[("rpop", 2)]),
+            E("tula", "Amiguito, ¿cuántas galletas quedan?", pause=2.6, do=[("qmark", 1)]),
+            E("pipo", "¡Una! ¡Queda una sola galleta!", pause=0.6, do=[("qmark", 0), ("numeral", 1)]),
+            E("pipo", "Y esta última… ¡es para ti, Tula!", pause=0.5),
+            E("tula", "¡Gracias, Pipo! ¡Qué rica! ¡Ñam, ñam!", pause=0.8, do=[("rpop", 1)]),
+            E("pipo", "¡Ya no queda ninguna! ¡Cero galletas!", pause=0.6, do=[("numeral", 0)]),
+            E("tula", "Cinco, cuatro, tres, dos, uno… ¡y cero! ¡Muy bien!", pause=1.0, do=[("confetti", 1)])]
 
-# Juego: ¿Cómo se siente? (situaciones)
-FIND = [E(None, None, pause=1.0, do=[("scene", "card", "¿CÓMO SE SIENTE?", "cyan")], chap="Juego: ¿cómo se siente?"),
-        E("pipo", "¡Hora de jugar! Te cuento algo que pasó, y tú me dices cómo se siente.", pause=0.5),
-        E("tula", "¡Elige la carita correcta!", pause=0.6)]
-for sk, faces, idx, lab, cn, who, q, a in (
-        ("pastel", ["emo_triste", "emo_feliz", "emo_enojado"], 1, "¡FELIZ!", "yellow", "tula",
-         "Hoy es el cumpleaños de Pipo. ¡Hay pastel y globos! ¿Cómo se siente Pipo?", "¡Feliz! ¡Muy, muy feliz!"),
-        ("helado_caido", ["emo_feliz", "emo_sorprendido", "emo_triste"], 2, "¡TRISTE!", "blue", "pipo",
-         "Ay… a un amiguito se le cayó el helado al piso. ¿Cómo se siente?", "¡Triste! Pobrecito. ¡Le damos un abrazo!"),
-        ("regalo", ["emo_sorprendido", "emo_tranquilo", "emo_triste"], 0, "¡SORPRENDIDO!", "orange", "tula",
-         "Abres la puerta… ¡y hay un regalo para ti! ¿Cómo te sientes?", "¡Sorprendido! ¡Oh, un regalo!"),
-        ("tormenta", ["emo_feliz", "emo_asustado", "emo_tranquilo"], 1, "¡ASUSTADO!", "purple", "pipo",
-         "Hay una tormenta, y suena un trueno muy fuerte. ¡Bum! ¿Cómo se siente Pipo?", "¡Asustado! Pero Tula lo abraza, y se le pasa."),
-        ("luna", ["emo_asustado", "emo_enojado", "emo_tranquilo"], 2, "¡TRANQUILO!", "green", "pipo",
-         "Es de noche. Te dan un beso, y te tapan con tu mantita. ¿Cómo te sientes?", "¡Tranquilo! Calmadito, para dormir.")):
-    FIND += [E(None, None, pause=0.6, do=[("scene", "efind", sk, faces, idx, lab, cn)]),
-             E(who, q, pause=3.6, do=[("qmark", 1)]),
-             E(other(who), a, pause=1.0, do=[("qmark", 0), ("reveal", 1)])]
-FIND.append(E("tula", "¡Muy bien! ¡Sabes reconocer las emociones!", pause=0.6))
+# ---------- los pececitos ----------
+PECES = [E(None, None, pause=0.8, do=[("scene", "down", 6, "pez", "¡PECECITOS!", "multi")], chap="Los pececitos vuelven a casa"),
+         E("tula", "Ahora hay pececitos de colores en el agua. Glu, glu, glu.", pause=0.5),
+         E("pipo", "¿Cuántos pececitos hay? ¡Cuéntalos!", pause=3.0),
+         E("tula", "¡Hay seis pececitos!", pause=0.6, do=[("numeral", 6)]),
+         E("pipo", "Ya es tarde, y los pececitos vuelven a su casa. ¡Uno por uno!", pause=0.6)]
+for k, n in enumerate(range(6, 0, -1)):
+    who = "tula" if k % 2 == 0 else "pipo"
+    PECES.append(E(who, "¡Chau, pececito! ¿Cuántos quedan?" if n > 1 else "¡Chau, último pececito! ¿Cuántos quedan?", pause=2.6, do=[("rpop", n), ("qmark", 1)]))
+    ans = ("¡" + cap(WORDS[n - 1]) + "!") if n - 1 > 1 else ("¡Uno! ¡Queda un pececito!" if n - 1 == 1 else "¡Cero! ¡Todos llegaron a su casa!")
+    PECES.append(E(other(who), ans, pause=0.6, do=[("qmark", 0), ("numeral", n - 1)]))
+PECES += [E("tula", "¡Buenas noches, pececitos! Seis, cinco, cuatro, tres, dos, uno… ¡cero!", pause=1.0, do=[("confetti", 1)])]
 
-# ¿Cuántas caritas hay?
-QUIZ = [E(None, None, pause=1.0, do=[("scene", "card", "¿CUÁNTAS HAY?", "yellow")], chap="Juego: ¿cuántas caritas hay?"),
-        E("pipo", "¡A contar caritas! Cuenta con tu dedito, una por una.", pause=0.6)]
-for n, fk, pl, who in ((3, "emo_feliz", "caritas felices", "tula"), (4, "emo_sorprendido", "caritas sorprendidas", "pipo"),
-                       (5, "emo_tranquilo", "caritas tranquilas", "tula")):
-    QUIZ += [E(None, None, pause=0.6, do=[("scene", "quiz", n, fk)]),
-             E(who, f"¿Cuántas {pl} hay?", pause=3.6, do=[("qmark", 1), ("popall", 1)]),
-             E(other(who), f"¡{WORDS[n].capitalize()}! ¡Hay {WORDS[n]} {pl}!", pause=0.9, do=[("qmark", 0), ("numeral", n)])]
-QUIZ.append(E("tula", "¡Excelente! ¡Cuentas muy bien!", pause=0.6))
+# ---------- burbujas ----------
+BURBUJAS = [E(None, None, pause=0.8, do=[("scene", "down", 8, "burbuja", "¡BURBUJAS!")], chap="¡Explota las burbujas!"),
+            E("pipo", "¡Burbujas! Hay ocho burbujas.", pause=0.5, do=[("numeral", 8)]),
+            E("tula", "Vamos a explotarlas con el dedito, ¡pop! Y contamos hacia atrás. ¿Listo?", pause=1.0)]
+for k, n in enumerate(range(8, 0, -1)):
+    who = "pipo" if k % 2 == 0 else "tula"
+    txt = ("¡Pop! Quedan " + WORDS[n - 1] + ".") if n - 1 > 1 else ("¡Pop! Queda una." if n - 1 == 1 else "¡Pop! ¡Cero burbujas!")
+    BURBUJAS.append(E(who, txt, pause=0.9, do=[("rpop", n), ("numeral", n - 1)]))
+BURBUJAS += [E("tula", "¡Bravo! ¡Explotaste todas las burbujas!", pause=0.8, do=[("confetti", 1)])]
 
-# ¿Cuál es diferente?
-ODD = [E(None, None, pause=1.0, do=[("scene", "card", "¿CUÁL ES DIFERENTE?", "purple")], chap="Juego: ¿cuál es diferente?"),
-       E("tula", "¡Otro juego! Hay una carita que se siente diferente. ¡Búscala!", pause=0.6)]
-for items, oi, lab, cn, who, q, a in (
-        ([("emo_feliz", None, 1.0), ("emo_feliz", None, 1.0), ("emo_triste", None, 1.0), ("emo_feliz", None, 1.0)], 2, "¡LA TRISTE!", "blue", "pipo",
-         "Feliz, feliz… ¿Cuál es diferente?", "¡La triste! Las demás están felices."),
-        ([("emo_tranquilo", None, 1.0), ("emo_enojado", None, 1.0), ("emo_enojado", None, 1.0), ("emo_enojado", None, 1.0)], 0, "¡LA TRANQUILA!", "green", "tula",
-         "Mira bien. ¿Cuál es diferente?", "¡La tranquila! Las demás están enojadas."),
-        ([("emo_sorprendido", None, 1.0), ("emo_sorprendido", None, 1.0), ("emo_sorprendido", None, 1.0), ("emo_asustado", None, 1.0)], 3, "¡LA ASUSTADA!", "purple", "pipo",
-         "¡Esta es difícil! Se parecen mucho. ¿Cuál es diferente?", "¡La asustada! Tiene la boca temblorosa. Las demás están sorprendidas.")):
-    ODD += [E(None, None, pause=0.6, do=[("scene", "odd", items, oi, lab, cn)]),
-            E(who, q, pause=3.4, do=[("qmark", 1)]),
-            E(other(who), a, pause=1.0, do=[("qmark", 0), ("reveal", 1)])]
+# ---------- juegos ----------
+MISS = [E(None, None, pause=1.0, do=[("scene", "card", "¿QUÉ NÚMERO FALTA?", "purple")], chap="Juego: ¿qué número falta?"),
+        E("pipo", "¡A jugar! Contamos hacia atrás, pero se escondió un número. ¡Encuéntralo!", pause=0.5)]
+for seq, miss, q, a, who in (([5, 4, 3, 2, 1], 2, "Cinco, cuatro… mmm… dos, uno. ¿Qué número falta?", "¡El tres! Cinco, cuatro, tres, dos, uno.", "tula"),
+                             ([10, 9, 8, 7, 6], 1, "Diez… mmm… ocho, siete, seis. ¿Qué número falta?", "¡El nueve! Diez, nueve, ocho, siete, seis.", "pipo"),
+                             ([8, 7, 6, 5, 4], 4, "Ocho, siete, seis, cinco… ¿Qué número sigue?", "¡El cuatro! Ocho, siete, seis, cinco, cuatro.", "tula"),
+                             ([4, 3, 2, 1, 0], 4, "Cuatro, tres, dos, uno… ¿y qué viene después del uno?", "¡El cero! Cuatro, tres, dos, uno, cero.", "pipo")):
+    MISS += [E(None, None, pause=0.5, do=[("scene", "missing", seq, miss)]),
+             E(who, q, pause=3.2),
+             E(other(who), a, pause=1.0, do=[("fill", 1)])]
 
-# ¿Qué carita se escondió? (memoria)
-GONE = [E(None, None, pause=1.0, do=[("scene", "card", "¿QUÉ CARITA FALTA?", "orange")], chap="Juego: ¿qué carita falta?"),
-        E("pipo", "¡Las caritas juegan a las escondidas! Mira bien y recuerda.", pause=0.6)]
-for objs, mi, lab, cn, who, look, q, a in (
-        ([("emo_feliz", None), ("emo_triste", None), ("emo_enojado", None)], 1, "¡LA TRISTE!", "blue", "tula",
-         "Mira: feliz, triste y enojado.", "¡Ábrelos! ¿Qué carita falta?", "¡La triste!"),
-        ([("emo_tranquilo", None), ("emo_sorprendido", None), ("emo_asustado", None), ("emo_feliz", None)], 2, "¡LA ASUSTADA!", "purple", "pipo",
-         "Ahora son cuatro: tranquilo, sorprendido, asustado y feliz.", "¡Ábrelos! ¿Cuál se escondió?", "¡La asustada! ¡Se escondió del miedo!")):
-    o = other(who)
-    GONE += [E(None, None, pause=0.5, do=[("scene", "gone", objs, mi, lab, cn)]),
-             E(who, look, pause=1.6),
-             E(o, "¡Cierra los ojitos!", pause=1.6, do=[("sa", 1)]),
-             E(who, q, pause=3.2, do=[("sb", 1), ("qmark", 1)]),
-             E(o, a, pause=1.0, do=[("qmark", 0), ("reveal", 1)])]
-GONE.append(E("tula", "¡Qué buena memoria tienes!", pause=0.6))
+LEFT = [E(None, None, pause=1.0, do=[("scene", "card", "¿CUÁNTOS QUEDAN?", "orange")], chap="Juego: ¿cuántos quedan?"),
+        E("tula", "¡Otro juego! Mira bien, porque algo se va a ir… y tú nos dices cuántos quedan.", pause=0.5)]
+for n, ok, cn, gone, intro, act, q, a, who in (
+        (4, "manzana", "red", [4], "Hay cuatro manzanas rojas.", "¡Ñam! Pipo se comió una.", "¿Cuántas manzanas quedan?", "¡Tres! Quedan tres manzanas.", "tula"),
+        (5, "estrella", "yellow", [5, 4], "Hay cinco estrellas en el cielo.", "¡Mira! Dos estrellas fugaces se van volando.", "¿Cuántas estrellas quedan?", "¡Tres! Quedan tres estrellas.", "pipo"),
+        (3, "globo", "multi", [3], "Hay tres globos.", "¡Fuuu! Un globo se fue volando.", "¿Cuántos globos quedan?", "¡Dos! Quedan dos globos.", "tula")):
+    LEFT += [E(None, None, pause=0.5, do=[("scene", "down", n, ok, None, cn)]),
+             E(who, intro, pause=1.6, do=[("numeral", n)]),
+             E(other(who), act, pause=0.9, do=[("rpop", g) for g in gone]),
+             E(who, q, pause=3.2, do=[("qmark", 1)]),
+             E(other(who), a, pause=1.0, do=[("qmark", 0), ("numeral", n - len(gone)), ("confetti", 1)])]
 
-# Repaso: ¡pon la cara!
-RITEMS = [("emo_feliz", "FELIZ"), ("emo_triste", "TRISTE"), ("emo_enojado", "ENOJADO"),
-          ("emo_tranquilo", "TRANQUILO"), ("emo_asustado", "ASUSTADO"), ("emo_sorprendido", "SORPRESA")]
-RSAY = [("¡Cara feliz!", "¡Una sonrisa grandota!"), ("¡Cara triste!", "Boquita para abajo…"), ("¡Cara de enojado!", "¡Grrr! Cejas juntitas."),
-        ("¡Cara tranquila!", "Ojitos cerrados… mmm."), ("¡Cara de susto!", "¡Ojos bien grandes!"), ("¡Cara de sorpresa!", "¡Oh!")]
-REVIEW = [E(None, None, pause=1.0, do=[("scene", "freview", RITEMS)], chap="Repaso: ¡pon la cara!"),
-          E("tula", "¡Repaso! Yo digo una emoción, y tú pones la cara. ¿Listo?", pause=0.8)]
-for i, (say, react) in enumerate(RSAY, 1):
-    who = "tula" if i % 2 else "pipo"
-    REVIEW += [E(who, say, pause=2.0, do=[("rpop", i)]), E(other(who), react, pause=0.6)]
-REVIEW += [E("pipo", "¡Bravo! ¡Qué caras tan expresivas!", pause=0.6, do=[("confetti", 1)]),
-           E("tula", "¡Ya conoces seis emociones!", pause=2.0)]
+# ---------- repaso ----------
+REVIEW = [E(None, None, pause=0.6, do=[("scene", "review", "down")], chap="Repaso: del 10 al 1"),
+          E("tula", "¡Repasemos! Contamos todos juntos, del diez al uno.", pause=0.6)]
+for i in range(10, 0, -1):
+    REVIEW.append(E("tula" if i % 2 == 0 else "pipo", "¡" + cap(WORDS[i]) + "!", pause=0.6, do=[("rpop", i)]))
+REVIEW += [E("pipo", "¡Muy bien! ¡Lo dijiste perfecto!", pause=1.0, do=[("confetti", 1)])]
+
+FINAL = [E(None, None, pause=0.6, do=[("scene", "rocket")], chap="¡El gran despegue!"),
+         E("pipo", "¡El cohete volvió! Y quiere despegar otra vez.", pause=0.4),
+         E("tula", "Ahora te toca a ti. ¡Cuenta tú solito! Nosotros te mostramos los números.", pause=1.0)]
+for i in range(10, 0, -1):
+    FINAL.append(E(None, None, pause=1.25, do=[("cd", i)]))
+FINAL += [E("pipo", "¡Despegue!", pause=3.0, do=[("launch", 1)]),
+          E("tula", "¡Lo hiciste muy bien! ¡El cohete llegó a las estrellas gracias a ti!", pause=0.8)]
 
 OUTRO = [
     E(None, None, pause=0.6, do=[("scene", "bye")], chap="Despedida"),
-    E("tula", "¡Lo hiciste muy, muy bien! Hoy aprendimos que todas las emociones son importantes."),
-    E("pipo", "Y cuando sientas algo muy grande, cuéntaselo a alguien que te quiere. ¡Hablar ayuda!"),
-    E("tula", "¿Cómo te sientes hoy? ¡Cuéntaselo a tu familia!", pause=2.5),
-    E("pipo", "¡Adiós, amiguitos! ¡Un abrazo grande! ¡Pío, pío!", pause=1.0),
-    E(None, None, pause=7.0, do=[("scene", "end")]),
+    E("pipo", "¡Ya sabes contar hacia atrás, del diez al uno!"),
+    E("tula", "Puedes jugar a la cuenta regresiva en casa: antes de saltar, antes de correr… ¡o antes de ir a la cama!", pause=0.6),
+    E("pipo", "¡Diez, nueve, ocho… a dormir! ¡Ja, ja!", pause=0.6),
+    E("tula", "Nos vemos en el próximo video. ¡Adiós!"),
+    E("pipo", "¡Chau, chau! ¡Pío, pío!", pause=1.0),
+    E(None, None, pause=8.0, do=[("scene", "end")]),
 ]
 
 def build():
-    ev = list(INTRO)
-    ev += emo_segment("feliz", "tula", "Feliz y triste") + emo_segment("triste", "pipo")
-    ev += emo_segment("enojado", "tula", "Enojado") + BREATHE + emo_segment("tranquilo", "pipo", "Tranquilo")
-    ev += dance("tula", "¡Ahora, a mover el cuerpo! ¡Bailemos felices!", "Pausa para bailar")
-    ev += emo_segment("asustado", "tula", "Asustado y sorprendido") + emo_segment("sorprendido", "pipo")
-    ev += FIND + QUIZ + dance("pipo", "¡Muy bien! ¡A bailar otra vez!", "¡A bailar otra vez!") + ODD + GONE + REVIEW + OUTRO
+    ev = list(INTRO) + ROCKET + GLOBOS
+    ev += dance("pipo", "¡Qué divertido! ¡Hagamos una pausa para bailar! Mueve los brazos y salta.", "Pausa para bailar")
+    ev += GALLETAS + PECES + BURBUJAS + MISS + LEFT
+    ev += dance("tula", "¡Muy bien! ¡A bailar otra vez! Da una vuelta y aplaude.", "¡A bailar otra vez!")
+    ev += REVIEW + FINAL + OUTRO
     return ev
 
 if __name__ == "__main__":

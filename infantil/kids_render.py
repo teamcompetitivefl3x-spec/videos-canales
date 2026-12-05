@@ -1474,7 +1474,7 @@ def draw_frame(L, scen, t):
     im = scen.frame(t, night); d = ImageDraw.Draw(im)
     who, env = speaking(t)
     danc = 1.0 if (kind == "dance" and b["dancing"] and t >= b["dancing"]) or kind in ("title", "end") else 0.0
-    if kind in ("review", "sreview", "freview", "bowl", "lreview", "review20", "rainbow", "hop", "week", "day", "story", "share") and b["confetti"] and t >= b["confetti"]: danc = 1.0
+    if kind in ("review", "sreview", "freview", "bowl", "lreview", "review20", "rainbow", "hop", "week", "day", "story", "share", "down") and b["confetti"] and t >= b["confetti"]: danc = 1.0
     if kind == "cmd" and b["rpops"] and t >= b["rpops"][0][1]: danc = 0.6
     if kind == "oreview" and b["confetti"] and t >= b["confetti"]: danc = 1.0
     # ----- contenido -----
@@ -1525,11 +1525,12 @@ def draw_frame(L, scen, t):
             last = max(i for i, tt in b["pops"] if tt <= t) if any(tt <= t for i, tt in b["pops"]) else 0
             if last: outlined(d, L.num_c, str(last), font(150), (255, 255, 255), sw=12)
     elif kind == "review":
+        order = {i: k for k, (i, tt) in enumerate(b["rpops"])}   # ("scene", "review", "down"): en el orden en que aparecen
         for i, tt in b["rpops"]:
             if t < tt: continue
             cols = 5 if not L.v else 3
-            r_, c_ = divmod(i - 1, cols)
-            if not L.v: x, y = L.W * (0.2 + 0.15 * c_), L.H * (0.28 + 0.30 * r_)
+            r_, c_ = divmod(order[i] if (b["args"] and b["args"][0] == "down") else i - 1, cols)
+            if not L.v: x, y = (L.W * (0.27 + 0.115 * c_), L.H * (0.28 + 0.25 * r_)) if (b["args"] and b["args"][0] == "down") else (L.W * (0.2 + 0.15 * c_), L.H * (0.28 + 0.30 * r_))
             else: x, y = L.W * (0.2 + 0.3 * c_), L.H * (0.24 + 0.16 * r_)
             numeral_disc(im, d, L, i, t - tt, word=False, cx=x, cy=y + math.sin(t * 4 + i) * 8, r=90 if not L.v else 85)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
@@ -2697,6 +2698,52 @@ def draw_frame(L, scen, t):
                 x = L.W / 2 + 20 + (k - (n - 1) / 2) * 70; y = 38 if not L.v else L.H * 0.06 + 30
                 done = any(j == k + 1 and tj <= t for j, tj in b["rpops"])
                 d.ellipse([x - 20, y - 20, x + 20, y + 20], fill=(COL["pink"] if k % 2 == 0 else COL["orange"]) if done else (255, 255, 255, 150), outline=(255, 255, 255), width=4)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "down":   # contar hacia atrás: ("scene", "down", n, objeto, "TEXTO", color|"multi"|None) + rpop i (se va el i) + qmark + numeral m (hay/quedan m) + confetti
+        n, ok = b["args"][0], b["args"][1]
+        hdr = b["args"][2] if len(b["args"]) > 2 else None
+        cn = b["args"][3] if len(b["args"]) > 3 else None
+        size = 270 if n <= 4 else 235 if n <= 6 else 205 if n <= 8 else 185
+        box = L.stage if not L.v else (L.stage[0], L.stage[1] - 60, L.stage[2], L.stage[3])
+        if not L.v: box = (box[0], box[1] + 40, box[2], box[3])
+        pos = grid_positions(n, box, size)
+        gone = {i: tt for i, tt in b["rpops"]}
+        for i, (x, y) in enumerate(pos, 1):
+            app = bt - 0.2 - (i - 1) * 0.08
+            if app < 0: continue
+            col = RAINBOW[(i - 1) % 10] if cn == "multi" else (COL[cn] if cn else None)
+            spr = sprite(ok, size, col)
+            sc = elastic(app / 0.45)
+            wob = math.sin(t * 2.5 + i) * (6 if ok in ("globo", "burbuja", "pez") else 3)
+            rot = math.sin(t * 2 + i) * (7 if ok in ("globo", "pez") else 3)
+            if i in gone and t >= gone[i]:
+                lt = t - gone[i]
+                if ok == "globo":   # sube volando
+                    if lt < 2.2: paste_c(im, spr, x + math.sin(lt * 3) * 30, y - lt ** 1.5 * 420, sc, rot, alpha=max(0.0, 1 - max(0, lt - 1.3) / 0.9))
+                elif ok == "pez":   # se va nadando
+                    if lt < 1.8: paste_c(im, spr, x - lt ** 1.4 * 700, y + math.sin(lt * 8) * 14, sc, rot, alpha=max(0.0, 1 - max(0, lt - 1.0) / 0.8))
+                elif ok == "burbuja":   # ¡pop!
+                    if lt < 0.15: paste_c(im, spr, x, y, sc * (1 + lt * 2), 0)
+                    elif lt < 0.6:
+                        p = (lt - 0.15) / 0.45; r0 = size * 0.42 * (1 + p * 0.6); ln = 34 * (1 - p) + 8
+                        for a in range(8):
+                            ang = a * math.pi / 4; ca, sa = math.cos(ang), math.sin(ang)
+                            d.line([(x + ca * r0, y + sa * r0), (x + ca * (r0 + ln), y + sa * (r0 + ln))], fill=(255, 255, 255), width=8)
+                elif ok == "estrella":   # estrella fugaz
+                    if lt < 1.6: paste_c(im, spr, x + lt * 320, y - lt ** 1.3 * 500, sc * max(0.2, 1 - lt * 0.4), lt * 360, alpha=max(0.0, 1 - max(0, lt - 0.9) / 0.7))
+                else:   # se lo comen: gira y se achica (¡ñam!)
+                    if lt < 0.6: paste_c(im, spr, x, y, sc * (1 - lt / 0.6), lt * 300)
+                continue
+            paste_c(im, spr, x, y + wob, sc, rot)
+        last_gone = max([tt for i, tt in b["rpops"] if tt <= t], default=-1.0)
+        num = b["numeral"]
+        if q_on(b, t): qmark(d, L, t)
+        elif num and t >= num[1] and num[1] >= last_gone:
+            m = num[0]; before = any(tt <= num[1] for i, tt in b["rpops"])
+            txt = (f"¡QUEDAN {m}!" if m > 1 else "¡QUEDA 1!" if m == 1 else "¡CERO! ¡NINGUNO!") if before else f"¡HAY {m}!"
+            banner(d, L, txt, t - num[1], y=L.num_c[1] - 5, size=120 if not L.v else 90, col=COL["yellow"] if m else COL["pink"])
+        elif hdr and bt > 0.3:
+            outlined(d, (L.W / 2 + (20 if not L.v else 0), L.num_c[1] - 5 + math.sin(t * 5) * 6), hdr, fit_font(hdr, L.W - 200, 100 if not L.v else 72), COL["cyan"], sw=10)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
