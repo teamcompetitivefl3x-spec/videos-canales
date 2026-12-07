@@ -13,6 +13,19 @@ GAP_SECT = 1.10   # pausa entre secciones
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bGPT-6\b", "yi pi ti seis"), (r"1,1 billones", "uno coma un billones"), (r"55\.000 millones", "cincuenta y cinco mil millones"),
+    (r"\bKimi K3\.1 Pro\b", "Kími ka tres punto uno Pro"), (r"1 dólar con 41 centavos", "un dólar con cuarenta y un centavos"),
+    (r"\bARC-AGI-3\b", "Arc ei yi ai tres"), (r"\bARC-AGI\b", "Arc ei yi ai"), (r"\bARC Prize\b", "Arc Práis"),
+    (r"François Chollet", "Fransuá Sholé"), (r"91,25 %", "noventa y uno coma veinticinco por ciento"), (r"85 %", "ochenta y cinco por ciento"),
+    (r"3\.500", "tres mil quinientos"), (r"275\.000", "doscientos setenta y cinco mil"), (r"700\.000", "setecientos mil"),
+    (r"\b2024\b", "dos mil veinticuatro"), (r"\b2026\b", "dos mil veintiséis"), (r"\b2027\b", "dos mil veintisiete"), (r"\b2029\b", "dos mil veintinueve"),
+    (r"\b2030\b", "dos mil treinta"), (r"\b2031\b", "dos mil treinta y uno"), (r"Yi-Chia Chen", "Yi Chia Chen"), (r"\bFields Model\b", "Filds Módel"),
+    (r"\bJournal\b(?=[ ,.])", "Yérnal"), (r"50\.000 millones", "cincuenta mil millones"), (r"20 %", "veinte por ciento"), (r"\b5 %", "cinco por ciento"),
+    (r"en 121\b", "en ciento veintiuno"), (r"3\.000 millones", "tres mil millones"), (r"\bSarah Friar\b", "Séra Fráiar"), (r"\bFriar\b", "Fráiar"),
+    (r"\bSoftBank\b", "Sóft Bank"), (r"\bDario Amodei\b", "Dário Amodéi"), (r"60 a 90 días", "sesenta a noventa días"), (r"\bNSA\b", "ene ese a"),
+    (r"\bCISA\b", "Sísa"), (r"\bOracle\b", "Órakol"), (r"\b1 de diciembre\b", "primero de diciembre"), (r"\b3 de diciembre\b", "tres de diciembre"),
+    (r"\b4 de diciembre\b", "cuatro de diciembre"), (r"\b10 de noviembre\b", "diez de noviembre"), (r"\b14 minutos\b", "catorce minutos"),
+    (r"\bErgo\b", "Érgo"), (r"\bpesos abiertos\b", "pesos abiertos"),
     (r"\bIlya Sutskever\b", "Ília Sútskever"), (r"\bSutskever\b", "Sútskever"), (r"\bGreg Brockman\b", "Greg Brókman"), (r"\bBrockman\b", "Brókman"),
     (r"\bHelen Toner\b", "Jélen Tóuner"), (r"\bToner\b", "Tóuner"), (r"\bTasha McCauley\b", "Tásha Macóli"), (r"\bMcCauley\b", "Macóli"),
     (r"\bAdam D'Angelo\b", "Ádam Dányelo"), (r"\bD'Angelo\b", "Dányelo"), (r"\bQuora\b", "Cuóra"), (r"\bUBS\b", "u be ese"),
