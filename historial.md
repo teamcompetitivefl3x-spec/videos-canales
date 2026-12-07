@@ -56,3 +56,4 @@ fecha · canal · título · ID de YouTube
 2026-12-04 · Peque Planeta · auto · short · ¿De quién es la sombra? 🐘 ¡Adivina el animal con Tula y Pipo! #shorts · goEmuiwbgYc
 2026-12-05 · Peque Planeta · auto · largo · ¡Contamos del 10 al 1 con Tula y Pipo! 🚀 Cuenta regresiva para niños | Contar hacia atrás · rP7LfZTjHUc
 2026-12-05 · Pulso IA · auto · largo · Echaron al jefe de ChatGPT… y en 5 días estaba de vuelta: la historia real que ahora es película · GRwU9_6ahX4
+2026-12-07 · Peque Planeta · auto · largo · ¡Las letras M y P con Tula y Pipo! 🐵 MA, ME, MI, MO, MU y PA, PE, PI, PO, PU | Para niños · XcB6UvS3XOA

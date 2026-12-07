@@ -611,6 +611,31 @@ def vowel_obj_draw(im, d, kind, c, r, W, K):
         d.ellipse([c - r, c - r, c + r, c + r], fill=K(COL["purple"]), outline=(255, 255, 255), width=int(W * 0.03))
         d.text((c, c + r * 0.05), "1", font=font(r * 1.5), fill=(255, 255, 255), anchor="mm", stroke_width=int(W * 0.015), stroke_fill=K(dark))
 
+# ---------- letras M y P: colores de las consonantes y objetos nuevos ----------
+VCOL.update({"M": "pink", "P": "blue"})
+LETTER_SPRITES = ("mariposa",)
+
+def letter_sprite_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012))
+    if kind == "mariposa":   # mariposa de frente con alas de colores
+        wa = C("purple"); wb = K((255, 130, 190)); ol = K((110, 60, 170)); body = K((95, 60, 125))
+        for sx in (-1, 1):
+            xa, xb = c + sx * r * 0.06, c + sx * r * 1.05
+            d.ellipse([min(xa, xb), c - r * 0.98, max(xa, xb), c + r * 0.12], fill=wa, outline=ol, width=lw)   # ala de arriba
+            xa, xb = c + sx * r * 0.04, c + sx * r * 0.78
+            d.ellipse([min(xa, xb), c - r * 0.08, max(xa, xb), c + r * 0.88], fill=wb, outline=ol, width=lw)   # ala de abajo
+            x, y = c + sx * r * 0.58, c - r * 0.45
+            d.ellipse([x - r * 0.22, y - r * 0.22, x + r * 0.22, y + r * 0.22], fill=K(COL["yellow"]), outline=(255, 255, 255), width=lw)
+            x, y = c + sx * r * 0.42, c + r * 0.45
+            d.ellipse([x - r * 0.13, y - r * 0.13, x + r * 0.13, y + r * 0.13], fill=(255, 255, 255, 220))
+            d.line([(c + sx * r * 0.06, c - r * 0.78), (c + sx * r * 0.22, c - r * 1.08), (c + sx * r * 0.34, c - r * 1.18)], fill=body, width=lw, joint="curve")   # antenas
+            d.ellipse([c + sx * r * 0.34 - r * 0.07, c - r * 1.25, c + sx * r * 0.34 + r * 0.07, c - r * 1.11], fill=body)
+        d.rounded_rectangle([c - r * 0.12, c - r * 0.45, c + r * 0.12, c + r * 0.9], radius=int(r * 0.12), fill=body)
+        hy = c - r * 0.6; hr = r * 0.27
+        d.ellipse([c - hr, hy - hr, c + hr, hy + hr], fill=body)
+        _eyes(d, c, hy - r * 0.03, r, dx=0.11, s=0.085)
+        d.arc([c - r * 0.1, hy + r * 0.0, c + r * 0.1, hy + r * 0.16], 20, 160, fill=(255, 255, 255), width=lw)
+
 # ---------- opuestos: objetos nuevos (luna, taza, helado, auto, caracol, caritas, vasos, puertas) ----------
 OPP_SPRITES = ("luna", "taza", "helado", "auto", "caracol", "carafeliz", "caratriste", "vaso_lleno", "vaso_vacio", "puerta_a", "puerta_c")
 
@@ -1248,6 +1273,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         for (x, y) in ((-0.5, 0.58), (0.55, 0.66)):
             d.ellipse([c + r * x - r * 0.48, c + r * y - r * 0.46, c + r * x + r * 0.48, c + r * y + r * 0.46], fill=col)
             d.ellipse([c + r * (x - 0.28), c + r * (y - 0.28), c + r * (x - 0.08), c + r * (y - 0.08)], fill=(255, 255, 255, 200) if not gray else (240, 240, 245))
+    elif kind in LETTER_SPRITES:
+        letter_sprite_draw(d, kind, c, r, W, C, K)
     elif kind in OPP_SPRITES:
         opp_sprite_draw(d, kind, c, r, W, C, K)
     elif kind in WEEK_SPRITES:
@@ -1438,6 +1465,14 @@ def big_word(d, L, word, ch, tt, y, size):
         col = COL[VCOL.get(ch, "red")] if k == 0 else (255, 255, 255)
         outlined(d, (x + ws[k] / 2, y + math.sin(tt * 5 + k) * 6), c, f, col, sw=max(1, int(11 * p)))
         x += ws[k] + gap
+
+ACC = {"Á": "A", "É": "E", "Í": "I", "Ó": "O", "Ú": "U"}
+def syl_text(d, x, y, cons, vow, size, p, t):
+    """Sílaba grande: consonante y vocal, cada una en su color (MA, PE...)."""
+    if p <= 0: return
+    f = font(max(1, size * p)); w1, w2 = f.getlength(cons), f.getlength(vow); gap = 10 * p; x0 = x - (w1 + w2 + gap) / 2
+    outlined(d, (x0 + w1 / 2, y + math.sin(t * 5) * 6), cons, f, COL[VCOL.get(cons, "red")], sw=max(1, int(12 * p)))
+    outlined(d, (x0 + w1 + gap + w2 / 2, y + math.sin(t * 5 + 1) * 6), vow, f, COL[VCOL.get(ACC.get(vow[0], vow[0]), "orange")], sw=max(1, int(12 * p)))
 
 def qmark(d, L, t):
     y = L.num_c[1] + math.sin(t * 6) * 12
@@ -1871,21 +1906,27 @@ def draw_frame(L, scen, t):
         cx = (L.stage[0] + L.stage[2]) / 2 + 30
         rev = b["reveal"] is not None and t >= b["reveal"]
         if L.v: cx = L.W / 2
+        # opcional: ("scene", "vstart", objeto, "MONO", "M", ["M", "P"], "¿CON QUÉ LETRA|EMPIEZA?")
+        choices = b["args"][3] if len(b["args"]) > 3 else VOWELS
+        hdr = b["args"][4] if len(b["args"]) > 4 else "¿CON QUÉ VOCAL|EMPIEZA?"
+        nc = len(choices); few = nc <= 3
+        spc = (150 if not L.v else 190) if not few else (290 if not L.v else 330)
+        lsz = (175 if not L.v else 200) if not few else (230 if not L.v else 260)
         paste_c(im, sprite(ok, 330 if not L.v else 500), cx, (375 if not L.v else 760) + math.sin(t * 2.5) * 6, elastic(bt / 0.5), math.sin(t * 2) * 3)
-        for k, v in enumerate(VOWELS):
-            x = (cx + 40 + (k - 2) * 150) if not L.v else (cx + (k - 2) * 190); y = (640 if not L.v else 1120) + math.sin(t * 3 + k) * 5; tt = bt - 0.4 - k * 0.15
+        for k, v in enumerate(choices):
+            x = (cx + 40 + (k - (nc - 1) / 2) * spc) if not L.v else (cx + (k - (nc - 1) / 2) * spc); y = (640 if not L.v else 1120) + math.sin(t * 3 + k) * 5; tt = bt - 0.4 - k * 0.15
             if tt < 0: continue
             sc = elastic(tt / 0.45); al = 1.0
             if rev:
                 if v == ch:
                     rt = t - b["reveal"]; sc *= 1.25 + 0.08 * math.sin(rt * 7)
-                    rr = (92 if not L.v else 105) + 5 * math.sin(t * 6); d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(255, 255, 255, 230), outline=COL["yellow"], width=12)
+                    rr = lsz * 0.53 + 5 * math.sin(t * 6); d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(255, 255, 255, 230), outline=COL["yellow"], width=12)
                 else: al = 0.35
-            paste_c(im, sprite("L_" + v, 175 if not L.v else 200), x, y, sc, 0, alpha=al)
+            paste_c(im, sprite("L_" + v, lsz), x, y, sc, 0, alpha=al)
         if rev: big_word(d, L, wd, ch, t - b["reveal"], L.num_c[1] - 10, 120)
-        elif not L.v: outlined(d, (L.W / 2 + 30, L.num_c[1] - 10), "¿CON QUÉ VOCAL EMPIEZA?", font(70), COL["yellow"], sw=9)
+        elif not L.v: outlined(d, (L.W / 2 + 30, L.num_c[1] - 10), hdr.replace("|", " "), font(70), COL["yellow"], sw=9)
         else:
-            for j, ln in enumerate(("¿CON QUÉ VOCAL", "EMPIEZA?")): outlined(d, (L.W / 2, L.num_c[1] - 30 + j * 86), ln, font(78), COL["yellow"], sw=9)
+            for j, ln in enumerate(hdr.split("|")): outlined(d, (L.W / 2, L.num_c[1] - 30 + j * 86), ln, font(78), COL["yellow"], sw=9)
     elif kind == "lfind":  # ¿dónde está la...?: ("scene", "lfind", ["E","O","A"], idx, "A") + qmark + reveal
         seq, idx, ch = b["args"][0], b["args"][1], b["args"][2]
         cx = (L.stage[0] + L.stage[2]) / 2 + 30
@@ -1922,9 +1963,9 @@ def draw_frame(L, scen, t):
             if t < tt: continue
             ch, ok, wd = items[i - 1]; x = cx + 40 + (i - 3) * 188; ph = math.sin(t * 3 + i) * 6
             p = elastic((t - tt) / 0.5)
-            paste_c(im, sprite("L_" + ch, 230), x, 285 + ph, p)
+            paste_c(im, sprite("L_" + ch, 230 if ch in VOWELS else 175), x, 285 + ph, p)
             paste_c(im, sprite(ok, 195), x, 515 + ph, elastic((t - tt - 0.25) / 0.5), math.sin(t * 2 + i) * 4)
-            if t - tt > 0.4: outlined(d, (x, 645 + ph), wd, font(38), (255, 255, 255), sw=6)
+            if t - tt > 0.4: outlined(d, (x, 645 + ph), wd, fit_font(wd, 176, 38), (255, 255, 255), sw=6)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "teens":  # del 11 al 20 con dos cajitas de diez: ("scene", "teens", n, objeto, visibles_al_inicio) + pop i | popall + numeral + reveal
         n, ok, init = b["args"][0], b["args"][1], b["args"][2]
@@ -2744,6 +2785,73 @@ def draw_frame(L, scen, t):
             banner(d, L, txt, t - num[1], y=L.num_c[1] - 5, size=120 if not L.v else 90, col=COL["yellow"] if m else COL["pink"])
         elif hdr and bt > 0.3:
             outlined(d, (L.W / 2 + (20 if not L.v else 0), L.num_c[1] - 5 + math.sin(t * 5) * 6), hdr, fit_font(hdr, L.W - 200, 100 if not L.v else 72), COL["cyan"], sw=10)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "syl":   # sílabas: ("scene", "syl", "M", ["A","E","I","O","U"]) + rpop i (la vocal i se junta con la consonante) + confetti
+        cons, vows = b["args"][0], b["args"][1]
+        cx = (L.stage[0] + L.stage[2]) / 2 + 30 if not L.v else L.W / 2
+        cy = (L.stage[1] + L.stage[3]) / 2 - (10 if not L.v else 40)
+        sz = 280 if not L.v else 300; done = [(i, tt) for i, tt in b["rpops"] if t >= tt]
+        cur = done[-1] if done else None
+        off = ease((t - done[0][1]) / 0.5) if done else 0.0
+        paste_c(im, sprite("L_" + cons, sz), cx - sz * 0.5 * off, cy + math.sin(t * 3) * 8, elastic(bt / 0.6), math.sin(t * 2.2) * 3)
+        nv = len(vows); rs = 140 if not L.v else 175; ry = (L.stage[3] - 25) if not L.v else (L.stage[3] + 40); rsz = 120 if not L.v else 145
+        for k, v in enumerate(vows):
+            rx = cx + (70 if not L.v else 0) + (k - (nv - 1) / 2) * rs; tt = bt - 0.5 - k * 0.12
+            if tt < 0: continue
+            if cur and cur[0] == k + 1:   # la vocal actual vuela hasta la consonante
+                p = ease((t - cur[1]) / 0.5); x = rx + (cx + sz * 0.5 - rx) * p; y = ry + (cy - ry) * p - math.sin(p * math.pi) * 90
+                paste_c(im, sprite("L_" + v, rsz), x, y + math.sin(t * 3 + 1) * 8 * p, (1 + (sz / rsz - 1) * p) * (1 + 0.05 * math.sin((t - cur[1]) * 7) * p))
+                continue
+            used = any(i == k + 1 for i, _ in done)
+            paste_c(im, sprite("L_" + v, rsz), rx, ry + math.sin(t * 3 + k) * 5, elastic(tt / 0.45), 0, alpha=0.35 if used else 1.0)
+        if cur:
+            rt = t - cur[1] - 0.45
+            if 0 < rt < 1.1:
+                for k in range(10):
+                    a = k * 36 + rt * 90; rr = 160 + rt * 260
+                    d.polygon(star_pts(cx + rr * math.cos(math.radians(a)), cy + rr * 0.8 * math.sin(math.radians(a)), 24 * (1.1 - rt), 9 * (1.1 - rt)), fill=RAINBOW[k])
+            if rt > 0: syl_text(d, L.W / 2 + (30 if not L.v else 0), L.num_c[1] - 5, cons, vows[cur[0] - 1], 170 if not L.v else 150, elastic(rt / 0.5), t)
+        elif bt > 0.4:
+            outlined(d, (L.W / 2 + (30 if not L.v else 0), L.num_c[1] - 5 + math.sin(t * 5) * 6), f"¡LA {cons} Y LAS VOCALES!", fit_font(f"¡LA {cons} Y LAS VOCALES!", L.W - 260, 90 if not L.v else 70), COL["cyan"], sw=10)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "sylq":   # ¿cómo suena?: ("scene", "sylq", "P", "O") + qmark + reveal
+        cons, v = b["args"][0], b["args"][1]
+        cx = (L.stage[0] + L.stage[2]) / 2 + 30 if not L.v else L.W / 2; cy = (L.stage[1] + L.stage[3]) / 2 + (30 if not L.v else 0)
+        sz = 290 if not L.v else 320; rev = b["reveal"] is not None and t >= b["reveal"]
+        bump = (0.08 * math.sin((t - b["reveal"]) * 7) * max(0, 1 - (t - b["reveal"]) / 1.5)) if rev else 0
+        paste_c(im, sprite("L_" + cons, sz), cx - sz * 0.52, cy + math.sin(t * 3) * 8, elastic(bt / 0.5) * (1 + bump), math.sin(t * 2) * 3)
+        paste_c(im, sprite("L_" + v, sz), cx + sz * 0.52, cy + math.sin(t * 3 + 1) * 8, elastic((bt - 0.35) / 0.5) * (1 + bump), math.sin(t * 2 + 1) * 3)
+        if rev:
+            rt = t - b["reveal"]
+            if rt < 1.2:
+                for k in range(10):
+                    a = k * 36 + rt * 90; rr = 200 + rt * 260
+                    d.polygon(star_pts(cx + rr * math.cos(math.radians(a)), cy + rr * 0.8 * math.sin(math.radians(a)), 26 * (1.2 - rt), 10 * (1.2 - rt)), fill=RAINBOW[k])
+            syl_text(d, L.W / 2 + (30 if not L.v else 0), L.num_c[1] - 5, cons, v, 170 if not L.v else 150, elastic(rt / 0.5), t)
+        elif q_on(b, t) or bt > 0.8:
+            outlined(d, (L.W / 2 + (30 if not L.v else 0), L.num_c[1] - 5 + math.sin(t * 6) * 8), "¿CÓMO SUENA?", font(110 if not L.v else 90), COL["yellow"], sw=11)
+    elif kind == "sylword":   # palabras con sílabas: ("scene", "sylword", ["MA", "MÁ"], "MAMÁ", icono|None, "M") + rpop i (aparece la sílaba i) + reveal (se juntan)
+        sy, wd, ic, ch = b["args"][0], b["args"][1], b["args"][2], b["args"][3]
+        cx = (L.stage[0] + L.stage[2]) / 2 + 30 if not L.v else L.W / 2; cy = (L.stage[1] + L.stage[3]) / 2 - (30 if not L.v else 60)
+        rev = b["reveal"] is not None and t >= b["reveal"]; j = ease((t - b["reveal"]) / 0.5) if rev else 0.0
+        shown = dict(b["rpops"]); n = len(sy); cw, chh = (250, 200) if not L.v else (260, 210)
+        for k, s in enumerate(sy):
+            if (k + 1) not in shown or t < shown[k + 1]: continue
+            p = elastic((t - shown[k + 1]) / 0.5); sep = (cw + 70) * (1 - j) + cw * j
+            x = cx + (k - (n - 1) / 2) * sep; y = cy + math.sin(t * 3 + k) * 8 * (1 - j)
+            w2, h2 = cw / 2 * p, chh / 2 * p; col = COL[VCOL.get(ch, "red")] if k == 0 else COL[["orange", "green", "purple"][k % 3]]
+            d.rounded_rectangle([x - w2, y - h2, x + w2, y + h2], radius=int(36 * p) + 1, fill=(255, 255, 255), outline=col, width=max(1, int(12 * p)))
+            outlined(d, (x, y + 4), s, font(max(1, 118 * p)), col, sw=max(1, int(8 * p)))
+        if rev:
+            rt = t - b["reveal"]
+            big_word(d, L, wd, ch, rt - 0.3, L.num_c[1] - 5, 150 if not L.v else 120)
+            if ic:
+                spr_ = owner_icon("pipo") if ic == "pipo" else sprite(ic, 210 if not L.v else 240)
+                paste_c(im, spr_, cx, cy + (chh / 2 + 140 if not L.v else chh / 2 + 170) + math.sin(t * 3) * 6, elastic((rt - 0.5) / 0.5), math.sin(t * 2) * 4)
+            if rt < 1.3:
+                for k in range(12):
+                    a = k * 30 + rt * 80; rr = 220 + rt * 280
+                    d.polygon(star_pts(cx + rr * math.cos(math.radians(a)), cy + rr * 0.7 * math.sin(math.radians(a)), 24 * (1.3 - rt), 9 * (1.3 - rt)), fill=RAINBOW[k % 10])
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
