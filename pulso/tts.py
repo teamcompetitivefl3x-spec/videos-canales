@@ -13,6 +13,10 @@ GAP_SECT = 1.10   # pausa entre secciones
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"20\.992", "veinte mil novecientos noventa y dos"), (r"1\.265", "mil doscientos sesenta y cinco"),
+    (r"142\.393", "ciento cuarenta y dos mil trescientos noventa y tres"), (r"160 %", "ciento sesenta por ciento"),
+    (r"\b100 despidos", "cien despidos"), (r"\b28 se\b", "veintiocho se"), (r"\b2025\b", "dos mil veinticinco"),
+    (r"\bChallenger\b", "Chálenyer"),
     (r"\bGPT-6\b", "yi pi ti seis"), (r"1,1 billones", "uno coma un billones"), (r"55\.000 millones", "cincuenta y cinco mil millones"),
     (r"\bKimi K3\.1 Pro\b", "Kími ka tres punto uno Pro"), (r"1 dólar con 41 centavos", "un dólar con cuarenta y un centavos"),
     (r"\bARC-AGI-3\b", "Arc ei yi ai tres"), (r"\bARC-AGI\b", "Arc ei yi ai"), (r"\bARC Prize\b", "Arc Práis"),
