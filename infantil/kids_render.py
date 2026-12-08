@@ -2114,16 +2114,18 @@ def draw_frame(L, scen, t):
         cy = (L.stage[1] + L.stage[3]) / 2 + (60 if not L.v else 0); sz = 250 if not L.v else 300
         if not L.v: xa, xp, xb, xe, xr = 600, 775, 950, 1110, 1280
         else: xa, xp, xb, xe, xr = 300, 540, 780, 540, 540
-        ya = yb = cy; yr = cy if not L.v else cy + 420; ye = cy if not L.v else cy + 210
-        outlined(d, (L.W / 2 + 20, L.num_c[1] - 10), "¡MAGIA DE COLORES!", font(90 if not L.v else 70), COL["purple"], sw=10)
+        ya = yb = cy; yr = cy if not L.v else cy + 190; ye = cy if not L.v else cy + 10; yp = cy
+        if L.v: ya = yb = yp = cy - 170
         rev = b["reveal"] is not None and t >= b["reveal"]
+        if not (L.v and rev and t - b["reveal"] > 0.5):   # en vertical, al revelar, el nombre del color ocupa el cartel
+            outlined(d, (L.W / 2 + 20, L.num_c[1] - 10), "¡MAGIA DE COLORES!", font(90 if not L.v else 70), COL["purple"], sw=10)
         for key, x, y, cn in (("sa", xa, ya, ca), ("sb", xb, yb, cb)):
             if b[key] is not None and t >= b[key]:
                 tt = t - b[key]
                 if True:
                     paste_c(im, sprite("M_" + cn, sz), x, y + math.sin(t * 3 + x) * 6, elastic(tt / 0.5), math.sin(t * 2 + x) * 4)
         if b["sb"] is not None and t >= b["sb"]:
-            outlined(d, (xp, ye if L.v else cy), "+", font(130), (255, 255, 255), sw=10)
+            outlined(d, (xp, yp), "+", font(130), (255, 255, 255), sw=10)
             outlined(d, (xe, ye if not L.v else ye), "=", font(130), (255, 255, 255), sw=10)
             if not rev:
                 h = sz * 0.36
@@ -2132,13 +2134,13 @@ def draw_frame(L, scen, t):
         if rev:
             rt = t - b["reveal"]
             if rt > 0.4:
-                paste_c(im, sprite("M_" + cr, int(sz * 1.15)), xr, yr + math.sin(t * 3) * 6, elastic((rt - 0.4) / 0.5))
+                paste_c(im, sprite("M_" + cr, int(sz * (1.15 if not L.v else 1.0))), xr, yr + math.sin(t * 3) * 6, elastic((rt - 0.4) / 0.5))
                 if rt < 1.6:
                     for k in range(10):
                         a = k * 36 + rt * 90; r2 = sz * 0.5 + (rt - 0.4) * 230
                         d.polygon(star_pts(xr + r2 * math.cos(math.radians(a)), yr + r2 * math.sin(math.radians(a)), 22 * (1.6 - rt), 9 * (1.6 - rt)), fill=RAINBOW[k])
                 if not L.v: outlined(d, (xr, yr + sz * 0.72), lab, font(64 * elastic((rt - 0.5) / 0.5) + 1), COL[cr], sw=9)
-                else: banner(d, L, lab, rt - 0.5, y=yr + sz * 0.8, size=90, col=COL[cr])
+                else: banner(d, L, lab, rt - 0.5, y=L.num_c[1] - 10, size=110, col=COL[cr])
     elif kind == "rainbow":  # arcoíris por bandas: ("scene", "rainbow", [(color, "NOMBRE")...]) + rpop i + confetti
         items = b["args"][0]; n = len(items)
         cx = L.W / 2 + 110 if not L.v else L.W / 2; cy = L.H * (0.72 if not L.v else 0.62); R0 = 380 if not L.v else 450; bw = 46 if not L.v else 52
