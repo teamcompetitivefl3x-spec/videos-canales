@@ -13,6 +13,13 @@ GAP_SECT = 1.10   # pausa entre secciones
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bGolden Gate\b", "Góulden Guéit"), (r"\bClaude 3 Sonnet\b", "Clod tres Sónet"), (r"\bClaude 3\.5 Haiku\b", "Clod tres punto cinco Jáiku"),
+    (r"\bClaude Opus 4\.1\b", "Clod Óupus cuatro punto uno"), (r"\bOpus 4 y 4\.1\b", "Óupus cuatro y cuatro punto uno"),
+    (r"\bMichael Jordan\b", "Máikol Yórdan"), (r"\bMichael Batkin\b", "Máikol Bátkin"), (r"\bgrab it\b", "gráb it"),
+    (r"\brabbit\b", "rábit"), (r"\bhabit\b", "jábit"), (r"\bgreen\b", "grin"), (r"\bDallas\b", "Dálas"), (r"\bAustin\b", "Óstin"),
+    (r"\b36 más 59\b", "treinta y seis más cincuenta y nueve"), (r"\ba 95\b", "a noventa y cinco"), (r"\b1906\b", "mil novecientos seis"),
+    (r"\b3 de diciembre\b", "tres de diciembre"), (r"\bMythos 5\.2\b", "Mítos cinco punto dos"), (r"\bAlcatraz\b", "Alcatrás"),
+    (r"20 %", "veinte por ciento"),
     (r"20\.992", "veinte mil novecientos noventa y dos"), (r"1\.265", "mil doscientos sesenta y cinco"),
     (r"142\.393", "ciento cuarenta y dos mil trescientos noventa y tres"), (r"160 %", "ciento sesenta por ciento"),
     (r"\b100 despidos", "cien despidos"), (r"\b28 se\b", "veintiocho se"), (r"\b2025\b", "dos mil veinticinco"),
