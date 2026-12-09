@@ -71,10 +71,73 @@ def hiss():   # siseo de serpiente (ruido filtrado con dos "sss")
     env = np.minimum(1, tt / 0.05) * (0.55 + 0.45 * np.sin(np.pi * np.clip(tt / 0.6, 0, 1))) * np.where(tt < 0.62, 1, 0) + \
           np.minimum(1, np.maximum(0, tt - 0.68) / 0.05) * np.where(tt > 0.68, np.exp(-np.maximum(0, tt - 0.9) / 0.25), 0)
     x = x * env; return x / np.abs(x).max() * 0.5
+
+# ---------- sonidos de vehículos (episodio de transportes) ----------
+def _tone(f, dur, amp, drive=2.5):
+    tt = np.arange(int(dur * SR)) / SR
+    return np.tanh(drive * np.sin(2 * np.pi * f * tt)) * amp, tt
+def horn(fs=(415, 523), beeps=2, bl=0.16, gap=0.09, amp=0.22):
+    out = np.zeros(int((beeps * (bl + gap)) * SR) + 100)
+    for k in range(beeps):
+        s = sum(_tone(f, bl, amp)[0] for f in fs); tt = np.arange(len(s)) / SR
+        s *= np.minimum(1, tt / 0.01) * np.minimum(1, (bl - tt) / 0.03)
+        i = int(k * (bl + gap) * SR); out[i:i + len(s)] += s
+    return lp(out, 3500)
+def siren(dur=1.9):
+    tt = np.arange(int(dur * SR)) / SR
+    f = np.where((tt // 0.45) % 2 == 0, 660.0, 880.0); f = lp(f, 25)
+    s = np.tanh(2 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.16
+    return lp(s * np.minimum(1, tt / 0.05) * np.minimum(1, (dur - tt) / 0.2), 4000)
+def whistle(dur=1.2):
+    tt = np.arange(int(dur * SR)) / SR; vib = 1 + 0.006 * np.sin(2 * np.pi * 5.5 * tt)
+    s = sum(np.sin(2 * np.pi * f * np.cumsum(vib) / SR) for f in (587, 740, 880)) * 0.09
+    s += sosfilt(butter(2, [600, 3000], "band", fs=SR, output="sos"), rng.normal(0, 1, len(tt))) * 0.02
+    s *= np.minimum(1, tt / 0.06) * np.minimum(1, (dur - tt) / 0.25)
+    ch = np.zeros(int(1.0 * SR))
+    for k in range(6):
+        n_ = int(0.09 * SR); e = np.arange(n_) / SR
+        b_ = sosfilt(butter(2, [150, 900], "band", fs=SR, output="sos"), rng.normal(0, 1, n_)) * np.exp(-e / 0.035) * (0.35 if k % 2 == 0 else 0.22)
+        i = int(k * 0.16 * SR); ch[i:i + n_] += b_[: len(ch) - i]
+    return np.concatenate([s, ch])
+def bell():
+    out = np.zeros(int(0.9 * SR))
+    for k in range(2):
+        n_ = int(0.6 * SR); tt = np.arange(n_) / SR
+        s = (np.sin(2 * np.pi * 2650 * tt) + 0.6 * np.sin(2 * np.pi * 3720 * tt) + 0.3 * np.sin(2 * np.pi * 5300 * tt)) * np.exp(-tt / 0.18) * 0.22
+        i = int(k * 0.22 * SR); out[i:i + n_] += s[: len(out) - i]
+    return out
+def shiphorn(dur=1.5):
+    tt = np.arange(int(dur * SR)) / SR
+    s = sum(np.tanh(1.5 * np.sin(2 * np.pi * f * tt)) * a for f, a in ((98, 0.35), (147, 0.22), (196, 0.12)))
+    return lp(s * np.minimum(1, tt / 0.15) * np.minimum(1, (dur - tt) / 0.35), 1200) * 0.9
+def wind(dur=1.9):
+    tt = np.arange(int(dur * SR)) / SR
+    x = sosfilt(butter(2, [300, 1400], "band", fs=SR, output="sos"), rng.normal(0, 1, len(tt))) * np.sin(np.pi * tt / dur) ** 2
+    return x / np.abs(x).max() * 0.3
+def jet(dur=2.0):
+    tt = np.arange(int(dur * SR)) / SR
+    x = rng.normal(0, 1, len(tt)); lo = sosfilt(butter(2, 900, "low", fs=SR, output="sos"), x); hi = sosfilt(butter(2, [1500, 5000], "band", fs=SR, output="sos"), x)
+    env = np.sin(np.pi * tt / dur) ** 1.5; m = np.clip(tt / dur, 0, 1)
+    y = (lo * (0.6 + 0.4 * m) + hi * 0.5 * np.sin(np.pi * m)) * env
+    return y / np.abs(y).max() * 0.38
+def chopper(dur=1.9):
+    tt = np.arange(int(dur * SR)) / SR
+    x = sosfilt(butter(2, 450, "low", fs=SR, output="sos"), rng.normal(0, 1, len(tt)))
+    am = (0.5 + 0.5 * np.sin(2 * np.pi * 12 * tt)) ** 4
+    y = x * am * np.minimum(1, tt / 0.15) * np.minimum(1, (dur - tt) / 0.3)
+    return y / np.abs(y).max() * 0.55
+VSFX = {"auto": horn(), "autobus": horn((233, 294), 2, 0.28, 0.12, 0.26), "bomberos": siren(), "tren": whistle(), "bici": bell(),
+        "buque": shiphorn(), "barco": wind(), "avion": jet(), "helicoptero": chopper()}
 P, D, T, W, R, HS = pop(), ding(), tada(), whoosh(), rumble(), hiss()
+VSFX["cohete"] = R
+cur = None
 for e in EV:
     for a in e["do"]:
         k = a[0]; s0 = e["start"]
+        if k == "scene": cur = a
+        vs = cur[2] if (cur is not None and cur[1] in ("veh", "animal") and len(cur) > 2 and cur[2] in VSFX) else None
+        if vs and ((cur[1] == "veh" and k == "sa") or (cur[1] == "animal" and k == "qmark" and a[1] == 1)):
+            at(s0 + 0.1, VSFX[vs]); continue
         if k == "scene": at(s0 - 0.15, W)
         elif k in ("pop", "rpop", "cd", "side"): at(s0, P)
         elif k in ("numeral", "fill", "sc", "reveal"): at(s0, D)

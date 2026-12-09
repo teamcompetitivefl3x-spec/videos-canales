@@ -1083,6 +1083,142 @@ def emo_draw(d, kind, c, r, W, K):
         heart(d, c - r * 0.35, c, r * 0.8, K(COL["pink"])); heart(d, c + r * 0.35, c + r * 0.05, r * 0.8, K(COL["red"]))
         d.ellipse([c - r * 0.78, c - r * 0.45, c - r * 0.55, c - r * 0.22], fill=(255, 255, 255, 160))
 
+# ---------- vehículos (episodio de transportes) ----------
+VEHICLES = ("autobus", "tren", "avion", "bici", "bomberos", "helicoptero", "buque")
+VEH_COL = {"auto": "red", "autobus": "yellow", "tren": "green", "avion": "blue", "bici": "cyan", "bomberos": "red",
+           "helicoptero": "orange", "buque": "blue", "barco": "red", "cohete": "red"}
+def _wheel(d, K, x, y, rr, W):
+    d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=K((50, 50, 66)))
+    d.ellipse([x - rr * 0.48, y - rr * 0.48, x + rr * 0.48, y + rr * 0.48], fill=K((205, 205, 215)))
+    d.ellipse([x - rr * 0.16, y - rr * 0.16, x + rr * 0.16, y + rr * 0.16], fill=K((120, 120, 135)))
+
+def vehicle_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.014)); dk = K(COL["dark"]); glass = K((170, 225, 250)); white = K((255, 255, 255))
+    if kind == "autobus":   # autobús largo con muchas ventanas
+        body = C("yellow"); trim = K((235, 150, 40))
+        d.rounded_rectangle([c - r * 1.35, c - r * 0.78, c + r * 1.35, c + r * 0.62], radius=int(r * 0.22), fill=body)
+        d.rectangle([c - r * 1.35, c + r * 0.22, c + r * 1.35, c + r * 0.34], fill=trim)
+        for k in range(4):
+            x0 = c - r * 1.18 + k * r * 0.52
+            d.rounded_rectangle([x0, c - r * 0.6, x0 + r * 0.42, c - r * 0.12], radius=int(r * 0.07), fill=glass)
+        d.rounded_rectangle([c + r * 0.92, c - r * 0.6, c + r * 1.26, c - r * 0.12], radius=int(r * 0.07), fill=glass)   # parabrisas
+        d.rounded_rectangle([c + r * 0.98, c - r * 0.06, c + r * 1.2, c + r * 0.5], radius=int(r * 0.05), fill=K((245, 200, 70)), outline=trim, width=lw)   # puerta
+        d.ellipse([c + r * 1.22, c + r * 0.38, c + r * 1.38, c + r * 0.54], fill=K((255, 245, 170)))
+        d.rounded_rectangle([c - r * 1.42, c + r * 0.36, c - r * 1.28, c + r * 0.56], radius=int(r * 0.04), fill=K((240, 70, 70)))
+        for x in (-0.78, 0.62):
+            _wheel(d, K, c + r * x, c + r * 0.66, r * 0.3, W)
+    elif kind == "bomberos":   # camión de bomberos con escalera y sirena
+        body = C("red"); dred = K((190, 40, 45))
+        d.rounded_rectangle([c - r * 1.38, c - r * 0.35, c + r * 0.55, c + r * 0.62], radius=int(r * 0.1), fill=body)
+        d.rounded_rectangle([c + r * 0.45, c - r * 0.72, c + r * 1.35, c + r * 0.62], radius=int(r * 0.18), fill=body)
+        d.rounded_rectangle([c + r * 0.72, c - r * 0.6, c + r * 1.24, c - r * 0.12], radius=int(r * 0.07), fill=glass)
+        d.rectangle([c - r * 1.38, c + r * 0.2, c + r * 1.35, c + r * 0.3], fill=K((255, 255, 255)))
+        for k in range(3):   # compartimentos
+            x0 = c - r * 1.25 + k * r * 0.58
+            d.rounded_rectangle([x0, c - r * 0.22, x0 + r * 0.48, c + r * 0.12], radius=int(r * 0.05), fill=dred)
+        d.ellipse([c - r * 0.95, c - r * 0.2, c - r * 0.75, c + r * 0.0], outline=K((255, 220, 90)), width=lw)
+        # escalera
+        ly0, ly1 = c - r * 0.62, c - r * 0.44
+        d.rectangle([c - r * 1.42, ly0, c + r * 0.5, ly0 + r * 0.05], fill=K((215, 215, 225)))
+        d.rectangle([c - r * 1.42, ly1, c + r * 0.5, ly1 + r * 0.05], fill=K((215, 215, 225)))
+        for k in range(9):
+            x = c - r * 1.36 + k * r * 0.22
+            d.rectangle([x, ly0, x + r * 0.045, ly1 + r * 0.05], fill=K((215, 215, 225)))
+        d.rectangle([c - r * 0.2, ly1, c - r * 0.1, c - r * 0.35], fill=K((150, 150, 165)))
+        # sirena
+        d.rounded_rectangle([c + r * 0.65, c - r * 0.9, c + r * 0.95, c - r * 0.72], radius=int(r * 0.06), fill=K((60, 140, 250)))
+        d.rounded_rectangle([c + r * 0.95, c - r * 0.9, c + r * 1.2, c - r * 0.72], radius=int(r * 0.06), fill=K((255, 80, 80)))
+        d.ellipse([c + r * 1.24, c + r * 0.34, c + r * 1.4, c + r * 0.5], fill=K((255, 245, 170)))
+        for x in (-0.95, -0.3, 0.88):
+            _wheel(d, K, c + r * x, c + r * 0.66, r * 0.28, W)
+    elif kind == "tren":   # locomotora con chimenea y humo
+        body = C("green"); trim = K((235, 70, 70)); roof = K((60, 60, 80))
+        for k, (x, y, rr) in enumerate(((0.55, -1.05, 0.13), (0.3, -1.22, 0.17), (-0.02, -1.3, 0.21))):
+            d.ellipse([c + r * x - r * rr, c + r * y - r * rr, c + r * x + r * rr, c + r * y + r * rr], fill=K((245, 245, 250)))
+        d.rounded_rectangle([c - r * 1.3, c - r * 0.75, c - r * 0.35, c + r * 0.45], radius=int(r * 0.08), fill=body)   # cabina
+        d.rounded_rectangle([c - r * 1.42, c - r * 0.92, c - r * 0.23, c - r * 0.72], radius=int(r * 0.07), fill=roof)
+        d.rounded_rectangle([c - r * 1.12, c - r * 0.58, c - r * 0.55, c - r * 0.12], radius=int(r * 0.07), fill=glass)
+        d.rounded_rectangle([c - r * 0.4, c - r * 0.28, c + r * 1.05, c + r * 0.45], radius=int(r * 0.3), fill=body)   # caldera
+        for x in (-0.05, 0.4):
+            d.rectangle([c + r * x, c - r * 0.28, c + r * (x + 0.08), c + r * 0.45], fill=trim)
+        d.polygon([(c + r * 0.52, c - r * 0.25), (c + r * 0.45, c - r * 0.82), (c + r * 0.78, c - r * 0.82), (c + r * 0.72, c - r * 0.25)], fill=roof)   # chimenea
+        d.rounded_rectangle([c + r * 0.4, c - r * 0.92, c + r * 0.84, c - r * 0.8], radius=int(r * 0.04), fill=roof)
+        d.ellipse([c + r * 0.02, c - r * 0.48, c + r * 0.26, c - r * 0.24], fill=K((255, 210, 60)))   # campana
+        d.ellipse([c + r * 0.98, c - r * 0.12, c + r * 1.18, c + r * 0.08], fill=K((255, 245, 170)))   # farol
+        d.polygon([(c + r * 0.95, c + r * 0.45), (c + r * 1.38, c + r * 0.82), (c + r * 0.95, c + r * 0.82)], fill=trim)   # quitapiedras
+        d.rectangle([c - r * 1.35, c + r * 0.4, c + r * 1.0, c + r * 0.52], fill=roof)
+        _wheel(d, K, c - r * 0.82, c + r * 0.66, r * 0.34, W)
+        for x in (0.1, 0.66):
+            _wheel(d, K, c + r * x, c + r * 0.74, r * 0.26, W)
+        d.line([(c - r * 0.82, c + r * 0.66), (c + r * 0.66, c + r * 0.74)], fill=trim, width=int(lw * 1.6))
+    elif kind == "avion":   # avión de lado mirando a la derecha
+        body = C("blue"); wing = K((235, 240, 250)); wd = K((200, 210, 228))
+        d.polygon([(c - r * 1.05, c - r * 0.05), (c - r * 1.42, c - r * 0.95), (c - r * 1.12, c - r * 0.95), (c - r * 0.55, c - r * 0.05)], fill=K((240, 70, 70)))   # cola
+        d.polygon([(c - r * 0.25, c + r * 0.0), (c + r * 0.25, c + r * 0.0), (c - r * 0.35, c - r * 0.85), (c - r * 0.6, c - r * 0.85)], fill=wd)   # ala de atrás
+        d.rounded_rectangle([c - r * 1.4, c - r * 0.3, c + r * 1.05, c + r * 0.3], radius=int(r * 0.3), fill=body)
+        d.ellipse([c + r * 0.6, c - r * 0.3, c + r * 1.45, c + r * 0.3], fill=body)   # nariz
+        d.rectangle([c - r * 1.38, c + r * 0.05, c + r * 1.2, c + r * 0.13], fill=white)
+        d.chord([c + r * 0.95, c - r * 0.25, c + r * 1.35, c + r * 0.12], 180, 330, fill=glass)   # cabina
+        for k in range(5):
+            x = c - r * 0.85 + k * r * 0.32
+            d.ellipse([x - r * 0.08, c - r * 0.2, x + r * 0.08, c - r * 0.04], fill=glass)
+        d.polygon([(c - r * 0.35, c + r * 0.12), (c + r * 0.3, c + r * 0.12), (c - r * 0.2, c + r * 0.98), (c - r * 0.55, c + r * 0.98)], fill=wing, outline=wd)   # ala
+        d.polygon([(c - r * 1.38, c + r * 0.05), (c - r * 1.0, c + r * 0.05), (c - r * 1.3, c + r * 0.38), (c - r * 1.5, c + r * 0.38)], fill=wing, outline=wd)
+    elif kind == "bici":   # bicicleta
+        frame = C("cyan"); fw = int(lw * 2.4)
+        for x in (-0.82, 0.82):
+            d.ellipse([c + r * x - r * 0.55, c + r * 0.15 - r * 0.55, c + r * x + r * 0.55, c + r * 0.15 + r * 0.55], outline=dk, width=int(lw * 2.6))
+            for a in range(0, 180, 30):
+                ca, sa_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+                d.line([(c + r * x - r * 0.5 * ca, c + r * 0.15 - r * 0.5 * sa_), (c + r * x + r * 0.5 * ca, c + r * 0.15 + r * 0.5 * sa_)], fill=K((185, 185, 200)), width=max(1, lw // 2))
+            d.ellipse([c + r * x - r * 0.08, c + r * 0.07, c + r * x + r * 0.08, c + r * 0.23], fill=K((150, 150, 165)))
+        P_ = {"rear": (c - r * 0.82, c + r * 0.15), "crank": (c - r * 0.05, c + r * 0.22), "seat": (c - r * 0.35, c - r * 0.48),
+              "head": (c + r * 0.55, c - r * 0.42), "front": (c + r * 0.82, c + r * 0.15)}
+        for a_, b_ in (("rear", "crank"), ("crank", "seat"), ("seat", "rear"), ("seat", "head"), ("crank", "head"), ("head", "front")):
+            d.line([P_[a_], P_[b_]], fill=frame, width=fw)
+        for p in P_.values():
+            d.ellipse([p[0] - fw / 2, p[1] - fw / 2, p[0] + fw / 2, p[1] + fw / 2], fill=frame)
+        d.rounded_rectangle([c - r * 0.6, c - r * 0.62, c - r * 0.12, c - r * 0.5], radius=int(r * 0.06), fill=dk)   # asiento
+        d.line([(c + r * 0.55, c - r * 0.42), (c + r * 0.5, c - r * 0.68)], fill=K((150, 150, 165)), width=fw)
+        d.line([(c + r * 0.38, c - r * 0.72), (c + r * 0.72, c - r * 0.7)], fill=dk, width=int(fw * 1.1))   # manubrio
+        d.ellipse([c + r * 0.22, c - r * 0.8, c + r * 0.38, c - r * 0.64], fill=K((255, 210, 60)))   # timbre
+        d.ellipse([c - r * 0.17, c + r * 0.1, c + r * 0.07, c + r * 0.34], fill=K((90, 90, 110)))
+        d.line([(c - r * 0.05, c + r * 0.22), (c + r * 0.1, c + r * 0.42)], fill=dk, width=fw)
+        d.rounded_rectangle([c + r * 0.02, c + r * 0.38, c + r * 0.22, c + r * 0.46], radius=int(r * 0.03), fill=dk)
+    elif kind == "helicoptero":   # helicóptero con hélice arriba
+        body = C("orange")
+        d.rounded_rectangle([c - r * 1.45, c - r * 0.18, c - r * 0.3, c + r * 0.0], radius=int(r * 0.08), fill=body)   # cola
+        d.polygon([(c - r * 1.45, c - r * 0.1), (c - r * 1.35, c - r * 0.55), (c - r * 1.18, c - r * 0.55), (c - r * 1.2, c - r * 0.1)], fill=body)
+        d.ellipse([c - r * 1.45, c - r * 0.6, c - r * 1.13, c - r * 0.28], outline=K((90, 90, 110)), width=lw)   # hélice de cola
+        d.line([(c - r * 1.29, c - r * 0.6), (c - r * 1.29, c - r * 0.28)], fill=K((90, 90, 110)), width=lw)
+        d.ellipse([c - r * 0.75, c - r * 0.6, c + r * 0.95, c + r * 0.55], fill=body)   # cuerpo
+        d.ellipse([c + r * 0.22, c - r * 0.48, c + r * 0.86, c + r * 0.08], fill=glass)   # ventana
+        d.ellipse([c - r * 0.35, c - r * 0.38, c + r * 0.05, c - r * 0.02], fill=glass)
+        d.rectangle([c - r * 0.08, c - r * 0.85, c + r * 0.08, c - r * 0.58], fill=K((90, 90, 110)))   # mástil
+        d.rounded_rectangle([c - r * 1.35, c - r * 0.92, c + r * 1.35, c - r * 0.82], radius=int(r * 0.05), fill=K((70, 70, 90)))   # hélice
+        d.ellipse([c - r * 0.14, c - r * 0.97, c + r * 0.14, c - r * 0.77], fill=K((255, 210, 60)))
+        for x in (-0.35, 0.45):   # patines
+            d.line([(c + r * x, c + r * 0.45), (c + r * x - r * 0.08, c + r * 0.75)], fill=K((90, 90, 110)), width=int(lw * 1.5))
+        d.rounded_rectangle([c - r * 0.75, c + r * 0.72, c + r * 0.85, c + r * 0.82], radius=int(r * 0.05), fill=K((90, 90, 110)))
+    elif kind == "buque":   # barco grande con chimenea
+        hull = C("blue"); red = K((235, 70, 70))
+        for k, (x, y, rr) in enumerate(((0.35, -1.12, 0.13), (0.6, -1.3, 0.17))):
+            d.ellipse([c + r * x - r * rr, c + r * y - r * rr, c + r * x + r * rr, c + r * y + r * rr], fill=K((245, 245, 250)))
+        d.rounded_rectangle([c - r * 0.85, c - r * 0.35, c + r * 0.75, c + r * 0.2], radius=int(r * 0.06), fill=white)   # cubierta
+        d.rounded_rectangle([c - r * 0.55, c - r * 0.65, c + r * 0.35, c - r * 0.3], radius=int(r * 0.06), fill=white)
+        d.rounded_rectangle([c + r * 0.12, c - r * 1.0, c + r * 0.42, c - r * 0.6], radius=int(r * 0.04), fill=red)   # chimenea
+        d.rectangle([c + r * 0.12, c - r * 1.0, c + r * 0.42, c - r * 0.9], fill=dk)
+        for k in range(5):
+            x = c - r * 0.7 + k * r * 0.3
+            d.ellipse([x - r * 0.07, c - r * 0.2, x + r * 0.07, c - r * 0.06], fill=glass, outline=K((120, 130, 150)), width=max(1, lw // 2))
+        for k in range(3):
+            x = c - r * 0.42 + k * r * 0.25
+            d.rounded_rectangle([x - r * 0.07, c - r * 0.56, x + r * 0.07, c - r * 0.4], radius=int(r * 0.03), fill=glass)
+        d.polygon([(c - r * 1.35, c + r * 0.15), (c + r * 1.4, c + r * 0.15), (c + r * 1.05, c + r * 0.85), (c - r * 1.15, c + r * 0.85)], fill=hull)
+        d.polygon([(c - r * 1.22, c + r * 0.58), (c + r * 1.17, c + r * 0.58), (c + r * 1.05, c + r * 0.85), (c - r * 1.15, c + r * 0.85)], fill=red)
+        d.rectangle([c - r * 1.33, c + r * 0.15, c + r * 1.38, c + r * 0.24], fill=white)
+        d.ellipse([c + r * 0.85, c + r * 0.3, c + r * 1.05, c + r * 0.5], outline=white, width=lw)   # ancla (aro)
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     c = W / 2; r = W * 0.36
@@ -1283,6 +1419,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         story_sprite_draw(d, kind, c, r, W, C, K)
     elif kind.startswith("emo_") or kind in EMO_SPRITES:
         emo_draw(d, kind, c, r, W, K)
+    elif kind in VEHICLES:
+        vehicle_draw(d, kind, c, r * 0.9, W, C, K)
     elif kind.startswith("cal_"):   # hoja de calendario: cal_1..cal_7, cal_0 = '?'
         calendar_draw(d, int(kind[4:]), c, r, W)
     return im.resize((size, size), Image.LANCZOS)
@@ -1501,6 +1639,33 @@ def notes(d, L, tt):
         c = RAINBOW[i]
         d.ellipse([x - 18, y - 13, x + 18, y + 13], fill=c); d.rectangle([x + 12, y - 70, x + 18, y], fill=c)
         d.polygon([(x + 18, y - 70), (x + 48, y - 55), (x + 18, y - 45)], fill=c)
+
+def zone_panel(k, pw, ph):
+    """Paneles del juego ¿por dónde va?: 0 tierra, 1 agua, 2 aire."""
+    S = 2; W_, H_ = pw * S, ph * S
+    im = Image.new("RGBA", (W_, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    sky = (178, 224, 255) if k != 2 else (130, 200, 250)
+    for y in range(H_):
+        f = y / H_; d.line([(0, y), (W_, y)], fill=tuple(int(sky[i] + (235 - sky[i]) * f * (0.6 if k == 2 else 0.3)) for i in range(3)))
+    if k == 0:
+        d.rectangle([0, H_ * 0.55, W_, H_], fill=COL["hill1"])
+        d.rectangle([0, H_ * 0.68, W_, H_ * 0.9], fill=(112, 112, 128))
+        for x in range(0, W_, 70 * S): d.rectangle([x + 10 * S, H_ * 0.785, x + 50 * S, H_ * 0.8], fill=(255, 226, 90))
+        for x in (0.15, 0.85):
+            d.ellipse([W_ * x - 30 * S, H_ * 0.32, W_ * x + 30 * S, H_ * 0.52], fill=(80, 175, 70)); d.rectangle([W_ * x - 5 * S, H_ * 0.5, W_ * x + 5 * S, H_ * 0.58], fill=COL["brown"])
+    elif k == 1:
+        for j, (yy, col) in enumerate(((0.5, (100, 175, 240)), (0.64, (80, 160, 235)), (0.8, (60, 140, 225)))):
+            pts = [(x, H_ * yy + 8 * S * math.sin(x / (22 * S) + j)) for x in range(0, W_ + 10, 10)]
+            d.polygon(pts + [(W_, H_), (0, H_)], fill=col); d.line(pts, fill=(220, 242, 255), width=4 * S)
+    else:
+        cl = obj_sprite("nube", 140 * S)
+        for (x, y, s) in ((0.25, 0.45, 0.9), (0.75, 0.7, 0.7), (0.65, 0.28, 0.55)):
+            c2 = cl.resize((int(cl.width * s), int(cl.height * s)), Image.LANCZOS)
+            im.alpha_composite(c2, (int(W_ * x - c2.width / 2), int(H_ * y - c2.height / 2)))
+        d.ellipse([W_ * 0.78, H_ * 0.12 + 20 * S, W_ * 0.78 + 50 * S, H_ * 0.12 + 70 * S], fill=COL["yellow"])
+    m = Image.new("L", (W_, H_), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, W_ - 1, H_ - 1], radius=28 * S, fill=255)
+    a = Image.fromarray(np.minimum(np.array(im.getchannel("A")), np.array(m))); im.putalpha(m)
+    return im.resize((pw, ph), Image.LANCZOS)
 
 def draw_frame(L, scen, t):
     b = block_at(t); kind = b["kind"]; bt = t - b["start"]
@@ -1813,7 +1978,7 @@ def draw_frame(L, scen, t):
                 xs = cx + (0 if L.v else 380)
                 outlined(d, (xs, yy + math.sin(t * 8) * 6), snd, font(fs * p), COL["yellow"] if not rev else (255, 255, 255), sw=max(1, int(11 * p)))
         if rev:
-            banner(d, L, name, t - b["reveal"], y=ys - (0 if L.v else 0), size=140 if L.v else 120, col=COL[ANIMAL_COL[ak]])
+            banner(d, L, name, t - b["reveal"], y=ys - (0 if L.v else 0), size=140 if L.v else 120, col=COL[b["args"][3] if len(b["args"]) > 3 else ANIMAL_COL[ak]])
     elif kind == "fruit":  # ¿qué fruta es? / ¿de qué color es?: ("scene", "fruit", fruta, "guess"|"color", "TEXTO", color[, "¿PREGUNTA?"]) + qmark + reveal (sirve para cualquier sprite: sombras de animales)
         fk, mode, lab, cn = b["args"][0], b["args"][1], b["args"][2], b["args"][3]
         cx = (L.stage[0] + L.stage[2]) / 2; cy = (L.stage[1] + L.stage[3]) / 2 + (50 if not L.v else 80)
@@ -2855,6 +3020,109 @@ def draw_frame(L, scen, t):
                     a = k * 30 + rt * 80; rr = 220 + rt * 280
                     d.polygon(star_pts(cx + rr * math.cos(math.radians(a)), cy + rr * 0.7 * math.sin(math.radians(a)), 24 * (1.3 - rt), 9 * (1.3 - rt)), fill=RAINBOW[k % 10])
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "veh":   # vehículo que llega: ("scene", "veh", sprite, "¡BIP, BIP!", "AUTO", color, "road"|"rail"|"water"|"air"|"up") + qmark (¿qué es?) + reveal (nombre) + sa (sonido)
+        vk, snd, name, cn, mode = b["args"][:5]
+        cx = (L.stage[0] + L.stage[2]) / 2 + 20
+        sz = 470 if not L.v else 640; rr_ = 0.324 * sz
+        gy = 715 if not L.v else 1200
+        if mode == "road":
+            d.rectangle([0, gy - 58, L.W, gy + 58], fill=(112, 112, 128))
+            for yy in (gy - 58, gy + 50): d.rectangle([0, yy, L.W, yy + 8], fill=(240, 240, 245))
+            for x in range(-40, L.W + 160, 170): d.rounded_rectangle([x, gy - 6, x + 95, gy + 6], radius=5, fill=(255, 226, 90))
+        elif mode == "rail":
+            d.rectangle([0, gy - 30, L.W, gy + 40], fill=(186, 160, 120))
+            for x in range(-20, L.W + 60, 62): d.rounded_rectangle([x, gy - 22, x + 30, gy + 32], radius=4, fill=(130, 85, 50))
+            d.rectangle([0, gy - 30, L.W, gy - 16], fill=(150, 150, 168)); d.rectangle([0, gy - 18, L.W, gy - 14], fill=(110, 110, 125))
+        elif mode == "water":
+            pts = [(x, gy - 40 + 12 * math.sin(x / 70 + t * 2)) for x in range(0, L.W + 20, 20)]
+            d.polygon(pts + [(L.W, L.H), (0, L.H)], fill=(80, 160, 235))
+            d.line(pts, fill=(200, 235, 255), width=8)
+        p = ease(bt / 1.3)
+        if mode in ("road", "rail", "water"):
+            x = -sz * 0.7 + (cx + sz * 0.7) * p
+            cy = (gy + 4 - 0.96 * rr_) if mode == "road" else (gy - 30 - 1.0 * rr_) if mode == "rail" else (gy + 28 - 0.85 * rr_)
+            bob = (abs(math.sin(t * 12)) * -4 if p < 0.98 else math.sin(t * 3) * 1.5) if mode != "water" else math.sin(t * 2.2) * 6
+            rot = math.sin(t * 2.2 + 1) * 2.5 if mode == "water" else 0
+        elif mode == "air":
+            x = -sz * 0.7 + (cx + sz * 0.7) * p; cy = (430 if not L.v else 820) - 160 * (1 - p)
+            bob = math.sin(t * 2.2) * 12; rot = math.sin(t * 1.8) * 3 + 8 * (1 - p)
+        else:   # up: el cohete sube desde abajo y despega con sa
+            x = cx; cy = (440 if not L.v else 820) + (L.H + 200) * (1 - p); bob = math.sin(t * 2.5) * 6; rot = 0
+            if b["sa"] is not None and t >= b["sa"]:
+                lt = t - b["sa"]; cy -= min(1.0, lt / 2.2) ** 2 * (L.H + 900)
+                for j in range(8):   # humo del despegue
+                    ph = (lt * 0.8 + j / 8) % 1 if lt < 3 else 1
+                    if ph >= 1: continue
+                    sx_ = cx + (j - 3.5) * 55 * (0.5 + ph); sy_ = (440 if not L.v else 820) + sz * 0.5 + 40 - ph * 30; rr3 = 40 + ph * 50
+                    d.ellipse([sx_ - rr3, sy_ - rr3, sx_ + rr3, sy_ + rr3], fill=(245, 245, 250, int(230 * (1 - ph))))
+        if b["sa"] is not None and 0 <= t - b["sa"] < 1.4:
+            x += math.sin((t - b["sa"]) * 45) * 7 * (1 - (t - b["sa"]) / 1.4)
+        if p < 0.98 and mode != "up":   # líneas de velocidad
+            for k in range(3):
+                yy = cy + bob + (k - 1) * sz * 0.16; xx = x - sz * 0.5 - k * 25
+                d.rounded_rectangle([xx - 140, yy - 5, xx, yy + 5], radius=5, fill=(255, 255, 255, 200))
+        if mode == "up":   # llama del cohete
+            fl = 0.8 + 0.25 * math.sin(t * 30)
+            fy = cy + bob + 0.42 * sz
+            d.polygon([(x - sz * 0.12, fy), (x + sz * 0.12, fy), (x, fy + sz * 0.42 * fl)], fill=COL["orange"])
+            d.polygon([(x - sz * 0.07, fy), (x + sz * 0.07, fy), (x, fy + sz * 0.26 * fl)], fill=COL["yellow"])
+        paste_c(im, sprite(vk, sz), x, cy + bob, 1.0, rot)
+        if mode == "water":   # olitas por delante del casco
+            pts = [(xx, gy - 8 + 10 * math.sin(xx / 55 + t * 2.6 + 1)) for xx in range(0, L.W + 20, 20)]
+            d.polygon(pts + [(L.W, L.H), (0, L.H)], fill=(60, 140, 225))
+            d.line(pts, fill=(220, 242, 255), width=7)
+        if b["sa"] is not None and t >= b["sa"]:
+            st = t - b["sa"]; p2 = elastic(st / 0.5)
+            if st < 2.6:   # ondas de sonido
+                fx = x + sz * (0.0 if mode == "up" else 0.5); fy = cy + bob - sz * (0.5 if mode == "up" else 0.05)
+                for k in range(3):
+                    ph = (st * 1.4 + k / 3) % 1; r2 = 40 + ph * 130
+                    a0, a1 = (-130, -50) if mode == "up" else (-45, 45)
+                    d.arc([fx - r2, fy - r2, fx + r2, fy + r2], a0, a1, fill=(255, 255, 255, int(255 * (1 - ph))), width=9)
+            if p2 > 0:
+                sy = (cy + bob - sz * 0.48 - 30) if mode in ("road", "rail", "water") else (cy + bob + sz * 0.5 + 40)
+                if mode == "up": sx, sy = cx, (440 if not L.v else 820) + 20
+                else: sx = cx
+                outlined(d, (sx, sy + math.sin(t * 8) * 6), snd, font(max(1, 96 * p2)), COL["yellow"], sw=max(1, int(11 * p2)))
+        if b["reveal"] is not None and t >= b["reveal"]:
+            banner(d, L, name, t - b["reveal"], size=130 if len(name) <= 10 else 100, col=COL[cn])
+        elif q_on(b, t):
+            outlined(d, (L.W / 2 + 20, L.num_c[1] - 5 + math.sin(t * 5) * 6), "¿QUÉ ES?", font(110 if not L.v else 96), COL["yellow"], sw=11)
+    elif kind == "where":   # ¿por dónde va?: ("scene", "where", sprite, zona 0|1|2, "¡POR EL AIRE!", color) + qmark + reveal
+        vk, zone, lab, cn = b["args"][:4]
+        if not L.v: px0, pw, gap, py0, ph_ = 610, 262, 20, 425, 280; vx, vy, vs = 1000, 285, 240
+        else: px0, pw, gap, py0, ph_ = 55, 310, 20, 830, 330; vx, vy, vs = L.W / 2, 600, 330
+        rev = b["reveal"] is not None and t >= b["reveal"]
+        for k in range(3):
+            x0 = px0 + k * (pw + gap); tt = bt - 0.15 - k * 0.15
+            if tt < 0: continue
+            s = ease(tt / 0.4)
+            key = ("zone", k, pw, ph_)
+            if key not in _sp: _sp[key] = zone_panel(k, pw, ph_)
+            al = 1.0 if not rev or k == zone else 0.45
+            pnl = _sp[key]
+            if al < 1:
+                a_ = pnl.getchannel("A").point(lambda v: int(v * al)); pnl = pnl.copy(); pnl.putalpha(a_)
+            yoff = (1 - s) * 60
+            im.alpha_composite(pnl, (int(x0), int(py0 + yoff)))
+            hl = rev and k == zone
+            d.rounded_rectangle([x0, py0 + yoff, x0 + pw, py0 + ph_ + yoff], radius=28, outline=COL["yellow"] if hl else (255, 255, 255),
+                                width=int(14 + 4 * math.sin(t * 7)) if hl else 8)
+            outlined(d, (x0 + pw / 2, py0 + yoff + 42), ("TIERRA", "AGUA", "AIRE")[k], font(48 if not L.v else 50), (255, 255, 255), sw=7)
+        if not rev:
+            paste_c(im, sprite(vk, vs), vx, vy + math.sin(t * 2.5) * 8, elastic(bt / 0.5), math.sin(t * 2) * 3)
+        else:
+            rt = t - b["reveal"]; q = ease(rt / 0.7)
+            tx = px0 + zone * (pw + gap) + pw / 2; ty = py0 + ph_ * 0.6
+            paste_c(im, sprite(vk, vs), vx + (tx - vx) * q, vy + (ty - vy) * q - math.sin(q * math.pi) * 60 + math.sin(t * 2.5) * 5,
+                    1 - 0.2 * q, math.sin(t * 2) * 3)
+            if 0.5 < rt < 1.7:
+                for j in range(10):
+                    a = j * 36 + rt * 90; r2 = 120 + (rt - 0.5) * 230
+                    d.polygon(star_pts(tx + r2 * math.cos(math.radians(a)), ty + r2 * 0.8 * math.sin(math.radians(a)), 22 * (1.7 - rt), 9 * (1.7 - rt)), fill=RAINBOW[j])
+            banner(d, L, lab, rt, y=L.num_c[1] - 10 if not L.v else None, size=110 if not L.v else 96, col=COL[cn])
+        if not rev and bt > 0.4:
+            outlined(d, (L.W / 2 + (20 if not L.v else 0), L.num_c[1] - 10 + math.sin(t * 5) * 6), "¿POR DÓNDE VA?", font(96 if not L.v else 84), COL["yellow"], sw=11)
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
     if kind in ("card", "size", "bye", "animal", "fruit", "bowl", "word", "letter", "shape", "spattern", "teens", "odd", "paint", "colorw", "mix", "gone") and b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])

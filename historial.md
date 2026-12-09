@@ -60,3 +60,4 @@ fecha · canal · título · ID de YouTube
 2026-12-07 · Pulso IA · auto · largo · Empresas de IA alertaron a la NSA sobre el cifrado… y otras 4 noticias de la semana · CwPrhscPaz0
 2026-12-08 · Peque Planeta · auto · short · ¿Qué color sale? 🎨 ¡Mezcla colores con Tula y Pipo! #shorts · _z02clO6mj8
 2026-12-08 · Pulso IA · auto · short · Culparon a la IA de 16 veces más despidos en un solo mes… ¿o es una excusa? #shorts · 7SEvtBMkKTQ
+2026-12-09 · Peque Planeta · auto · largo · ¡Los vehículos y sus sonidos con Tula y Pipo! 🚒 Auto, tren, avión y más | Para niños · IRK2bOUsJ5Y
