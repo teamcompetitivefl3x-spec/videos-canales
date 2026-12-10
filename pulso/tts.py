@@ -13,6 +13,8 @@ GAP_SECT = 1.10   # pausa entre secciones
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bKoblischke\b", "Koblíshke"), (r"\bTESS\b", "Tes"), (r"\bNASA\b", "Nása"), (r"\bPlaneta 9\b", "Planeta Nueve"),
+    (r"25\.000 trayectorias", "veinticinco mil trayectorias"), (r"de 700 a 900", "de setecientos a novecientos"), (r"\b2019\b", "dos mil diecinueve"),
     (r"\bGolden Gate\b", "Góulden Guéit"), (r"\bClaude 3 Sonnet\b", "Clod tres Sónet"), (r"\bClaude 3\.5 Haiku\b", "Clod tres punto cinco Jáiku"),
     (r"\bClaude Opus 4\.1\b", "Clod Óupus cuatro punto uno"), (r"\bOpus 4 y 4\.1\b", "Óupus cuatro y cuatro punto uno"),
     (r"\bMichael Jordan\b", "Máikol Yórdan"), (r"\bMichael Batkin\b", "Máikol Bátkin"), (r"\bgrab it\b", "gráb it"),

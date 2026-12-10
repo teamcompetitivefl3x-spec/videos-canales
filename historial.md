@@ -63,3 +63,4 @@ fecha · canal · título · ID de YouTube
 2026-12-09 · Peque Planeta · auto · largo · ¡Los vehículos y sus sonidos con Tula y Pipo! 🚒 Auto, tren, avión y más | Para niños · IRK2bOUsJ5Y
 2026-12-09 · Pulso IA · auto · largo · Abrieron el cerebro de una IA… y descubrieron que planea antes de hablar · xQtmnJnQQXA
 2026-12-10 · Peque Planeta · auto · short · ¿Cuántos quedan? ➖ ¡Restas fáciles con Tula y Pipo! #shorts · Sdde_E8rrkM
+2026-12-10 · Pulso IA · auto · short · Le pidieron a una IA encontrar el Planeta 9… y encontró otra cosa #shorts · 0MyXiLkh1VA
