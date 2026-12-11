@@ -13,6 +13,15 @@ GAP_SECT = 1.10   # pausa entre secciones
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bGPT-6\.2\b", "yi pi ti seis punto dos"), (r"\bEastbourne\b", "Ístborn"), (r"\bThe Beacon\b", "Di Bícon"),
+    (r"\bDoor to the North\b", "Dor tu di Nórz"), (r"\bDaily Mail\b", "Déili Méil"), (r"\bTikTok\b", "Tik Tok"), (r"\bFacebook\b", "Féisbuk"),
+    (r"\bGeulhangari\b", "Gulhangári"), (r"\bMunhakdongne\b", "Munjak Dongné"), (r"\bKim Ju-heon\b", "Kim Yu Jon"),
+    (r"\bHankyoreh\b", "Jankioré"), (r"\bKorea Herald\b", "Coréa Jérald"), (r"\bKorea Times\b", "Coréa Táims"), (r"\bColin Woodard\b", "Cólin Gúdard"),
+    (r"\bSimon Willison\b", "Sáimon Uílison"), (r"\bAndroid Authority\b", "Ándroid Ozóriti"), (r"\bJustin Bleuel\b", "Yástin Blúel"),
+    (r"\bMichelle Renaud\b", "Mishél Renó"), (r"\bInstagram\b", "Ínstagram"), (r"\bAlona Poplavsky\b", "Alóna Popláfski"),
+    (r"\bRoni Eichel\b", "Róni Éijel"), (r"\bEichel\b", "Éijel"), (r"\bShaare Zedek\b", "Shaaré Tsédek"), (r"\bThe Independent\b", "Di Indipéndent"),
+    (r"\bACV\b", "a ce ve"), (r"\ben X\b", "en equis"), (r"\bchatbot\b", "chátbot"), (r"\bReddit\b", "Rédit"), (r"\b2025\b", "dos mil veinticinco"),
+    (r"\bPapá Noel\b", "Papá Noél"), (r"\bA\.\"", "A"),
     (r"\bKoblischke\b", "Koblíshke"), (r"\bTESS\b", "Tes"), (r"\bNASA\b", "Nása"), (r"\bPlaneta 9\b", "Planeta Nueve"),
     (r"25\.000 trayectorias", "veinticinco mil trayectorias"), (r"de 700 a 900", "de setecientos a novecientos"), (r"\b2019\b", "dos mil diecinueve"),
     (r"\bGolden Gate\b", "Góulden Guéit"), (r"\bClaude 3 Sonnet\b", "Clod tres Sónet"), (r"\bClaude 3\.5 Haiku\b", "Clod tres punto cinco Jáiku"),
