@@ -126,6 +126,26 @@ def chopper(dur=1.9):
     am = (0.5 + 0.5 * np.sin(2 * np.pi * 12 * tt)) ** 4
     y = x * am * np.minimum(1, tt / 0.15) * np.minimum(1, (dur - tt) / 0.3)
     return y / np.abs(y).max() * 0.55
+# ---------- sonidos del tiempo (episodio del clima) ----------
+def rain(dur=3.2):
+    tt = np.arange(int(dur * SR)) / SR
+    x = sosfilt(butter(2, [1200, 7000], "band", fs=SR, output="sos"), rng.normal(0, 1, len(tt))) * 0.10
+    for k in range(int(dur * 9)):   # gotitas: plic, ploc
+        n_ = int(0.06 * SR); e = np.arange(n_) / SR; f0 = rng.uniform(900, 1900)
+        s_ = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.8 * e / 0.06)) / SR) * np.exp(-e / 0.012) * rng.uniform(0.12, 0.25)
+        i = int(rng.uniform(0, dur - 0.1) * SR); x[i:i + n_] += s_
+    env = np.minimum(1, tt / 0.4) * np.minimum(1, (dur - tt) / 0.8)
+    return x * env * 0.9
+def sparkle():
+    out = np.zeros(int(1.6 * SR))
+    for k, n in enumerate((88, 91, 95, 100, 96, 93)):
+        s_ = pluck(midi(n), 0.7, 0.10, 0.22); i = int(k * 0.13 * SR); out[i:i + len(s_)] += s_[: len(out) - i]
+    return out
+def thunder():
+    n_ = int(3.0 * SR); tt = np.arange(n_) / SR
+    x = lp(rng.normal(0, 1, n_), 180) * (np.exp(-tt / 0.9) * np.minimum(1, tt / 0.03)) * (1 + 0.6 * np.sin(2 * np.pi * 3 * tt) ** 2)
+    return x / np.abs(x).max() * 0.55
+WXSFX = {"lluvia": rain(), "tormenta": thunder(), "viento": wind(2.6), "nieve": sparkle()}
 VSFX = {"auto": horn(), "autobus": horn((233, 294), 2, 0.28, 0.12, 0.26), "bomberos": siren(), "tren": whistle(), "bici": bell(),
         "buque": shiphorn(), "barco": wind(), "avion": jet(), "helicoptero": chopper()}
 P, D, T, W, R, HS = pop(), ding(), tada(), whoosh(), rumble(), hiss()
@@ -135,6 +155,8 @@ for e in EV:
     for a in e["do"]:
         k = a[0]; s0 = e["start"]
         if k == "scene": cur = a
+        if cur is not None and cur[1] == "wx" and k == "sa" and cur[2] in WXSFX:
+            at(s0 + 0.05, WXSFX[cur[2]]); continue
         vs = cur[2] if (cur is not None and cur[1] in ("veh", "animal") and len(cur) > 2 and cur[2] in VSFX) else None
         if vs and ((cur[1] == "veh" and k == "sa") or (cur[1] == "animal" and k == "qmark" and a[1] == 1)):
             at(s0 + 0.1, VSFX[vs]); continue

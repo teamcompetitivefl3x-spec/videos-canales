@@ -1219,6 +1219,167 @@ def vehicle_draw(d, kind, c, r, W, C, K):
         d.rectangle([c - r * 1.33, c + r * 0.15, c + r * 1.38, c + r * 0.24], fill=white)
         d.ellipse([c + r * 0.85, c + r * 0.3, c + r * 1.05, c + r * 0.5], outline=white, width=lw)   # ancla (aro)
 
+# ---------- el clima (episodio del tiempo) ----------
+WX_SPRITES = ("lluvia", "copo", "muneco", "paraguas", "botas", "bufanda", "gafas", "sombrero", "viento", "gorrolana",
+              "arcoiris", "solnube", "solcara", "hoja", "nubegris")
+WX_ICON = {"sol": "solcara", "nublado": "solnube", "lluvia": "lluvia", "tormenta": "tormenta", "viento": "viento", "nieve": "copo"}
+
+def _cloud_at(d, cx, cy, r, col):
+    for (x, y, rr) in ((-0.55, 0.15, 0.5), (0, -0.2, 0.62), (0.55, 0.12, 0.5), (0.25, 0.3, 0.42), (-0.25, 0.32, 0.42)):
+        d.ellipse([cx + r * x - r * rr, cy + r * y - r * rr, cx + r * x + r * rr, cy + r * y + r * rr], fill=col)
+
+def _drop_at(d, x, y, s, col):
+    d.polygon([(x, y - s * 2.0), (x + s * 0.92, y - s * 0.35), (x - s * 0.92, y - s * 0.35)], fill=col)
+    d.ellipse([x - s, y - s, x + s, y + s], fill=col)
+    d.ellipse([x - s * 0.55, y - s * 0.55, x - s * 0.15, y - s * 0.05], fill=(255, 255, 255, 190))
+
+def _sun_at(d, cx, cy, r, K, face=True):
+    for i in range(12):
+        a = math.radians(i * 30)
+        d.polygon([(cx + r * 1.05 * math.cos(a - 0.13), cy + r * 1.05 * math.sin(a - 0.13)), (cx + r * 1.4 * math.cos(a), cy + r * 1.4 * math.sin(a)),
+                   (cx + r * 1.05 * math.cos(a + 0.13), cy + r * 1.05 * math.sin(a + 0.13))], fill=K(COL["orange"]))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=K(COL["yellow"]), outline=K((245, 175, 30)), width=max(2, int(r * 0.05)))
+    if face:
+        _eyes(d, cx, cy - r * 0.12, r, dx=0.32, s=0.15)
+        _cheeks(d, cx, cy + r * 0.2, r, dx=0.55)
+        d.arc([cx - r * 0.3, cy - r * 0.05, cx + r * 0.3, cy + r * 0.45], 20, 160, fill=COL["dark"], width=max(2, int(r * 0.07)))
+
+def wx_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012)); dk = K(COL["dark"])
+    if kind == "solcara":   # sol con carita
+        _sun_at(d, c, c, r * 0.85, K)
+    elif kind == "solnube":   # sol que se esconde detrás de una nube
+        _sun_at(d, c + r * 0.38, c - r * 0.38, r * 0.58, K)
+        _cloud_at(d, c - r * 0.12, c + r * 0.35, r * 0.95, K((150, 160, 185)))
+        _cloud_at(d, c - r * 0.18, c + r * 0.3, r * 0.9, K((235, 238, 248)))
+    elif kind == "nubegris":   # nube gris con carita (para contar)
+        _cloud_at(d, c, c + r * 0.08, r * 1.12, K((120, 130, 160)))
+        _cloud_at(d, c - r * 0.04, c + r * 0.02, r * 1.06, K((185, 192, 215)))
+        _eyes(d, c, c + r * 0.05, r * 0.9, dx=0.3, s=0.14)
+        _cheeks(d, c, c + r * 0.3, r * 0.9, dx=0.52)
+        d.arc([c - r * 0.2, c + r * 0.12, c + r * 0.2, c + r * 0.42], 20, 160, fill=COL["dark"], width=max(2, int(r * 0.06)))
+    elif kind == "lluvia":   # nube con gotas que caen
+        _cloud_at(d, c, c - r * 0.38, r * 1.02, K((170, 180, 205)))
+        _cloud_at(d, c - r * 0.04, c - r * 0.43, r * 0.98, K((232, 236, 248)))
+        for (x, y) in ((-0.62, 0.62), (-0.15, 0.95), (0.35, 0.62), (0.8, 0.95)):
+            _drop_at(d, c + r * x, c + r * y, r * 0.13, K((70, 150, 245)))
+    elif kind == "copo":   # copo de nieve con carita
+        col = K((95, 175, 250)); wl = int(W * 0.04)
+        for i in range(6):
+            a = math.radians(i * 60 - 90); ca, sa = math.cos(a), math.sin(a)
+            d.line([(c, c), (c + r * 1.2 * ca, c + r * 1.2 * sa)], fill=col, width=wl)
+            d.ellipse([c + r * 1.2 * ca - wl * 0.7, c + r * 1.2 * sa - wl * 0.7, c + r * 1.2 * ca + wl * 0.7, c + r * 1.2 * sa + wl * 0.7], fill=col)
+            for k, ln in ((0.62, 0.34), (0.92, 0.24)):
+                bx, by = c + r * k * ca, c + r * k * sa
+                for sg in (-1, 1):
+                    b2 = a + sg * math.radians(48)
+                    d.line([(bx, by), (bx + r * ln * math.cos(b2), by + r * ln * math.sin(b2))], fill=col, width=int(wl * 0.75))
+        d.ellipse([c - r * 0.42, c - r * 0.42, c + r * 0.42, c + r * 0.42], fill=K((255, 255, 255)), outline=col, width=lw * 2)
+        _eyes(d, c, c - r * 0.07, r * 0.42, dx=0.36, s=0.2)
+        d.arc([c - r * 0.14, c - r * 0.02, c + r * 0.14, c + r * 0.22], 20, 160, fill=COL["dark"], width=max(2, int(r * 0.035)))
+    elif kind == "muneco":   # muñeco de nieve
+        wh = K((252, 253, 255)); ol = K((165, 200, 238))
+        for (x, y) in ((-0.55, 0.38), (0.55, 0.38)):
+            d.line([(c + r * x * 1.0, c + r * y), (c + r * x * 2.0, c + r * (y - 0.42))], fill=K(COL["brown"]), width=int(W * 0.022))
+        d.ellipse([c - r * 0.66, c + r * 0.0, c + r * 0.66, c + r * 1.3], fill=wh, outline=ol, width=lw * 2)
+        d.ellipse([c - r * 0.46, c - r * 0.78, c + r * 0.46, c + r * 0.12], fill=wh, outline=ol, width=lw * 2)
+        d.rounded_rectangle([c - r * 0.5, c + r * 0.0, c + r * 0.5, c + r * 0.17], radius=int(r * 0.08), fill=K(COL["red"]))
+        d.rounded_rectangle([c + r * 0.12, c + r * 0.05, c + r * 0.34, c + r * 0.62], radius=int(r * 0.07), fill=K(COL["red"]))
+        for yy in (0.25, 0.45): d.rectangle([c + r * 0.12, c + r * yy, c + r * 0.34, c + r * (yy + 0.06)], fill=K((255, 255, 255)))
+        d.rounded_rectangle([c - r * 0.5, c - r * 0.82, c + r * 0.5, c - r * 0.7], radius=int(r * 0.04), fill=K((60, 60, 85)))
+        d.rectangle([c - r * 0.3, c - r * 1.3, c + r * 0.3, c - r * 0.76], fill=K((60, 60, 85)))
+        d.rectangle([c - r * 0.3, c - r * 0.95, c + r * 0.3, c - r * 0.85], fill=K(COL["red"]))
+        for ex in (-0.16, 0.16): d.ellipse([c + r * ex - r * 0.065, c - r * 0.5, c + r * ex + r * 0.065, c - r * 0.37], fill=dk)
+        d.polygon([(c - r * 0.02, c - r * 0.33), (c + r * 0.42, c - r * 0.25), (c - r * 0.02, c - r * 0.2)], fill=K(COL["orange"]))
+        for k in range(5):
+            a = math.radians(30 + k * 30); d.ellipse([c + r * 0.22 * math.cos(a) - r * 0.03, c - r * 0.2 + r * 0.12 * math.sin(a) - r * 0.03,
+                                                     c + r * 0.22 * math.cos(a) + r * 0.03, c - r * 0.2 + r * 0.12 * math.sin(a) + r * 0.03], fill=dk)
+        for yy in (0.45, 0.72, 0.99): d.ellipse([c - r * 0.07, c + r * yy - r * 0.07, c + r * 0.07, c + r * yy + r * 0.07], fill=dk)
+    elif kind == "paraguas":   # paraguas de colores
+        R = r * 1.15; y0 = c - r * 0.05
+        cols = [COL["red"], COL["yellow"], COL["blue"], COL["green"], COL["orange"], COL["purple"]]
+        for k in range(6):
+            d.pieslice([c - R, y0 - R, c + R, y0 + R], 180 + k * 30, 180 + (k + 1) * 30, fill=K(cols[k]))
+        for k in range(3):
+            x = c + (k - 1) * R * 2 / 3
+            d.ellipse([x - R / 3, y0 - r * 0.14, x + R / 3, y0 + r * 0.14], fill=(0, 0, 0, 0))
+        d.ellipse([c - r * 0.07, y0 - R - r * 0.14, c + r * 0.07, y0 - R + r * 0.02], fill=K((90, 70, 60)))
+        d.line([(c, y0 - r * 0.1), (c, c + r * 1.0)], fill=K((90, 70, 60)), width=int(W * 0.03))
+        d.arc([c - r * 0.32, c + r * 0.84, c + r * 0.02, c + r * 1.18], 0, 180, fill=K((90, 70, 60)), width=int(W * 0.03))
+    elif kind == "botas":   # botas de lluvia
+        col = C("yellow"); dark = K((215, 150, 25))
+        for x in (c - r * 0.78, c + r * 0.12):
+            yo = -r * 0.08 if x < c else 0
+            d.rounded_rectangle([x - r * 0.3, c - r * 0.9 + yo, x + r * 0.24, c + r * 0.7 + yo], radius=int(r * 0.12), fill=col, outline=dark, width=lw)
+            d.rounded_rectangle([x - r * 0.3, c + r * 0.32 + yo, x + r * 0.66, c + r * 0.86 + yo], radius=int(r * 0.26), fill=col, outline=dark, width=lw)
+            d.rectangle([x - r * 0.26, c + r * 0.3 + yo, x + r * 0.2, c + r * 0.5 + yo], fill=col)
+            d.rounded_rectangle([x - r * 0.33, c + r * 0.78 + yo, x + r * 0.68, c + r * 0.98 + yo], radius=int(r * 0.08), fill=dark)
+            d.rounded_rectangle([x - r * 0.37, c - r * 1.02 + yo, x + r * 0.31, c - r * 0.8 + yo], radius=int(r * 0.08), fill=dark)
+            d.line([(x - r * 0.15, c - r * 0.65 + yo), (x - r * 0.15, c + r * 0.1 + yo)], fill=(255, 255, 255, 200), width=int(W * 0.018))
+    elif kind == "bufanda":   # bufanda a rayas
+        col = C("red"); lt = K((255, 255, 255))
+        d.ellipse([c - r * 0.9, c - r * 0.85, c + r * 0.9, c + r * 0.15], outline=col, width=int(r * 0.34))
+        d.arc([c - r * 0.75, c - r * 0.7, c + r * 0.75, c + r * 0.0], 20, 160, fill=lt, width=int(r * 0.07))
+        for (x0, x1, y0, y1) in ((0.12, 0.48, -0.05, 1.12), (0.45, 0.8, -0.1, 0.98)):
+            d.rounded_rectangle([c + r * x0, c + r * y0, c + r * x1, c + r * y1], radius=int(r * 0.06), fill=col)
+            for yy in (0.32, 0.6): d.rectangle([c + r * x0, c + r * (y0 + yy), c + r * x1, c + r * (y0 + yy + 0.1)], fill=lt)
+            for k in range(4):
+                fx = c + r * (x0 + 0.05 + k * (x1 - x0 - 0.1) / 3)
+                d.line([(fx, c + r * y1), (fx, c + r * (y1 + 0.18))], fill=col, width=int(W * 0.012))
+    elif kind == "gafas":   # gafas de sol
+        fr = C("pink"); lens = K((45, 45, 75))
+        for sx in (-1, 1):
+            x = c + sx * r * 0.58
+            d.rounded_rectangle([x - r * 0.52, c - r * 0.42, x + r * 0.52, c + r * 0.42], radius=int(r * 0.3), fill=fr)
+            d.rounded_rectangle([x - r * 0.4, c - r * 0.3, x + r * 0.4, c + r * 0.3], radius=int(r * 0.22), fill=lens)
+            d.line([(x - r * 0.22, c + r * 0.05), (x + r * 0.0, c - r * 0.18)], fill=(255, 255, 255, 210), width=int(W * 0.02))
+            d.line([(x + sx * r * 0.5, c - r * 0.2), (x + sx * r * 0.78, c - r * 0.42)], fill=fr, width=int(W * 0.028))
+        d.arc([c - r * 0.18, c - r * 0.3, c + r * 0.18, c + r * 0.05], 200, 340, fill=fr, width=int(W * 0.03))
+    elif kind == "sombrero":   # sombrero para el sol
+        straw = K((246, 208, 120)); sd = K((214, 168, 82))
+        d.ellipse([c - r * 1.3, c - r * 0.3, c + r * 1.3, c + r * 0.42], fill=straw, outline=sd, width=lw)
+        d.pieslice([c - r * 0.66, c - r * 0.85, c + r * 0.66, c + r * 0.75], 180, 360, fill=straw, outline=sd, width=lw)
+        d.rectangle([c - r * 0.66, c - r * 0.3, c + r * 0.66, c - r * 0.05], fill=C("red"))
+        for k in range(5):
+            a = math.radians(k * 72); fx, fy = c + r * 0.42 + r * 0.12 * math.cos(a), c - r * 0.2 + r * 0.12 * math.sin(a)
+            d.ellipse([fx - r * 0.1, fy - r * 0.1, fx + r * 0.1, fy + r * 0.1], fill=K(COL["pink"]))
+        d.ellipse([c + r * 0.36, c - r * 0.26, c + r * 0.48, c - r * 0.14], fill=K(COL["yellow"]))
+    elif kind == "viento":   # ráfagas de viento con rulitos
+        for (y0, xa, xb, rc) in ((-0.55, -1.2, 0.55, 0.3), (0.05, -1.25, 0.85, 0.36), (0.62, -1.05, 0.25, 0.26)):
+            pts = [(c + r * (xa + (xb - xa) * k / 10), c + r * y0) for k in range(11)]
+            cx2, cy2 = c + r * xb, c + r * (y0 - rc)
+            for k in range(1, 30):
+                th = math.radians(90 - k * 9.5); rad = r * rc * (1 - 0.45 * k / 30)
+                pts.append((cx2 + rad * math.cos(th), cy2 + rad * math.sin(th)))
+            d.line(pts, fill=K((70, 150, 230)), width=int(W * 0.06), joint="curve")
+            d.line(pts, fill=K((185, 228, 255)), width=int(W * 0.034), joint="curve")
+    elif kind == "gorrolana":   # gorro de lana con pompón
+        col = C("blue"); lt = K((255, 255, 255)); dark = tuple(int(v * 0.8) for v in col[:3])
+        d.pieslice([c - r * 0.95, c - r * 1.0, c + r * 0.95, c + r * 0.9], 180, 360, fill=col)
+        for k in range(-3, 4):
+            x = c + k * r * 0.25; top = c - r * 0.05 - math.sqrt(max(0, 1 - (k * 0.25 / 0.95) ** 2)) * r * 0.9
+            d.line([(x, top + r * 0.12), (x, c - r * 0.1)], fill=dark, width=int(W * 0.012))
+        d.rounded_rectangle([c - r * 1.02, c - r * 0.16, c + r * 1.02, c + r * 0.45], radius=int(r * 0.14), fill=lt)
+        for k in range(9):
+            x = c - r * 0.85 + k * r * 0.212; d.line([(x, c - r * 0.08), (x, c + r * 0.37)], fill=K((205, 215, 235)), width=int(W * 0.012))
+        d.ellipse([c - r * 0.3, c - r * 1.32, c + r * 0.3, c - r * 0.76], fill=lt, outline=K((205, 215, 235)), width=lw)
+    elif kind == "arcoiris":   # arcoíris con nubecitas
+        cy = c + r * 0.55; R = r * 1.25; bw = r * 0.17
+        for k, cn in enumerate(("red", "orange", "yellow", "green", "blue", "purple")):
+            Rk = R - k * bw; d.arc([c - Rk, cy - Rk, c + Rk, cy + Rk], 180, 360, fill=K(COL[cn]), width=int(bw) + 2)
+        for sx in (-1, 1):
+            _cloud_at(d, c + sx * (R - bw * 3), cy + r * 0.1, r * 0.42, K((250, 250, 255)))
+    elif kind == "hoja":   # hoja de otoño
+        col = C("orange"); dark = tuple(int(v * 0.75) for v in col[:3])
+        pts = []
+        for k in range(32):
+            th = 2 * math.pi * k / 32; pts.append((c + r * 1.1 * math.cos(th), c + r * 0.62 * math.sin(th) * (1 - 0.55 * math.cos(th) ** 2) ** 0.5 * abs(math.sin(th)) ** 0.2))
+        d.polygon(pts, fill=col)
+        d.line([(c - r * 1.25, c + r * 0.05), (c + r * 1.05, c)], fill=dark, width=int(W * 0.018))
+        for k in (-0.5, 0.0, 0.5):
+            d.line([(c + r * k, c), (c + r * (k + 0.35), c - r * 0.38)], fill=dark, width=int(W * 0.012))
+            d.line([(c + r * k, c), (c + r * (k + 0.35), c + r * 0.38)], fill=dark, width=int(W * 0.012))
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     c = W / 2; r = W * 0.36
@@ -1421,6 +1582,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         emo_draw(d, kind, c, r, W, K)
     elif kind in VEHICLES:
         vehicle_draw(d, kind, c, r * 0.9, W, C, K)
+    elif kind in WX_SPRITES:
+        wx_draw(d, kind, c, r, W, C, K)
     elif kind.startswith("cal_"):   # hoja de calendario: cal_1..cal_7, cal_0 = '?'
         calendar_draw(d, int(kind[4:]), c, r, W)
     return im.resize((size, size), Image.LANCZOS)
@@ -1666,6 +1829,82 @@ def zone_panel(k, pw, ph):
     m = Image.new("L", (W_, H_), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, W_ - 1, H_ - 1], radius=28 * S, fill=255)
     a = Image.fromarray(np.minimum(np.array(im.getchannel("A")), np.array(m))); im.putalpha(m)
     return im.resize((pw, ph), Image.LANCZOS)
+
+_wxc = {}
+def _wx_cloud(size, shade):
+    k = ("wxcloud", size, shade)
+    if k not in _wxc:
+        a = np.array(sprite("nube", size)).astype(np.float32); a[..., :3] *= shade
+        _wxc[k] = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
+    return _wxc[k]
+
+WX_TINT = {"sol": (255, 205, 80, 50), "nublado": (120, 130, 155, 85), "lluvia": (70, 90, 140, 110), "tormenta": (45, 45, 90, 125),
+           "viento": (205, 235, 255, 30), "nieve": (215, 232, 255, 80)}
+def wx_fx(im, L, tipo, t, bt, b, ic):
+    """Efectos del tiempo en toda la pantalla (debajo de Tula y Pipo)."""
+    W, H = L.W, L.H; fin = clamp(bt / 0.8); fout = clamp((b["end"] - t) / 0.4); k_ = fin * fout
+    tc = WX_TINT[tipo]
+    lay = Image.new("RGBA", (W, H), tc[:3] + (int(tc[3] * k_),)); ld = ImageDraw.Draw(lay)
+    rnd = random.Random(11)
+    if tipo == "sol":   # rayos suaves que giran alrededor del sol
+        for i in range(14):
+            a0 = math.radians(i * (360 / 14) + t * 10); a1 = a0 + math.radians(9)
+            ld.polygon([ic, (ic[0] + 2400 * math.cos(a0), ic[1] + 2400 * math.sin(a0)), (ic[0] + 2400 * math.cos(a1), ic[1] + 2400 * math.sin(a1))],
+                       fill=(255, 245, 190, int(60 * k_)))
+    if tipo == "nieve":   # la nieve cubre el piso poco a poco
+        gy = H * (0.80 if not L.v else 0.84) - 30 * ease(bt / 3.0)
+        pts = [(x, gy + 14 * math.sin(x / 95) + 8 * math.sin(x / 37)) for x in range(0, W + 20, 20)]
+        ld.polygon(pts + [(W, H), (0, H)], fill=(250, 252, 255, int(255 * k_)))
+        ld.line(pts, fill=(200, 222, 250, int(255 * k_)), width=6)
+    im.alpha_composite(lay)
+    # nubes que pasan
+    if tipo in ("nublado", "lluvia", "tormenta"):
+        shade = {"nublado": 0.86, "lluvia": 0.72, "tormenta": 0.5}[tipo]; nc = 6 if tipo == "nublado" else 7
+        for i in range(nc):
+            sz = int(rnd.uniform(330, 470)); sp = rnd.uniform(10, 22); x0 = rnd.uniform(0, W + 500)
+            x = (x0 + t * sp) % (W + 500) - 400; y = rnd.uniform(-120, 60 if tipo != "nublado" else 140)
+            if L.v: y = rnd.uniform(-100, 250)
+            cl = _wx_cloud(sz, shade)
+            if k_ < 0.999:
+                cl = cl.copy(); cl.putalpha(cl.getchannel("A").point(lambda v: int(v * k_)))
+            im.alpha_composite(cl, (int(x - sz / 2), int(y)))
+    fx = Image.new("RGBA", (W, H), (0, 0, 0, 0)); fd = ImageDraw.Draw(fx); used = False
+    if tipo in ("lluvia", "tormenta"):   # gotas que caen y salpican
+        used = True; n = 150 if tipo == "lluvia" else 190
+        for i in range(n):
+            x0 = rnd.uniform(-100, W + 200); sp = rnd.uniform(950, 1350); ph = rnd.uniform(0, H + 200)
+            y = (ph + t * sp) % (H + 200) - 100; x = x0 - 0.18 * y; ln = rnd.uniform(34, 56)
+            fd.line([(x, y), (x - 0.18 * ln, y + ln)], fill=(205, 225, 255, int(200 * k_)), width=4)
+        for j in range(16):
+            x = rnd.uniform(0, W); y = rnd.uniform(H * 0.8, H * 0.98); ph = (t * 1.5 + rnd.random()) % 1; rr = 10 + ph * 42
+            fd.ellipse([x - rr, y - rr * 0.32, x + rr, y + rr * 0.32], outline=(225, 238, 255, int(220 * (1 - ph) * k_)), width=3)
+    elif tipo == "nieve":   # copos que bajan bailando
+        used = True
+        for i in range(120):
+            x0 = rnd.uniform(0, W); sp = rnd.uniform(55, 140); ph = rnd.uniform(0, H + 60); rr = rnd.uniform(5, 13)
+            y = (ph + t * sp) % (H + 60) - 30; x = x0 + math.sin(t * 1.3 + i) * 28
+            fd.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(255, 255, 255, int(235 * k_)))
+    elif tipo == "viento":   # líneas de viento
+        used = True
+        for i in range(11):
+            y = rnd.uniform(H * 0.08, H * 0.78); sp = rnd.uniform(650, 1050); ln = rnd.uniform(220, 420)
+            x = (rnd.uniform(0, W + 900) + t * sp) % (W + 900) - 450
+            pts = [(x + ln * j / 12, y + 16 * math.sin((x + ln * j / 12) / 110 + t * 3)) for j in range(13)]
+            fd.line(pts, fill=(255, 255, 255, int(170 * k_)), width=7, joint="curve")
+    if used: im.alpha_composite(fx)
+    if tipo == "viento":   # hojas que vuelan
+        for i in range(12):
+            sz = int(rnd.uniform(70, 115)); col = rnd.choice([COL["orange"], COL["yellow"], (225, 80, 50), (120, 190, 70)])
+            sp = rnd.uniform(380, 620); x = (rnd.uniform(0, W + 300) + t * sp) % (W + 300) - 150
+            y = rnd.uniform(H * 0.1, H * 0.75) + 70 * math.sin(t * 2.2 + i * 1.7)
+            paste_c(im, sprite("hoja", sz, col), x, y, k_, t * 220 * (1 if i % 2 else -1) + i * 40)
+    if tipo == "tormenta" and b["sa"] is not None and 0 <= t - b["sa"] < 1.2:   # relámpago
+        lt = t - b["sa"]; fl = max(0.0, 1 - lt / 0.14) + 0.75 * max(0.0, 1 - abs(lt - 0.38) / 0.12)
+        if fl > 0.01:
+            im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 240, int(150 * min(1, fl)))))
+            dd = ImageDraw.Draw(im); bx = W * (0.66 if not L.v else 0.7)
+            zz = [(bx, 60), (bx - 70, 260), (bx - 10, 260), (bx - 90, 520), (bx + 40, 230), (bx - 20, 230), (bx + 40, 60)]
+            dd.polygon(zz, fill=(255, 240, 120), outline=(255, 255, 255))
 
 def draw_frame(L, scen, t):
     b = block_at(t); kind = b["kind"]; bt = t - b["start"]
@@ -2864,7 +3103,7 @@ def draw_frame(L, scen, t):
             d.rounded_rectangle([cx - pw * 1.25 * p, sy - pw * p, cx + pw * 1.25 * p, sy + pw * p], radius=int(40 * p), fill=(255, 255, 255, 215), outline=COL[cn], width=8)
             paste_c(im, sprite(sk, ssz), cx, sy + math.sin(t * 2.5) * 6, p, math.sin(t * 2) * 3)
         if rev: banner(d, L, lab, t - b["reveal"], size=120 if len(lab) <= 11 else 100, col=COL[cn])
-        elif bt > 0.3: outlined(d, (L.W / 2 + 10, L.num_c[1] + (math.sin(t * 6) * 10 if q_on(b, t) else 0)), "¿CÓMO SE SIENTE?", font(92 if not L.v else 80), COL["yellow"], sw=10)
+        elif bt > 0.3: outlined(d, (L.W / 2 + 10, L.num_c[1] + (math.sin(t * 6) * 10 if q_on(b, t) else 0)), (b["args"][5] if len(b["args"]) > 5 else "¿CÓMO SE SIENTE?"), font(92 if not L.v else 80), COL["yellow"], sw=10)
         fy = 665 if not L.v else 1130; fsz = 200 if not L.v else 250; gap = 260 if not L.v else 320
         for k, fk in enumerate(faces):
             x = cx + (k - (len(faces) - 1) / 2) * gap; y = fy + math.sin(t * 2.6 + k) * 7; tt = bt - 0.6 - k * 0.22
@@ -3123,6 +3362,35 @@ def draw_frame(L, scen, t):
             banner(d, L, lab, rt, y=L.num_c[1] - 10 if not L.v else None, size=110 if not L.v else 96, col=COL[cn])
         if not rev and bt > 0.4:
             outlined(d, (L.W / 2 + (20 if not L.v else 0), L.num_c[1] - 10 + math.sin(t * 5) * 6), "¿POR DÓNDE VA?", font(96 if not L.v else 84), COL["yellow"], sw=11)
+    elif kind == "wx":   # el tiempo: ("scene", "wx", tipo, "¡HACE SOL!", color, [objetos]) tipo sol|nublado|lluvia|tormenta|viento|nieve + qmark + reveal + pop k + sa (sonido / rayo) + confetti
+        tipo, lab, cn = b["args"][0], b["args"][1], b["args"][2]; objs = b["args"][3] if len(b["args"]) > 3 else []
+        cx = (L.stage[0] + L.stage[2]) / 2 + 10; cy = (L.stage[1] + L.stage[3]) / 2 + (40 if not L.v else 60)
+        pops = [(k, tt) for k, tt in b["pops"] if tt <= t]
+        sh = ease((t - pops[0][1]) / 0.6) if pops else 0.0
+        fx = cx - (240 if not L.v else 0) * sh; fy = cy - (0 if not L.v else 170) * sh; fs = 1 - 0.22 * sh
+        wx_fx(im, L, tipo, t, bt, b, (fx, fy))
+        d = ImageDraw.Draw(im)
+        sz = 430 if not L.v else 600; rev = b["reveal"] is not None and t >= b["reveal"]
+        rot = math.sin(t * 2) * 4
+        sway = math.sin(t * 7) * 10 if tipo == "viento" else 0
+        paste_c(im, sprite(WX_ICON[tipo], sz), fx + sway, fy + math.sin(t * 2.5) * 8, elastic(bt / 0.5) * fs * (1 + (0.04 * math.sin(t * 4) if rev else 0)), rot)
+        if rev:
+            rt = t - b["reveal"]
+            if rt < 1.2:
+                for k in range(10):
+                    a = k * 36 + rt * 90; rr = 200 + rt * 250
+                    d.polygon(star_pts(fx + rr * math.cos(math.radians(a)), fy + rr * math.sin(math.radians(a)), 26 * (1.2 - rt), 10 * (1.2 - rt)), fill=RAINBOW[k])
+            banner(d, L, lab, rt, size=130 if len(lab) <= 11 else 104, col=COL[cn])
+        elif q_on(b, t) and bt > 0.3:
+            outlined(d, (L.W / 2 + 10, L.num_c[1] + math.sin(t * 6) * 10), "¿QUÉ TIEMPO HACE?", font(92 if not L.v else 76), COL["yellow"], sw=10)
+        for k, tt in pops:
+            sk = objs[k - 1]; ns = len(objs); ssz = (250 if ns <= 2 else 165) if not L.v else (300 if ns <= 2 else 250)
+            if not L.v: x, y = cx + 250, cy + (-20 if ns <= 2 else 40) + (k - 1 - (ns - 1) / 2) * (290 if ns <= 2 else 195)
+            else: x, y = L.W / 2 + (k - 1 - (ns - 1) / 2) * (380 if ns <= 2 else 310), cy + 300
+            pr = elastic((t - tt) / 0.5)
+            d.ellipse([x - ssz * 0.62 * pr, y - ssz * 0.62 * pr, x + ssz * 0.62 * pr, y + ssz * 0.62 * pr], fill=(255, 255, 255, 200), outline=COL[cn], width=8)
+            paste_c(im, sprite(sk, ssz), x, y + math.sin(t * 3 + k) * 6, pr, math.sin(t * 2 + k) * 4)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
     if kind in ("card", "size", "bye", "animal", "fruit", "bowl", "word", "letter", "shape", "spattern", "teens", "odd", "paint", "colorw", "mix", "gone") and b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
