@@ -13,6 +13,12 @@ GAP_SECT = 1.10   # pausa entre secciones
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bLee Sedol\b", "Li Sedól"), (r"\bAlphaGo Master\b", "Álfa Go Máster"), (r"\bAlphaGo Zero\b", "Álfa Go Síro"), (r"\bAlphaGo\b", "Álfa Go"),
+    (r"\bAlphaFold Kinome\b", "Álfa Fold Kinóum"), (r"\bAlphaFold tres\b", "Álfa Fold tres"), (r"\bAlphaFold\b", "Álfa Fold"), (r"\bDeepMind\b", "Dip Máind"),
+    (r"\bDemis Hassabis\b", "Démis Jasábis"), (r"\bJohn Jumper\b", "Yon Yámper"), (r"\bFan Hui\b", "Fan Juéi"), (r"\bDeep Blue\b", "Dip Blu"),
+    (r"\bKe Jie\b", "Ke Yié"), (r"\bYonhap\b", "Iónjap"), (r"\bHanDol\b", "Jan Dól"), (r"\bNew York Times\b", "Niu York Táims"),
+    (r"\bMinkyu Shin\b", "Mínkiu Shin"), (r"\bKellin Pelrine\b", "Kélin Pelráin"), (r"\bPelrine\b", "Pelráin"), (r"\bKataGo\b", "Káta Go"),
+    (r"\bFAR AI\b", "Far Ei Ai"), (r"\bLeela Zero\b", "Líla Síro"), (r"\bUNICEF\b", "Únisef"), (r"\bMaster\b", "Máster"), (r"\bGu Li\b", "Gu Lí"),
     (r"\bGPT-6\.2\b", "yi pi ti seis punto dos"), (r"\bEastbourne\b", "Ístborn"), (r"\bThe Beacon\b", "Di Bícon"),
     (r"\bDoor to the North\b", "Dor tu di Nórz"), (r"\bDaily Mail\b", "Déili Méil"), (r"\bTikTok\b", "Tik Tok"), (r"\bFacebook\b", "Féisbuk"),
     (r"\bGeulhangari\b", "Gulhangári"), (r"\bMunhakdongne\b", "Munjak Dongné"), (r"\bKim Ju-heon\b", "Kim Yu Jon"),
