@@ -2,7 +2,10 @@ import sys; sys.argv = ["x", "long"]
 import kids_render as K
 from PIL import Image, ImageDraw
 W, H = 1920, 1080
-sc = K.Scenery(W, H); im = sc.frame(3.0); d = ImageDraw.Draw(im)
+sc = K.Scenery(W, H); im = sc.frame(3.0)
+import script as _S0
+if getattr(_S0, "THUMB", {}).get("sea"): im = K.sea_static(W, H).copy()   # fondo del mar
+d = ImageDraw.Draw(im)
 # fondo con rayos suaves
 ray = Image.new("RGBA", (W, H), (0, 0, 0, 0)); rd = ImageDraw.Draw(ray)
 import math

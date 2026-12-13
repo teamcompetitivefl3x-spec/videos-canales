@@ -145,6 +145,40 @@ def thunder():
     n_ = int(3.0 * SR); tt = np.arange(n_) / SR
     x = lp(rng.normal(0, 1, n_), 180) * (np.exp(-tt / 0.9) * np.minimum(1, tt / 0.03)) * (1 + 0.6 * np.sin(2 * np.pi * 3 * tt) ** 2)
     return x / np.abs(x).max() * 0.55
+# ---------- sonidos del mar (episodio de animales del mar) ----------
+def bubbles(dur=1.4, n=9):
+    out = np.zeros(int(dur * SR))
+    for k in range(n):
+        n_ = int(0.07 * SR); e = np.arange(n_) / SR; f0 = rng.uniform(350, 900)
+        s_ = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 2.2 * e / 0.07)) / SR) * np.exp(-e / 0.02) * rng.uniform(0.18, 0.32)
+        i = int(rng.uniform(0, dur - 0.1) * SR); out[i:i + n_] += s_
+    return out
+def dolphin():
+    out = np.zeros(int(1.8 * SR))
+    for k, (f0, f1) in enumerate(((2400, 3400), (2600, 3800), (2300, 3600))):
+        n_ = int(0.22 * SR); e = np.arange(n_) / SR; f = f0 + (f1 - f0) * np.sin(np.pi * e / 0.22)
+        s_ = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * e / 0.22) * 0.16
+        i = int(k * 0.32 * SR); out[i:i + n_] += s_
+    for k in range(12):   # clics
+        n_ = int(0.006 * SR); i = int((1.05 + k * 0.045) * SR)
+        out[i:i + n_] += rng.normal(0, 1, n_) * 0.25
+    return sosfilt(butter(2, 900, "high", fs=SR, output="sos"), out)
+def clacks(n=3):
+    out = np.zeros(int(1.1 * SR))
+    for k in range(n):
+        n_ = int(0.03 * SR); e = np.arange(n_) / SR
+        s_ = sosfilt(butter(2, [1800, 5000], "band", fs=SR, output="sos"), rng.normal(0, 1, n_)) * np.exp(-e / 0.006) * 0.9
+        i = int(k * 0.28 * SR); out[i:i + n_] += s_
+    return out
+def spout():
+    n_ = int(1.6 * SR); tt = np.arange(n_) / SR
+    x = sosfilt(butter(2, [500, 4000], "band", fs=SR, output="sos"), rng.normal(0, 1, n_)) * np.minimum(1, tt / 0.05) * np.exp(-tt / 0.6)
+    return x / np.abs(x).max() * 0.35 + bubbles(1.6, 5)[:n_] * 0.6
+def boing():
+    n_ = int(0.35 * SR); tt = np.arange(n_) / SR; f = 220 + 380 * tt / 0.35
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.12) * 0.35
+SEASFX = {"delfin": dolphin(), "ballena": spout(), "cangrejo": clacks(), "pulpo": np.concatenate([whoosh(), bubbles(1.0, 6)]),
+          "caballito": np.concatenate([boing(), boing(), boing()]), "medusa": bubbles(), "pez": bubbles(), "estrellamar": bubbles()}
 WXSFX = {"lluvia": rain(), "tormenta": thunder(), "viento": wind(2.6), "nieve": sparkle()}
 VSFX = {"auto": horn(), "autobus": horn((233, 294), 2, 0.28, 0.12, 0.26), "bomberos": siren(), "tren": whistle(), "bici": bell(),
         "buque": shiphorn(), "barco": wind(), "avion": jet(), "helicoptero": chopper()}
@@ -155,6 +189,9 @@ for e in EV:
     for a in e["do"]:
         k = a[0]; s0 = e["start"]
         if k == "scene": cur = a
+        if cur is not None and cur[1] == "sea" and k == "sa" and cur[2] in SEASFX:
+            at(s0 + 0.05, SEASFX[cur[2]]); continue
+        if cur is not None and k == "scene" and a[1] == "sea": at(s0 + 0.2, bubbles(1.0, 6), 0.6)
         if cur is not None and cur[1] == "wx" and k == "sa" and cur[2] in WXSFX:
             at(s0 + 0.05, WXSFX[cur[2]]); continue
         vs = cur[2] if (cur is not None and cur[1] in ("veh", "animal") and len(cur) > 2 and cur[2] in VSFX) else None

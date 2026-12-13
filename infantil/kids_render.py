@@ -49,9 +49,11 @@ def build_blocks():
                 elif k == "qmark": cur["q"].append((a[1], t))
                 elif k == "rpop": cur["rpops"].append((a[1], t))
                 elif k == "cd": cur["cd"].append((a[1], t))
-                elif k in ("confetti", "launch", "sa", "sb", "sc", "reveal", "popall", "dancing", "fill"): cur[k] = t
+                elif k in ("confetti", "launch", "sa", "sb", "sc", "reveal", "popall", "dancing", "fill", "sea"): cur[k] = t
     for i, b in enumerate(blocks):
         b["end"] = blocks[i + 1]["start"] if i + 1 < len(blocks) else TOTAL
+        b["idx"] = i
+        if b.get("sea") is None: b["sea"] = None
     return blocks
 BLOCKS = build_blocks()
 SPEECH = [e for e in EV if e.get("text")]
@@ -1380,6 +1382,166 @@ def wx_draw(d, kind, c, r, W, C, K):
             d.line([(c + r * k, c), (c + r * (k + 0.35), c - r * 0.38)], fill=dark, width=int(W * 0.012))
             d.line([(c + r * k, c), (c + r * (k + 0.35), c + r * 0.38)], fill=dark, width=int(W * 0.012))
 
+SEA_SPRITES = ("pulpo", "ballena", "cangrejo", "medusa", "caballito", "delfin", "concha", "alga")
+SEA_COL = {"pulpo": "purple", "ballena": "blue", "cangrejo": "red", "medusa": "pink", "caballito": "orange", "delfin": "cyan",
+           "pez": "orange", "estrellamar": "orange", "concha": "pink", "alga": "green"}
+
+def _eye1(d, x, y, ew):
+    """Un ojo de perfil (animales vistos de lado)."""
+    d.ellipse([x - ew, y - ew * 1.2, x + ew, y + ew * 1.2], fill=(255, 255, 255), outline=COL["dark"], width=max(1, int(ew * 0.18)))
+    d.ellipse([x - ew * 0.62, y - ew * 0.55, x + ew * 0.62, y + ew * 0.85], fill=COL["dark"])
+    d.ellipse([x - ew * 0.3, y - ew * 0.45, x + ew * 0.08, y - ew * 0.05], fill=(255, 255, 255))
+
+def _lighter(rgb, k=0.45):
+    return tuple(int(v + (255 - v) * k) for v in rgb[:3])
+
+def _taper(d, pts, w0, w1, col):
+    """Línea gruesa que se va afinando (tentáculos, colas)."""
+    n = len(pts) - 1
+    for j in range(n):
+        w = w0 + (w1 - w0) * j / max(1, n - 1)
+        d.line([pts[j], pts[j + 1]], fill=col, width=max(2, int(w)))
+        d.ellipse([pts[j][0] - w / 2, pts[j][1] - w / 2, pts[j][0] + w / 2, pts[j][1] + w / 2], fill=col)
+    x, y = pts[-1]; w = w1
+    d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=col)
+
+def sea_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012)); dk = COL["dark"]
+    def smile(x, y, w, h=None):
+        h = h or w * 0.6
+        d.arc([x - w, y - h, x + w, y + h], 20, 160, fill=dk, width=lw)
+    if kind == "pulpo":   # pulpo con ocho brazos que se enrulan
+        body = C("purple"); lt = K(_lighter(body, 0.5))
+        for i in range(8):
+            fx = (i - 3.5) / 3.5; x0 = c + fx * r * 0.55; y0 = c + r * 0.05
+            pts = []
+            for j in range(15):
+                s = j / 14
+                x = x0 + fx * r * 0.62 * s + math.sin(s * math.pi * 1.7 + i * 1.3) * r * 0.13 * s
+                y = y0 + s * r * (1.02 - 0.3 * abs(fx))
+                pts.append((x, y))
+            _taper(d, pts, r * 0.26, r * 0.09, body)
+            for j in (5, 8, 11):
+                x, y = pts[j]; rr = r * (0.05 - 0.01 * (j - 5) / 3)
+                d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=lt)
+        d.ellipse([c - r * 0.8, c - r * 1.15, c + r * 0.8, c + r * 0.38], fill=body)
+        d.ellipse([c - r * 0.5, c - r * 1.02, c - r * 0.18, c - r * 0.78], fill=(255, 255, 255, 110))
+        for (x, y, rr) in ((0.42, -0.85, 0.07), (0.55, -0.62, 0.05), (-0.6, -0.55, 0.05)):
+            d.ellipse([c + r * x - r * rr, c + r * y - r * rr, c + r * x + r * rr, c + r * y + r * rr], fill=lt)
+        _eyes(d, c, c - r * 0.42, r, dx=0.3, s=0.17)
+        _cheeks(d, c, c - r * 0.12, r, 0.52)
+        smile(c, c - r * 0.14, r * 0.2)
+    elif kind == "ballena":   # ballena azul de lado, echando agua por arriba
+        body = C("blue"); belly = K((205, 228, 255)); lt = K((150, 205, 255))
+        d.polygon([(c + r * 0.62, c - r * 0.02), (c + r * 0.72, c + r * 0.5), (c + r * 1.12, c - r * 0.22)], fill=body)
+        d.polygon([(c + r * 1.08, c - r * 0.18), (c + r * 0.82, c - r * 0.72), (c + r * 1.1, c - r * 0.48), (c + r * 1.36, c - r * 0.66)], fill=body)
+        d.ellipse([c - r * 1.25, c - r * 0.58, c + r * 0.95, c + r * 0.76], fill=body)
+        d.chord([c - r * 1.15, c - r * 0.05, c + r * 0.72, c + r * 0.72], 0, 180, fill=belly)
+        for k in range(4):
+            x = c - r * 0.75 + k * r * 0.33
+            d.line([(x, c + r * 0.42), (x + r * 0.12, c + r * 0.66)], fill=lt, width=max(2, int(W * 0.012)))
+        d.polygon(_ell_pts(c - r * 0.05, c + r * 0.45, r * 0.3, r * 0.12, 30), fill=K((45, 95, 200)))
+        _eye1(d, c - r * 0.72, c - r * 0.08, r * 0.15)
+        d.arc([c - r * 1.22, c - r * 0.1, c - r * 0.55, c + r * 0.3], 25, 120, fill=dk, width=lw)
+        d.ellipse([c - r * 0.7, c + r * 0.12, c - r * 0.46, c + r * 0.26], fill=(255, 150, 170, 190))
+        sp = K((140, 210, 255))
+        d.line([(c - r * 0.42, c - r * 0.55), (c - r * 0.42, c - r * 0.98)], fill=sp, width=int(r * 0.12))
+        for (x, y, rr) in ((-0.72, -1.08, 0.11), (-0.12, -1.08, 0.11), (-0.42, -1.22, 0.12), (-0.9, -0.9, 0.08), (0.06, -0.9, 0.08)):
+            d.ellipse([c + r * x - r * rr, c + r * y - r * rr * 1.25, c + r * x + r * rr, c + r * y + r * rr * 1.25], fill=sp)
+    elif kind == "cangrejo":   # cangrejo rojo con pinzas
+        body = C("red"); lt = K(_lighter(body, 0.4)); lg = max(3, int(r * 0.09))
+        for sx in (-1, 1):
+            for k in range(3):
+                x0, y0 = c + sx * r * 0.55, c + r * (0.12 + k * 0.12)
+                x1, y1 = c + sx * r * (1.0 + 0.05 * k), c + r * (0.3 + k * 0.17)
+                d.line([(x0, y0), (x1, y1), (x1 + sx * r * 0.08, y1 + r * 0.28)], fill=body, width=lg, joint="curve")
+            d.line([(c + sx * r * 0.55, c - r * 0.05), (c + sx * r * 0.9, c - r * 0.5)], fill=body, width=int(r * 0.13))
+            bx, by, cr = c + sx * r * 0.98, c - r * 0.76, r * 0.3
+            if sx > 0: d.pieslice([bx - cr, by - cr, bx + cr, by + cr], 325, 275, fill=body)
+            else: d.pieslice([bx - cr, by - cr, bx + cr, by + cr], 265, 215, fill=body)
+            d.line([(c + sx * r * 0.22, c - r * 0.3), (c + sx * r * 0.3, c - r * 0.62)], fill=body, width=int(r * 0.07))
+        d.ellipse([c - r * 0.78, c - r * 0.42, c + r * 0.78, c + r * 0.52], fill=body)
+        d.ellipse([c - r * 0.5, c - r * 0.32, c - r * 0.15, c - r * 0.12], fill=(255, 255, 255, 100))
+        for sx in (-1, 1):
+            x, y, ew = c + sx * r * 0.3, c - r * 0.72, r * 0.16
+            d.ellipse([x - ew, y - ew * 1.15, x + ew, y + ew * 1.15], fill=(255, 255, 255), outline=dk, width=max(1, int(ew * 0.18)))
+            d.ellipse([x - ew * 0.55, y - ew * 0.45, x + ew * 0.55, y + ew * 0.8], fill=dk)
+            d.ellipse([x - ew * 0.3, y - ew * 0.4, x + ew * 0.05, y - ew * 0.05], fill=(255, 255, 255))
+        _cheeks(d, c, c + r * 0.08, r, 0.48)
+        smile(c, c + r * 0.02, r * 0.22)
+        for x in (-0.55, 0.55):
+            d.ellipse([c + r * x - r * 0.05, c + r * 0.3 - r * 0.05, c + r * x + r * 0.05, c + r * 0.3 + r * 0.05], fill=lt)
+    elif kind == "medusa":   # medusa rosada que flota
+        body = C("pink"); lt = K(_lighter(body, 0.5)); tn = K(_lighter(body, 0.25))
+        for i in range(6):
+            fx = (i - 2.5) / 2.5; x0 = c + fx * r * 0.55
+            pts = [(x0 + math.sin(s * math.pi * 2.4 + i) * r * 0.09, c - r * 0.1 + s * r * (1.25 - 0.25 * abs(fx))) for s in [j / 12 for j in range(13)]]
+            _taper(d, pts, r * 0.09, r * 0.05, tn if i % 2 else lt)
+        d.chord([c - r * 0.92, c - r * 1.0, c + r * 0.92, c + r * 0.7], 180, 360, fill=body)
+        for k in range(6):
+            x = c - r * 0.77 + k * r * 0.308
+            d.ellipse([x - r * 0.16, c - r * 0.3, x + r * 0.16, c - r * 0.02], fill=body)
+        d.ellipse([c - r * 0.55, c - r * 0.88, c - r * 0.22, c - r * 0.66], fill=(255, 255, 255, 120))
+        for (x, y, rr) in ((0.5, -0.75, 0.07), (0.62, -0.5, 0.05), (0.25, -0.88, 0.04)):
+            d.ellipse([c + r * x - r * rr, c + r * y - r * rr, c + r * x + r * rr, c + r * y + r * rr], fill=lt)
+        _eyes(d, c, c - r * 0.52, r, dx=0.3, s=0.15)
+        _cheeks(d, c, c - r * 0.3, r, 0.52)
+        smile(c, c - r * 0.3, r * 0.18)
+    elif kind == "caballito":   # caballito de mar con la cola enrulada
+        body = C("orange"); lt = K(_lighter(body, 0.45)); fin = K((255, 225, 120))
+        d.polygon(_ell_pts(c + r * 0.38, c - r * 0.05, r * 0.26, r * 0.13, 70), fill=fin)
+        ctrl = [(0.0, -0.32, 0.34), (0.1, 0.0, 0.31), (0.12, 0.3, 0.26), (0.02, 0.56, 0.2), (-0.14, 0.74, 0.15),
+                (-0.32, 0.78, 0.12), (-0.44, 0.66, 0.1), (-0.42, 0.52, 0.08), (-0.32, 0.48, 0.065)]
+        for k in range(len(ctrl) - 1):
+            (x0, y0, r0), (x1, y1, r1) = ctrl[k], ctrl[k + 1]
+            for s in range(8):
+                u = s / 8; x, y, rr = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, r0 + (r1 - r0) * u
+                d.ellipse([c + r * (x - rr), c + r * (y - rr), c + r * (x + rr), c + r * (y + rr)], fill=body)
+        for k in range(5):   # pancita a rayitas
+            y = c + r * (-0.28 + k * 0.17); x = c - r * (0.2 - 0.02 * k)
+            d.arc([x - r * 0.12, y - r * 0.06, x + r * 0.12, y + r * 0.06], 200, 340, fill=lt, width=max(2, int(W * 0.012)))
+        hx, hy = c - r * 0.05, c - r * 0.72
+        for k in range(3):   # corona
+            x = hx - r * 0.12 + k * r * 0.14
+            d.polygon([(x - r * 0.07, hy - r * 0.24), (x + r * 0.07, hy - r * 0.24), (x + r * 0.02, hy - r * 0.48)], fill=body)
+        d.polygon([(hx - r * 0.2, hy - r * 0.08), (hx - r * 0.82, hy + r * 0.02), (hx - r * 0.82, hy + r * 0.24), (hx - r * 0.15, hy + r * 0.24)], fill=body)
+        d.ellipse([hx - r * 0.92, hy - r * 0.0, hx - r * 0.72, hy + r * 0.26], fill=body)
+        d.ellipse([hx - r * 0.36, hy - r * 0.34, hx + r * 0.36, hy + r * 0.34], fill=body)
+        _eye1(d, hx + r * 0.02, hy - r * 0.04, r * 0.13)
+        d.ellipse([hx - r * 0.28, hy + r * 0.1, hx - r * 0.08, hy + r * 0.22], fill=(255, 150, 170, 190))
+        d.arc([hx - r * 0.86, hy + r * 0.06, hx - r * 0.7, hy + r * 0.22], 300, 60, fill=dk, width=lw)
+    elif kind == "delfin":   # delfín que sonríe
+        body = C("cyan"); body = K((128, 148, 182)) if body == COL["cyan"] else body; belly = K((215, 236, 255))
+        d.polygon([(c + r * 0.78, c - r * 0.1), (c + r * 1.1, c - r * 0.62), (c + r * 1.0, c - r * 0.2), (c + r * 1.34, c - r * 0.05)], fill=body)
+        d.polygon([(c - r * 0.05, c - r * 0.36), (c + r * 0.3, c - r * 0.86), (c + r * 0.42, c - r * 0.3)], fill=body)
+        d.polygon(_ell_pts(c, c, r * 0.98, r * 0.42, -10), fill=body)
+        d.polygon(_ell_pts(c - r * 0.95, c + r * 0.2, r * 0.32, r * 0.13, -4), fill=body)
+        d.polygon(_ell_pts(c - r * 0.2, c + r * 0.2, r * 0.72, r * 0.17, -8), fill=belly)
+        d.polygon(_ell_pts(c - r * 0.0, c + r * 0.4, r * 0.28, r * 0.1, 35), fill=K((70, 135, 205)))
+        _eye1(d, c - r * 0.58, c - r * 0.06, r * 0.13)
+        d.arc([c - r * 1.2, c + r * 0.04, c - r * 0.6, c + r * 0.34], 20, 110, fill=dk, width=lw)
+        d.ellipse([c - r * 0.6, c + r * 0.08, c - r * 0.38, c + r * 0.2], fill=(255, 150, 170, 190))
+        d.ellipse([c - r * 0.2, c - r * 0.42, c + r * 0.0, c - r * 0.34], fill=belly)
+    elif kind == "concha":   # concha de mar en abanico
+        body = C("pink"); lt = K(_lighter(body, 0.45)); dkc = K(tuple(int(v * 0.8) for v in body[:3]))
+        d.pieslice([c - r * 1.0, c - r * 0.9, c + r * 1.0, c + r * 1.1], 180, 360, fill=body)
+        d.polygon([(c - r * 0.3, c + r * 0.1), (c + r * 0.3, c + r * 0.1), (c + r * 0.18, c + r * 0.45), (c - r * 0.18, c + r * 0.45)], fill=body)
+        for k in range(7):
+            a = math.radians(180 + 15 + k * 25)
+            d.line([(c, c + r * 0.25), (c + r * 0.92 * math.cos(a), c + r * 0.1 + r * 0.92 * math.sin(a))], fill=dkc, width=max(2, int(W * 0.014)))
+        for k in range(8):
+            a = math.radians(180 + k * 22.5 + 11)
+            x, y = c + r * 0.95 * math.cos(a), c + r * 0.1 + r * 0.95 * math.sin(a)
+            d.ellipse([x - r * 0.12, y - r * 0.12, x + r * 0.12, y + r * 0.12], fill=body)
+        d.ellipse([c - r * 0.55, c - r * 0.55, c - r * 0.3, c - r * 0.35], fill=(255, 255, 255, 120))
+    elif kind == "alga":   # alga verde
+        body = C("green")
+        for k, (x0, h, ph) in enumerate(((-0.35, 1.9, 0), (0.0, 2.3, 1.2), (0.35, 1.7, 2.1))):
+            pts = [(c + r * (x0 + 0.16 * math.sin(s * 5 + ph)), c + r * 1.2 - s * r * h) for s in [j / 14 for j in range(15)]]
+            _taper(d, pts, r * 0.22, r * 0.08, K(tuple(int(v * (0.8 + 0.1 * k)) for v in body[:3])))
+
+# ---------- fin animales del mar ----------
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     c = W / 2; r = W * 0.36
@@ -1586,6 +1748,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         wx_draw(d, kind, c, r, W, C, K)
     elif kind.startswith("cal_"):   # hoja de calendario: cal_1..cal_7, cal_0 = '?'
         calendar_draw(d, int(kind[4:]), c, r, W)
+    elif kind in SEA_SPRITES:
+        sea_draw(d, kind, c, r, W, C, K)
     return im.resize((size, size), Image.LANCZOS)
 
 KIND = {n: OBJS[n][0] for n in OBJS}
@@ -1906,11 +2070,80 @@ def wx_fx(im, L, tipo, t, bt, b, ic):
             zz = [(bx, 60), (bx - 70, 260), (bx - 10, 260), (bx - 90, 520), (bx + 40, 230), (bx - 20, 230), (bx + 40, 60)]
             dd.polygon(zz, fill=(255, 240, 120), outline=(255, 255, 255))
 
+# ---------- fondo del mar (bloques "sea" o con la acción ("sea", 1)) ----------
+_seabg = {}
+def sea_static(W, H):
+    if (W, H) in _seabg: return _seabg[(W, H)]
+    S = 2; im = Image.new("RGBA", (W * S, H * S)); d = ImageDraw.Draw(im)
+    top, bot = (96, 208, 228), (22, 112, 168)
+    for y in range(H * S):
+        k = y / (H * S); d.line([(0, y), (W * S, y)], fill=tuple(int(top[i] + (bot[i] - top[i]) * k) for i in range(3)) + (255,))
+    ray = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); rd = ImageDraw.Draw(ray)
+    for i in range(7):
+        x = W * S * (0.08 + i * 0.15); w = W * S * 0.05
+        rd.polygon([(x - w * 0.5, 0), (x + w * 0.5, 0), (x + w * 2.2 - W * S * 0.12, H * S * 0.85), (x - w * 1.2 - W * S * 0.12, H * S * 0.85)], fill=(255, 255, 255, 26))
+    im.alpha_composite(ray)
+    gy = H * S * (0.86 if W > H else 0.9)
+    pts = [(x, gy + 14 * S * math.sin(x / (90 * S)) + 7 * S * math.sin(x / (31 * S))) for x in range(0, W * S + 20, 20)]
+    d.polygon(pts + [(W * S, H * S), (0, H * S)], fill=(244, 214, 150, 255))
+    rnd = random.Random(21)
+    for _ in range(70):
+        x = rnd.uniform(0, W * S); y = rnd.uniform(gy + 20 * S, H * S); rr = rnd.uniform(2, 5) * S
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(222, 186, 120, 255))
+    for (x, sz) in ((0.03, 1.0), (0.97, 0.9), (0.56, 0.5), (0.36, 0.45)):   # rocas
+        rx, ry = W * S * x, gy + 10 * S
+        d.ellipse([rx - 110 * S * sz, ry - 70 * S * sz, rx + 110 * S * sz, ry + 60 * S * sz], fill=(120, 130, 150, 255))
+        d.ellipse([rx - 70 * S * sz, ry - 60 * S * sz, rx + 10 * S * sz, ry - 25 * S * sz], fill=(150, 160, 178, 255))
+    for (x, sk, sz, col) in ((0.47, "concha", 70, (255, 160, 190)), (0.66, "estrellamar", 80, None), (0.2, "concha", 60, (255, 200, 120))):
+        sp = obj_sprite(sk, sz * S, color=col); im.alpha_composite(sp, (int(W * S * x - sp.width / 2), int(gy + 18 * S - sp.height / 2)))
+    _seabg[(W, H)] = im.resize((W, H), Image.LANCZOS)
+    return _seabg[(W, H)]
+
+def sea_on(i):
+    return 0 <= i < len(BLOCKS) and (BLOCKS[i]["kind"] == "sea" or BLOCKS[i]["sea"] is not None)
+
+def sea_fx(im, L, t, b):
+    """Fondo del mar en toda la pantalla (debajo del contenido y de Tula y Pipo)."""
+    i = b["idx"]; bt = t - b["start"]
+    fin = 1.0 if sea_on(i - 1) else clamp(bt / 0.6); fout = 1.0 if sea_on(i + 1) else clamp((b["end"] - t) / 0.4)
+    k_ = fin * fout
+    if k_ <= 0.001: return im
+    W, H = L.W, L.H; bg = sea_static(W, H)
+    im = bg.copy() if k_ >= 0.999 else Image.blend(im, bg, k_)
+    d = ImageDraw.Draw(im); rnd = random.Random(7)
+    gy = H * (0.86 if not L.v else 0.9)
+    for j, (x, h, col) in enumerate(((0.06, 0.34, (60, 170, 90)), (0.12, 0.26, (90, 195, 100)), (0.975, 0.22, (50, 160, 85)),
+                                     (0.995, 0.15, (95, 200, 105)), (0.62, 0.18, (70, 180, 95)), (0.29, 0.2, (80, 185, 95)))):
+        bx = W * x; hh = H * h * (1.0 if not L.v else 0.75); n = 14
+        pts = [(bx + 26 * math.sin(t * 1.4 + j + s * 4.0) * s + 10 * math.sin(s * 9 + j), gy + 10 - hh * s) for s in [q / n for q in range(n + 1)]]
+        for q in range(n):
+            w = 30 - 20 * q / n
+            d.line([pts[q], pts[q + 1]], fill=col + (int(255 * k_),), width=int(w))
+            d.ellipse([pts[q][0] - w / 2, pts[q][1] - w / 2, pts[q][0] + w / 2, pts[q][1] + w / 2], fill=col + (int(255 * k_),))
+    for j in range(3):   # pececitos lejanos
+        sp = rnd.uniform(60, 110) * (1 if j % 2 else -1); y = H * rnd.uniform(0.12, 0.5)
+        x = (rnd.uniform(0, W + 300) + t * sp) % (W + 300) - 150
+        f = sprite("pez", 90, color=rnd.choice([COL["yellow"], COL["pink"], (255, 255, 255)]))
+        if sp > 0: f = f.transpose(Image.FLIP_LEFT_RIGHT)
+        paste_c(im, f, x, y + 12 * math.sin(t * 2 + j), 1.0, 0, alpha=0.55 * k_)
+    d = ImageDraw.Draw(im)
+    for j in range(36):   # burbujas que suben
+        x0 = rnd.uniform(0, W); sp = rnd.uniform(60, 140); ph = rnd.uniform(0, H + 80); rr = rnd.uniform(6, 16)
+        y = H + 40 - (ph + t * sp) % (H + 80); x = x0 + 14 * math.sin(t * 2 + j)
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=(235, 250, 255, int(200 * k_)), width=3)
+        d.ellipse([x - rr * 0.5, y - rr * 0.6, x - rr * 0.1, y - rr * 0.2], fill=(255, 255, 255, int(200 * k_)))
+    return im
+
+SEA_MOVE = {"pulpo": "bob", "medusa": "pulse", "cangrejo": "walk", "ballena": "swim", "delfin": "swim", "pez": "swim",
+            "caballito": "bob", "estrellamar": "spin", "concha": "bob"}
+
 def draw_frame(L, scen, t):
     b = block_at(t); kind = b["kind"]; bt = t - b["start"]
     night = 0.0
     if kind == "count" and b["args"][0] == 5 and len(b["args"]) == 1: night = min(1, bt / 0.8) * 0.85 * min(1, max(0, (b["end"] - t) / 0.6))
-    im = scen.frame(t, night); d = ImageDraw.Draw(im)
+    im = scen.frame(t, night)
+    if kind == "sea" or b["sea"] is not None: im = sea_fx(im, L, t, b)
+    d = ImageDraw.Draw(im)
     who, env = speaking(t)
     danc = 1.0 if (kind == "dance" and b["dancing"] and t >= b["dancing"]) or kind in ("title", "end") else 0.0
     if kind in ("review", "sreview", "freview", "bowl", "lreview", "review20", "rainbow", "hop", "week", "day", "story", "share", "down") and b["confetti"] and t >= b["confetti"]: danc = 1.0
@@ -2449,7 +2682,7 @@ def draw_frame(L, scen, t):
         else:
             banner(d, L, "¡A CONTAR!", bt, y=L.num_c[1] - 10, size=120, col=COL["yellow"])
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
-    elif kind == "odd":  # ¿cuál es diferente?: ("scene", "odd", [(objeto, color|None, escala)...], idx_distinto, "TEXTO", color) + qmark + reveal
+    elif kind == "odd":  # ¿cuál es diferente?: ("scene", "odd", [(objeto, color|None, escala)...], idx_distinto, "TEXTO", color[, "¿PREGUNTA?"]) + qmark + reveal
         items, oi, lab, cn = b["args"][0], b["args"][1], b["args"][2], b["args"][3]
         n = len(items); rev = b["reveal"] is not None and t >= b["reveal"]
         if L.v:
@@ -2478,7 +2711,7 @@ def draw_frame(L, scen, t):
             yy = L.num_c[1] + math.sin(t * 5) * 6
             if L.v:
                 if q_on(b, t): qmark(d, L, t)   # el título del Short ya dice "¿CUÁL ES DIFERENTE?"
-            else: outlined(d, (L.W / 2 + 30, yy - 10), "¿CUÁL ES DIFERENTE?", font(84), COL["yellow"], sw=10)
+            else: outlined(d, (L.W / 2 + 30, yy - 10), b["args"][4] if len(b["args"]) > 4 else "¿CUÁL ES DIFERENTE?", font(84), COL["yellow"], sw=10)
     elif kind == "paint":  # color nuevo: ("scene", "paint", "M_red", "ROJO", "red") + qmark + reveal (nombre)
         mk, lab, cn = b["args"][0], b["args"][1], b["args"][2]
         cx = (L.stage[0] + L.stage[2]) / 2; cy = (L.stage[1] + L.stage[3]) / 2 + (50 if not L.v else 80)
@@ -3390,6 +3623,60 @@ def draw_frame(L, scen, t):
             pr = elastic((t - tt) / 0.5)
             d.ellipse([x - ssz * 0.62 * pr, y - ssz * 0.62 * pr, x + ssz * 0.62 * pr, y + ssz * 0.62 * pr], fill=(255, 255, 255, 200), outline=COL[cn], width=8)
             paste_c(im, sprite(sk, ssz), x, y + math.sin(t * 3 + k) * 6, pr, math.sin(t * 2 + k) * 4)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "sea":   # animal del mar: ("scene", "sea", sprite, "¡EL PULPO!", color, [objetos o "#8"], "¿QUIÉN ES?") + qmark + reveal (sombra -> color) + sa (acción) + pop k + confetti
+        sk, lab, cn = b["args"][0], b["args"][1], b["args"][2]; objs = b["args"][3] if len(b["args"]) > 3 else []
+        qtxt = b["args"][4] if len(b["args"]) > 4 else "¿QUIÉN ES?"
+        cx = (L.stage[0] + L.stage[2]) / 2 + 10; cy = (L.stage[1] + L.stage[3]) / 2 + (50 if not L.v else 60)
+        pops = [(k, tt) for k, tt in b["pops"] if tt <= t]
+        sh = ease((t - pops[0][1]) / 0.6) if pops else 0.0
+        fx = cx - (240 if not L.v else 0) * sh; fy = cy - (0 if not L.v else 170) * sh; fs = 1 - 0.22 * sh
+        sz = 470 if not L.v else 620; mv = SEA_MOVE.get(sk, "bob")
+        p = ease(bt / 1.3); x = fx + (L.W * 0.75) * (1 - p) * (-1 if mv == "walk" else 1); y = fy; rot = 0; sx = sy = 1.0
+        if mv == "bob": y += math.sin(t * 2.2) * 16; rot = math.sin(t * 1.7) * 5
+        elif mv == "pulse": y += math.sin(t * 1.6) * 22; sy = 1 + 0.06 * math.sin(t * 3.2); sx = 1 - 0.04 * math.sin(t * 3.2)
+        elif mv == "walk": x += math.sin(t * 2.0) * 26; y += -abs(math.sin(t * 8)) * 6 * (1 if p < 0.98 else 0.4); rot = math.sin(t * 8) * 3
+        elif mv == "swim": y += math.sin(t * 2.0) * 12; rot = math.sin(t * 2.0 + 1) * 5
+        else: rot = math.sin(t * 1.5) * 10
+        if b["sa"] is not None and 0 <= t - b["sa"] < 1.6:   # acción: salto con burbujas
+            st = t - b["sa"]; y -= math.sin(math.pi * st / 1.6) * (150 if mv in ("swim",) else 70)
+            if mv == "swim": rot += math.sin(math.pi * st / 1.6) * 14
+            for j in range(12):
+                ph = (st * 0.9 + j / 12) % 1; bx = x + math.cos(j * 2.1) * (120 + ph * 160); by = y - ph * 260 + 120
+                rr = 10 + 10 * ((j * 7) % 3)
+                d.ellipse([bx - rr, by - rr, bx + rr, by + rr], outline=(255, 255, 255, int(230 * (1 - ph))), width=4)
+        rev = b["reveal"] is not None and t >= b["reveal"]
+        hide = b["reveal"] is not None and not rev
+        if hide:
+            key = ("sil", sk, sz)
+            if key not in _sp: _sp[key] = silhouette(sprite(sk, sz), (40, 70, 120))
+            spr = _sp[key]
+        else: spr = sprite(sk, sz)
+        scl = fs * (1 + (0.04 * math.sin(t * 4) if rev else 0))
+        if abs(sx - 1) > 0.005 or abs(sy - 1) > 0.005: spr = spr.resize((int(spr.width * sx), int(spr.height * sy)), Image.BILINEAR)
+        if mv == "walk" and p < 0.98: pass
+        paste_c(im, spr, x, y, scl, rot)
+        d = ImageDraw.Draw(im)
+        if hide and bt > 0.9: outlined(d, (x, y + 10 + math.sin(t * 6) * 8), "?", font(220), (255, 255, 255), sw=12)
+        if rev:
+            rt = t - b["reveal"]
+            if rt < 1.2:
+                for k in range(10):
+                    a = k * 36 + rt * 90; rr = 200 + rt * 250
+                    d.polygon(star_pts(x + rr * math.cos(math.radians(a)), y + rr * math.sin(math.radians(a)), 26 * (1.2 - rt), 10 * (1.2 - rt)), fill=RAINBOW[k])
+            banner(d, L, lab, rt, size=130 if len(lab) <= 11 else 100 if len(lab) <= 16 else 84, col=COL[cn])
+        elif q_on(b, t) and bt > 0.3:
+            outlined(d, (L.W / 2 + 10, L.num_c[1] + math.sin(t * 6) * 10), qtxt, font(96 if not L.v else 78), COL["yellow"], sw=10)
+        for k, tt in pops:
+            ok = objs[k - 1]; ns = len(objs); ssz = (250 if ns <= 2 else 165) if not L.v else (300 if ns <= 2 else 250)
+            if not L.v: ox, oy = cx + 250, cy + (-20 if ns <= 2 else 40) + (k - 1 - (ns - 1) / 2) * (290 if ns <= 2 else 195)
+            else: ox, oy = L.W / 2 + (k - 1 - (ns - 1) / 2) * (380 if ns <= 2 else 310), cy + 300
+            pr = elastic((t - tt) / 0.5)
+            d.ellipse([ox - ssz * 0.62 * pr, oy - ssz * 0.62 * pr, ox + ssz * 0.62 * pr, oy + ssz * 0.62 * pr], fill=(255, 255, 255, 210), outline=COL[cn], width=8)
+            if ok.startswith("#"):
+                outlined(d, (ox, oy + 6 + math.sin(t * 3 + k) * 6), ok[1:], font(max(1, ssz * 0.85 * pr)), COL[cn], sw=max(1, int(10 * pr)))
+            else:
+                paste_c(im, sprite(ok, int(ssz * 0.9)), ox, oy + math.sin(t * 3 + k) * 6, pr, math.sin(t * 2 + k) * 4)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
