@@ -68,3 +68,4 @@ fecha · canal · título · ID de YouTube
 2026-12-11 · Pulso IA · auto · largo · ChatGPT detectó un ACV mientras lo ayudaba con su computadora… y otras 4 locuras reales de la IA · hKNOV96nR9Q
 2026-12-13 · Peque Planeta · auto · largo · ¡Animales del mar con Tula y Pipo! 🐙 Pulpo, ballena, cangrejo y más | Para niños · DKYnJJh5Kt0
 2026-12-13 · Pulso IA · auto · largo · La jugada que ningún humano haría: la IA que hizo retirarse a un campeón · HXVVmvsX4q0
+2026-12-14 · Peque Planeta · auto · short · ¿Dónde hay MÁS? 🍎 ¡Más, menos e igual con Tula y Pipo! #shorts · AhBtqhAtD5E

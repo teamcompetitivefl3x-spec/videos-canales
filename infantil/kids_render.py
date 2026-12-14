@@ -3678,6 +3678,53 @@ def draw_frame(L, scen, t):
             else:
                 paste_c(im, sprite(ok, int(ssz * 0.9)), ox, oy + math.sin(t * 3 + k) * 6, pr, math.sin(t * 2 + k) * 4)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "more":   # ¿dónde hay más / menos?: ("scene", "more", objA, nA, objB, nB, "mas"|"menos"|"igual", "¿PREGUNTA?", "¡TEXTO!", color|"multi"|None) + qmark + sa (cuentas) + reveal + confetti
+        oa, na, ob, nb, mode_, qtxt, lab = b["args"][:7]
+        cn = b["args"][7] if len(b["args"]) > 7 else None
+        rev = b["reveal"] is not None and t >= b["reveal"]
+        win = {"mas": (0 if na > nb else 1,), "menos": (0 if na < nb else 1,), "igual": (0, 1)}[mode_]
+        if L.v: trays = [(300, 860, 420, 620), (780, 860, 420, 620)]
+        else: trays = [(720, 480, 400, 560), (1180, 480, 400, 560)]
+        for s, (ok, n) in enumerate(((oa, na), (ob, nb))):
+            cx, cy, tw_, th_ = trays[s]
+            tt = bt - 0.1 - s * 0.25
+            if tt < 0: continue
+            p = elastic(tt / 0.5); won = rev and s in win; al = 0.38 if (rev and not won) else 1.0
+            rt = (t - b["reveal"]) if rev else 0.0
+            pul = (1.0 + 0.03 * math.sin(rt * 7)) if won else 1.0
+            hw, hh = tw_ / 2 * p * pul, th_ / 2 * p * pul
+            d.rounded_rectangle([cx - hw + 7, cy - hh + 10, cx + hw + 7, cy + hh + 10], radius=40, fill=(70, 130, 70))
+            d.rounded_rectangle([cx - hw, cy - hh, cx + hw, cy + hh], radius=40, fill=(255, 250, 232) if al == 1.0 else (222, 220, 212),
+                                outline=COL["yellow"] if won else COL["dark"], width=16 if won else 6)
+            if p < 0.6: continue
+            cols = 1 if n == 1 else 2; rows = math.ceil(n / cols)
+            cw, ch_ = (tw_ - 40) / cols, (th_ - 90) / rows
+            size = int(min(210, cw * 0.9, ch_ * 0.9))
+            for i in range(n):
+                r_, c_ = divmod(i, cols); cnt = cols if r_ < rows - 1 else n - cols * (rows - 1)
+                off = (cols - cnt) * cw / 2
+                x = cx - (tw_ - 40) / 2 + off + c_ * cw + cw / 2
+                y = cy - (th_ - 90) / 2 - 20 + r_ * ch_ + ch_ / 2
+                at_ = tt - 0.35 - i * 0.12
+                if at_ < 0: continue
+                col = RAINBOW[(i + s * 3) % 10] if cn == "multi" else (COL[cn] if cn else None)
+                wob = math.sin(t * 2.5 + i + s) * (7 if ok in ("globo", "burbuja", "pez") else 3)
+                paste_c(im, sprite(ok, size, col), x, y + wob, elastic(at_ / 0.45) * (1.08 if won else 1.0), math.sin(t * 2 + i) * 5, alpha=al)
+            if b["sa"] is not None and t >= b["sa"]:   # número de cada bandeja
+                st = t - b["sa"] - s * 0.35
+                if st > 0:
+                    pp = elastic(st / 0.5); rr = 62 * pp; by = cy + th_ / 2
+                    d.ellipse([cx - rr, by - rr, cx + rr, by + rr], fill=RAINBOW[(n - 1) % 10], outline=(255, 255, 255), width=8)
+                    outlined(d, (cx, by + 3), str(n), font(max(1, rr * 1.3)), (255, 255, 255), sw=max(1, int(6 * pp)))
+            if won and rt < 1.2:
+                for j in range(10):
+                    a = math.radians(j * 36 + rt * 90); r2 = 160 + rt * 260
+                    d.polygon(star_pts(cx + r2 * math.cos(a), cy + r2 * math.sin(a), 24 * (1.2 - rt), 10 * (1.2 - rt)), fill=RAINBOW[j])
+        hy = L.num_c[1] + (40 if L.v else 0)
+        if rev: banner(d, L, lab, t - b["reveal"], y=hy, size=104 if len(lab) <= 12 else 86, col=COL["yellow"] if mode_ != "igual" else COL["pink"])
+        elif bt > 0.4:
+            outlined(d, (L.W / 2, hy + math.sin(t * 5) * 6), qtxt, fit_font(qtxt, L.W - 120, 88 if L.v else 96), COL["cyan"], sw=10)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
     if kind in ("card", "size", "bye", "animal", "fruit", "bowl", "word", "letter", "shape", "spattern", "teens", "odd", "paint", "colorw", "mix", "gone") and b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
