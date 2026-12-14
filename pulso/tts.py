@@ -106,6 +106,7 @@ PRON = [
     (r"\bLinkedIn\b", "Linkedín"), (r"\bred social X\b", "red social equis"), (r"\bapps\b", "aps"), (r"\bapp\b", "ap"),
     (r"\bstartups\b", "estártaps"), (r"\bstartup\b", "estártap"), (r"\bmarketing\b", "márketing"), (r"\bGPT\b", "yi pi ti"),
     (r"\bVietnam\b", "Vietnám"), (r"\bbot\b", "bot"),
+    (r"0,33 vatios", "cero coma treinta y tres vatios"), (r"0,002 mililitros", "cero coma cero cero dos mililitros"), (r"\b15 segundos", "quince segundos"),
     (r"\bOpenAI\b", "Oupen Ei Ai"), (r"\bChatGPT\b", "Chat yi pi ti"),
     (r"\bIA\b", "i a"), (r"\bWhatsApp\b", "Guatsap"), (r"\bUber\b", "Úber"),
     (r"Siemiatkowski", "Shemiatkovski"), (r"Gergely Orosz", "Guérguei Orosh"),
