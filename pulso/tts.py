@@ -13,6 +13,16 @@ GAP_SECT = 1.10   # pausa entre secciones
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bTracebit\b", "Tréis bit"), (r"\bTetris\b", "Tétris"), (r"\bPong\b", "Pong"), (r"\bNetHack\b", "Net Jak"), (r"2,7 veces", "dos coma siete veces"), (r"\bSpace Invaders\b", "Spéis Invéiders"),
+    (r"21 %", "veintiuno por ciento"), (r"4\.003", "cuatro mil tres"),
+    (r"\b30 a 0\b", "treinta a cero"), (r"3\.030", "tres mil treinta"), (r"\bSkydive\b", "Skái dáiv"), (r"\bMac\b", "Mak"), (r"\bmouse\b", "máus"),
+    (r"\b14 de diciembre\b", "catorce de diciembre"), (r"\b12 de diciembre\b", "doce de diciembre"), (r"\b11 de diciembre\b", "once de diciembre"),
+    (r"\b17 (?=veces|estados)", "diecisiete "), (r"\bBusiness Premium\b", "Bísnes Prímium"), (r"\b(30|90) días\b", lambda m: {"30": "treinta", "90": "noventa"}[m[1]] + " días"),
+    (r"\bVellum\b", "Vélum"), (r"\b20 millones\b", "veinte millones"), (r"\b80 millones\b", "ochenta millones"), (r"\bde 1985\b", "de mil novecientos ochenta y cinco"),
+    (r"\b1859\b", "mil ochocientos cincuenta y nueve"), (r"\bBernhard Riemann\b", "Bérnjard Ríman"), (r"\bRiemann\b", "Ríman"), (r"\babc\b", "a be ce"),
+    (r"\bMichael Rubinstein\b", "Máikol Rúbinstain"), (r"\bWaterloo\b", "Uóterlu"), (r"1\.083", "mil ochenta y tres"), (r"\bAbhishek Saha\b", "Abishék Sája"),
+    (r"\b150 páginas", "ciento cincuenta páginas"), (r"\bLevent Alpöge\b", "Levént Alpégue"), (r"\bInstituto Clay\b", "Instituto Cléi"),
+    (r"\bSocRadar\b", "Sok Réidar"), (r"\bMaryland\b", "Mériland"), (r"10 %", "diez por ciento"),
     (r"\bLee Sedol\b", "Li Sedól"), (r"\bAlphaGo Master\b", "Álfa Go Máster"), (r"\bAlphaGo Zero\b", "Álfa Go Síro"), (r"\bAlphaGo\b", "Álfa Go"),
     (r"\bAlphaFold Kinome\b", "Álfa Fold Kinóum"), (r"\bAlphaFold tres\b", "Álfa Fold tres"), (r"\bAlphaFold\b", "Álfa Fold"), (r"\bDeepMind\b", "Dip Máind"),
     (r"\bDemis Hassabis\b", "Démis Jasábis"), (r"\bJohn Jumper\b", "Yon Yámper"), (r"\bFan Hui\b", "Fan Juéi"), (r"\bDeep Blue\b", "Dip Blu"),

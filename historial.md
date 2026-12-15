@@ -71,3 +71,4 @@ fecha · canal · título · ID de YouTube
 2026-12-14 · Peque Planeta · auto · short · ¿Dónde hay MÁS? 🍎 ¡Más, menos e igual con Tula y Pipo! #shorts · AhBtqhAtD5E
 2026-12-14 · Pulso IA · auto · short · ¿Cuánta agua gasta una pregunta a ChatGPT? OpenAI dio el número… y lo que no cuenta #shorts · J7W4xyhXtRQ
 2026-12-15 · Peque Planeta · auto · largo · ¡Decoramos el árbol de Navidad con Tula y Pipo! 🎄 Cuento, colores y juegos para niños · L2AmoRFbdQs
+2026-12-15 · Pulso IA · auto · largo · Hackers con IA golpean a la NASA… y se delatan solos por error | 5 noticias de IA · SIN CONFIRMAR (Zapier devolvió "Bad Gateway" al subir; revisar el canal antes de repetir)
