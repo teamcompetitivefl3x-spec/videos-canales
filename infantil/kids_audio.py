@@ -14,6 +14,11 @@ prog = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]
 bass = [36, 43, 45, 41]
 mel = [72, 74, 76, 79, 76, 74, 72, 67, 69, 72, 71, 67, 65, 67, 69, 72]  # motivo pegadizo
 music = np.zeros(N)
+import script as _SCR
+NAV = getattr(_SCR, "MUSIC", None) == "navidad"   # cascabeles y melodía propia con campanitas
+if NAV:
+    prog = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]]; bass = [36, 45, 41, 43]
+    mel = [79, 76, 79, 84, 81, 76, 72, 76, 77, 81, 79, 77, 74, 79, 83, 79]
 def add(x0, sig):
     i0 = int(x0 * SR)
     if i0 >= N: return
@@ -38,6 +43,17 @@ for b in range(nbars):
     for e in range(8):  # maraca
         n_ = int(0.05 * SR); tt = np.arange(n_) / SR
         add(b0 + e * beat / 2, sosfilt(butter(2, 5000, "high", fs=SR, output="sos"), rng.normal(0, 1, n_)) * np.exp(-tt / 0.012) * (0.035 if e % 2 else 0.02))
+if NAV:
+    def jingle(amp):   # cascabel
+        n_ = int(0.12 * SR); tt = np.arange(n_) / SR
+        return sum(np.sin(2 * np.pi * f * tt + p) for f, p in ((4100, 0), (5230, 1), (6470, 2), (7350, 3))) * np.exp(-tt / 0.035) * amp
+    def chime(f, amp):   # campanita
+        tt = np.arange(int(1.1 * SR)) / SR
+        return (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * 2.76 * f * tt) * np.exp(-tt / 0.12) + 0.25 * np.sin(2 * np.pi * 2 * f * tt)) * np.exp(-tt / 0.35) * amp * np.minimum(1, tt / 0.002)
+    for b in range(nbars):
+        for e in range(8): add(b * bar + e * beat / 2, jingle(0.022 if e % 2 == 0 else 0.012))
+        if b % 8 >= 4:
+            for k in range(4): add(b * bar + k * beat, chime(midi(mel[(b * 4 + k) % 16] + 12), 0.05))
 fade = int(2 * SR); music[:fade] *= np.linspace(0, 1, fade); music[-fade:] *= np.linspace(1, 0, fade)
 music = music / np.abs(music).max() * 0.8
 
@@ -182,6 +198,21 @@ SEASFX = {"delfin": dolphin(), "ballena": spout(), "cangrejo": clacks(), "pulpo"
 WXSFX = {"lluvia": rain(), "tormenta": thunder(), "viento": wind(2.6), "nieve": sparkle()}
 VSFX = {"auto": horn(), "autobus": horn((233, 294), 2, 0.28, 0.12, 0.26), "bomberos": siren(), "tren": whistle(), "bici": bell(),
         "buque": shiphorn(), "barco": wind(), "avion": jet(), "helicoptero": chopper()}
+# ---------- sonidos de Navidad ----------
+def bigbell(n=3):   # din, don, din
+    out = np.zeros(int((0.55 * n + 1.2) * SR))
+    for k in range(n):
+        f0 = (784, 622)[k % 2]; tt = np.arange(int(1.6 * SR)) / SR
+        s_ = sum(a * np.sin(2 * np.pi * f0 * m * tt) * np.exp(-tt / dc) for m, a, dc in ((1, 1, 0.6), (2.0, 0.6, 0.4), (2.76, 0.4, 0.25), (5.4, 0.2, 0.1))) * 0.2 * np.minimum(1, tt / 0.002)
+        i = int(k * 0.55 * SR); out[i:i + len(s_)] += s_[: len(out) - i]
+    return out
+def drum():
+    out = np.zeros(int(1.5 * SR))
+    for k, (x0, f0) in enumerate(((0, 130), (0.3, 130), (0.6, 175), (0.75, 175), (0.9, 130))):
+        n_ = int(0.35 * SR); e = np.arange(n_) / SR
+        s_ = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.6 * np.exp(-e / 0.03))) / SR) * np.exp(-e / 0.1) * 0.55; i = int(x0 * SR); out[i:i + n_] += s_
+    return out
+GIFTSFX = {"pelota": np.concatenate([boing(), boing(), boing()]), "tambor": drum(), "tren": whistle(), "auto": horn()}
 P, D, T, W, R, HS = pop(), ding(), tada(), whoosh(), rumble(), hiss()
 VSFX["cohete"] = R
 cur = None
@@ -192,6 +223,10 @@ for e in EV:
         if cur is not None and cur[1] == "sea" and k == "sa" and cur[2] in SEASFX:
             at(s0 + 0.05, SEASFX[cur[2]]); continue
         if cur is not None and k == "scene" and a[1] == "sea": at(s0 + 0.2, bubbles(1.0, 6), 0.6)
+        if cur is not None and cur[1] == "gift" and k == "sa" and cur[3] in GIFTSFX:
+            at(s0 + 0.05, GIFTSFX[cur[3]]); continue
+        if k == "dindon": at((e["end"] if e["text"] else s0) + 0.1, bigbell(a[1])); continue
+        if k == "chispas": at(s0 + 0.1, sparkle(), 1.2); continue
         if cur is not None and cur[1] == "wx" and k == "sa" and cur[2] in WXSFX:
             at(s0 + 0.05, WXSFX[cur[2]]); continue
         vs = cur[2] if (cur is not None and cur[1] in ("veh", "animal") and len(cur) > 2 and cur[2] in VSFX) else None

@@ -49,11 +49,13 @@ def build_blocks():
                 elif k == "qmark": cur["q"].append((a[1], t))
                 elif k == "rpop": cur["rpops"].append((a[1], t))
                 elif k == "cd": cur["cd"].append((a[1], t))
+                elif k == "bg": cur["bg"] = a[1]
                 elif k in ("confetti", "launch", "sa", "sb", "sc", "reveal", "popall", "dancing", "fill", "sea"): cur[k] = t
     for i, b in enumerate(blocks):
         b["end"] = blocks[i + 1]["start"] if i + 1 < len(blocks) else TOTAL
         b["idx"] = i
         if b.get("sea") is None: b["sea"] = None
+        if b.get("bg") is None: b["bg"] = getattr(_SC, "BG", {}).get(b["kind"], getattr(_SC, "BG", {}).get("*"))   # BG = {"*": "sala", "dance": "noche"}
     return blocks
 BLOCKS = build_blocks()
 SPEECH = [e for e in EV if e.get("text")]
@@ -1542,6 +1544,220 @@ def sea_draw(d, kind, c, r, W, C, K):
 
 # ---------- fin animales del mar ----------
 
+# ---------- Navidad (episodio del árbol) ----------
+MULTI = {"corazon", "bolita"}   # en "count"/"quiz" cada uno sale de un color distinto
+NAV_SPRITES = {"bolita", "baston", "campana", "lazo", "arbolnav", "galletita", "cajab", "cajat", "luces"}
+def _darker(rgb, k=0.8): return tuple(int(v * k) for v in rgb[:3])
+def _bell_shape(c, r, n=24):
+    """Contorno de campana."""
+    L_, R_ = [], []
+    for j in range(n + 1):
+        u = j / n; w = 0.34 + 0.16 * u + 0.42 * u ** 4 if u > 0.18 else 0.40 * math.sin(math.pi / 2 * (u / 0.18)) ** 0.6 if u > 0 else 0.0
+        y = c - r * 0.72 + u * r * 1.42
+        L_.append((c - r * w, y)); R_.append((c + r * w, y))
+    return L_ + R_[::-1]
+def bow_draw(d, x, y, s, col):
+    """Moño de cinta centrado en (x, y)."""
+    dk = _darker(col, 0.78); lt = _lighter(col, 0.25)
+    for sx in (-1, 1):   # colitas
+        d.polygon([(x, y), (x + sx * s * 0.62, y + s * 0.95), (x + sx * s * 0.36, y + s * 0.82), (x + sx * s * 0.16, y + s * 1.0)], fill=dk)
+    for sx in (-1, 1):   # lazadas
+        d.polygon([(x, y), (x + sx * s * 0.55, y - s * 0.5), (x + sx * s * 0.95, y - s * 0.3), (x + sx * s * 0.95, y + s * 0.3), (x + sx * s * 0.55, y + s * 0.42)], fill=col)
+        d.ellipse([x + sx * s * 0.78 - s * 0.26, y - s * 0.46, x + sx * s * 0.78 + s * 0.26, y + s * 0.42], fill=col)
+        d.ellipse([x + sx * s * 0.62 - s * 0.2, y - s * 0.17, x + sx * s * 0.62 + s * 0.2, y + s * 0.17], fill=dk)
+    d.ellipse([x - s * 0.25, y - s * 0.25, x + s * 0.25, y + s * 0.25], fill=lt)
+
+TREE_TIERS = ((0.0, 0.34, 0.50), (0.17, 0.62, 0.76), (0.38, 0.94, 1.0))   # (punta, base, medio ancho) en fracción del alto
+def tree_body(d, cx, top, h, hw, sc=1.0):
+    """Pino: tronco, maceta y tres pisos de ramas con borde ondulado."""
+    g = [(48, 150, 84), (40, 134, 74), (33, 118, 66)]
+    d.rectangle([cx - hw * 0.14, top + h * 0.9, cx + hw * 0.14, top + h * 1.04], fill=(130, 84, 48))
+    d.polygon([(cx - hw * 0.34, top + h * 1.02), (cx + hw * 0.34, top + h * 1.02), (cx + hw * 0.26, top + h * 1.17), (cx - hw * 0.26, top + h * 1.17)], fill=(214, 70, 66))
+    d.rounded_rectangle([cx - hw * 0.39, top + h * 0.995, cx + hw * 0.39, top + h * 1.05], radius=int(h * 0.02), fill=(236, 96, 86))
+    for k in (2, 1, 0):
+        a, b_, w = TREE_TIERS[k]; y0, y1, ww = top + h * a, top + h * b_, hw * w; n = (5, 6, 7)[k]
+        if k < 2: d.polygon([(cx, y0 + h * 0.06), (cx + ww * 0.97, y1 + h * 0.035), (cx - ww * 0.97, y1 + h * 0.035)], fill=_darker(g[2], 0.78))
+        d.polygon([(cx, y0), (cx + ww, y1), (cx - ww, y1)], fill=g[k])
+        rr = ww / n
+        for j in range(n):
+            x = cx - ww + rr * (2 * j + 1); d.ellipse([x - rr, y1 - rr * 0.75, x + rr, y1 + rr * 0.75], fill=g[k])
+        d.polygon([(cx - ww * 0.02, y0 + h * 0.03), (cx - ww * 0.62, y1 - h * 0.05), (cx - ww * 0.44, y1 - h * 0.05)], fill=_lighter(g[k], 0.16))
+
+def nav_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012))
+    if kind == "bolita":   # bolita del árbol
+        col = C("red")
+        d.arc([c - r * 0.16, c - r * 1.28, c + r * 0.16, c - r * 0.94], 150, 390, fill=K((190, 150, 50)), width=max(2, int(W * 0.018)))
+        d.ellipse([c - r * 0.98, c - r * 0.82, c + r * 0.98, c + r * 1.14], fill=col)
+        d.rounded_rectangle([c - r * 0.25, c - r * 1.02, c + r * 0.25, c - r * 0.72], radius=int(r * 0.07), fill=K((250, 205, 80)))
+        for j in range(3):
+            x = c - r * 0.16 + j * r * 0.16; d.line([(x, c - r * 0.98), (x, c - r * 0.76)], fill=K((205, 155, 45)), width=lw)
+        lt = _lighter(col, 0.55)
+        pts = [(c - r * 0.93 + j * r * 0.155, c + r * 0.2 + (r * 0.13 if j % 2 else -r * 0.13)) for j in range(13)]
+        d.line(pts, fill=lt, width=max(2, int(W * 0.028)), joint="curve")
+        d.ellipse([c - r * 0.62, c - r * 0.5, c - r * 0.28, c - r * 0.12], fill=(255, 255, 255, 185))
+    elif kind == "baston":   # bastón de caramelo a rayas
+        a = C("red"); th = r * 0.42; pts = []
+        for j in range(40): pts.append((c + r * 0.42, c + r * 1.2 - j / 39 * r * 1.55))
+        for j in range(1, 61):
+            an = math.radians(-j * 3.3); pts.append((c + r * 0.42 - r * 0.46 + r * 0.46 * math.cos(an), c - r * 0.35 + r * 0.46 * math.sin(an)))
+        def band(w, colf):
+            tot = 0.0
+            for j, (x, y) in enumerate(pts):
+                if j: tot += math.hypot(x - pts[j - 1][0], y - pts[j - 1][1])
+                d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=colf(tot))
+        band(th * 1.16, lambda q: _darker(a, 0.72)); band(th, lambda q: a if int(q / (r * 0.27)) % 2 == 0 else (255, 255, 255))
+    elif kind == "campana":   # campana dorada con moño
+        g = C("yellow")
+        d.ellipse([c - r * 0.2, c + r * 0.6, c + r * 0.2, c + r * 1.0], fill=K((196, 138, 34)))
+        d.polygon(_bell_shape(c, r), fill=g)
+        d.rounded_rectangle([c - r * 0.98, c + r * 0.56, c + r * 0.98, c + r * 0.8], radius=int(r * 0.12), fill=_lighter(g, 0.3))
+        d.polygon([(c - r * 0.28, c - r * 0.35), (c - r * 0.12, c - r * 0.35), (c - r * 0.22, c + r * 0.4), (c - r * 0.42, c + r * 0.4)], fill=(255, 255, 255, 130))
+        bow_draw(d, c, c - r * 0.72, r * 0.5, K((232, 62, 72)))
+    elif kind == "lazo":
+        bow_draw(d, c, c - r * 0.1, r * 1.1, C("red"))
+    elif kind == "galletita":   # galletita de estrella con glaseado
+        d.polygon(star_pts(c, c + r * 0.06, r * 1.22, r * 0.68), fill=K((205, 142, 72)))
+        d.line(star_pts(c, c + r * 0.06, r * 1.22, r * 0.68) + [star_pts(c, c + r * 0.06, r * 1.22, r * 0.68)[0]], fill=K((205, 142, 72)), width=int(r * 0.22), joint="curve")
+        d.polygon(star_pts(c, c + r * 0.06, r * 0.98, r * 0.54), fill=(255, 250, 240))
+        for (x, y, cn) in ((0, -0.5, "red"), (0.45, -0.1, "green"), (-0.45, -0.1, "blue"), (0.28, 0.48, "orange"), (-0.28, 0.48, "pink"), (0, 0.08, "yellow")):
+            d.ellipse([c + r * x - r * 0.09, c + r * y - r * 0.09, c + r * x + r * 0.09, c + r * y + r * 0.09], fill=K(COL[cn]))
+    elif kind == "cajab":   # regalo: caja sin tapa
+        col = C("red"); rb = K((255, 225, 110)) if col != COL["yellow"] else K((232, 62, 72))
+        d.rounded_rectangle([c - r * 1.0, c - r * 0.8, c + r * 1.0, c + r * 0.95], radius=int(r * 0.08), fill=col)
+        for j in range(3):
+            for i in range(4):
+                x, y = c - r * 0.75 + i * r * 0.5 + (j % 2) * r * 0.05, c - r * 0.45 + j * r * 0.5
+                d.ellipse([x - r * 0.07, y - r * 0.07, x + r * 0.07, y + r * 0.07], fill=_lighter(col, 0.35))
+        d.rectangle([c - r * 0.17, c - r * 0.8, c + r * 0.17, c + r * 0.95], fill=rb)
+    elif kind == "cajat":   # regalo: tapa con moño
+        col = C("red"); rb = K((255, 225, 110)) if col != COL["yellow"] else K((232, 62, 72))
+        d.rounded_rectangle([c - r * 1.12, c + r * 0.1, c + r * 1.12, c + r * 0.52], radius=int(r * 0.08), fill=_darker(col, 0.86))
+        d.rectangle([c - r * 0.17, c + r * 0.1, c + r * 0.17, c + r * 0.52], fill=rb)
+        bow_draw(d, c, c - r * 0.12, r * 0.62, rb)
+    elif kind == "arbolnav":   # arbolito ya decorado (carteles y miniatura)
+        tp, h, hw = c - r * 0.98, r * 1.95, r * 0.98
+        tree_body(d, c, tp, h, hw)
+        for (x, y, cn) in ((-0.12, 0.27, "red"), (0.16, 0.36, "yellow"), (-0.3, 0.53, "cyan"), (0.06, 0.52, "pink"), (0.36, 0.6, "orange"), (-0.56, 0.84, "purple"), (-0.16, 0.76, "yellow"), (0.22, 0.8, "red"), (0.62, 0.86, "cyan")):
+            x, y, q = c + hw * x, tp + h * y, r * 0.11; d.ellipse([x - q, y - q, x + q, y + q], fill=K(COL[cn])); d.ellipse([x - q * 0.6, y - q * 0.6, x - q * 0.1, y - q * 0.1], fill=(255, 255, 255, 200))
+        d.polygon(star_pts(c, tp - r * 0.02, r * 0.36, r * 0.16), fill=K((255, 215, 60)))
+    elif kind == "luces":   # guirnalda de lucecitas
+        pts = [(c - r * 1.2 + j * r * 0.12, c - r * 0.25 + r * 0.42 * math.sin(j / 20 * math.pi)) for j in range(21)]
+        d.line(pts, fill=K((40, 110, 70)), width=max(3, int(W * 0.018)), joint="curve")
+        for j, cn in enumerate(("red", "yellow", "cyan", "pink", "orange")):
+            x, y = pts[2 + j * 4]; d.ellipse([x - r * 0.22, y + r * 0.1, x + r * 0.22, y + r * 0.66], fill=K(COL[cn])); d.rectangle([x - r * 0.1, y - r * 0.02, x + r * 0.1, y + r * 0.17], fill=K((40, 110, 70)))
+            d.ellipse([x - r * 0.12, y + r * 0.2, x - r * 0.02, y + r * 0.4], fill=(255, 255, 255, 200))
+
+_navbg = {}
+def sala_static(W, H):
+    """Sala de casa por la noche: pared, ventana con estrellas, piso de madera y alfombra."""
+    if (W, H) in _navbg: return _navbg[(W, H)]
+    S = 2; im = Image.new("RGBA", (W * S, H * S), (250, 214, 170, 255)); d = ImageDraw.Draw(im)
+    fy = H * S * (0.735 if W > H else 0.79); u = S * (1.0 if W > H else 0.9)
+    for k, x in enumerate(range(0, W * S, int(60 * S))):
+        if k % 2 == 0: d.rectangle([x, 0, x + 60 * S, fy], fill=(252, 222, 182, 255))
+    d.rectangle([0, fy - 26 * S, W * S, fy], fill=(255, 246, 230, 255))
+    for j in range(8):   # tablas del piso
+        y = fy + (H * S - fy) * j / 8; d.rectangle([0, y, W * S, y + (H * S - fy) / 8], fill=((196, 136, 84, 255), (186, 126, 76, 255))[j % 2])
+        for x in range(0, W * S, int(420 * S)): d.line([(x + (j % 2) * 210 * S, y), (x + (j % 2) * 210 * S, y + (H * S - fy) / 8)], fill=(168, 112, 66, 255), width=3 * S)
+    rx = W * S * (0.53 if W > H else 0.5); ry = fy + (H * S - fy) * 0.5   # alfombra
+    for q, col in ((1.0, (206, 62, 70)), (0.86, (255, 236, 205)), (0.78, (222, 84, 84))):
+        d.ellipse([rx - 560 * u * q, ry - 100 * u * q, rx + 560 * u * q, ry + 100 * u * q], fill=col + (255,))
+    wx, wy, ww, wh = 110 * u, 210 * u, 310 * u, 340 * u   # ventana
+    if W < H: wx, wy = 60 * u, 620 * u
+    d.rounded_rectangle([wx - 18 * u, wy - 18 * u, wx + ww + 18 * u, wy + wh + 18 * u], radius=int(16 * u), fill=(255, 250, 240, 255))
+    for j in range(int(wh)): 
+        f = j / wh; d.line([(wx, wy + j), (wx + ww, wy + j)], fill=(int(30 + 40 * f), int(40 + 50 * f), int(105 + 60 * f), 255))
+    rnd = random.Random(3)
+    for _ in range(26):
+        x, y, q = wx + rnd.uniform(12, ww / u - 12) * u, wy + rnd.uniform(10, wh / u - 60) * u, rnd.uniform(2, 5) * u; d.polygon(star_pts(x, y, q * 1.6, q * 0.6, n=4), fill=(255, 244, 190, 255))
+    d.ellipse([wx + 200 * u, wy + 40 * u, wx + 270 * u, wy + 110 * u], fill=(255, 246, 205, 255))
+    d.ellipse([wx - 60 * u, wy + wh - 55 * u, wx + ww * 0.75, wy + wh + 130 * u], fill=(38, 84, 84, 255)); d.rectangle([wx - 60 * u, wy + wh + 18 * u, wx + ww + 60 * u, wy + wh + 140 * u], fill=(252, 220, 180, 255))
+    d.rectangle([wx - 70 * u, wy + wh - 60 * u, wx - 18 * u, wy + wh + 30 * u], fill=(252, 222, 182, 255))
+    d.rectangle([wx + ww / 2 - 6 * u, wy, wx + ww / 2 + 6 * u, wy + wh], fill=(255, 250, 240, 255)); d.rectangle([wx, wy + wh / 2 - 6 * u, wx + ww, wy + wh / 2 + 6 * u], fill=(255, 250, 240, 255))
+    d.rounded_rectangle([wx - 34 * u, wy + wh + 4 * u, wx + ww + 34 * u, wy + wh + 34 * u], radius=int(10 * u), fill=(255, 250, 240, 255))
+    for sx, x0 in ((1, wx - 34 * u), (-1, wx + ww + 34 * u)):   # cortinas
+        d.polygon([(x0, wy - 30 * u), (x0 + sx * 110 * u, wy - 30 * u), (x0 + sx * 46 * u, wy + 190 * u), (x0 + sx * 60 * u, wy + wh + 2 * u), (x0, wy + wh + 2 * u)], fill=(214, 72, 78, 255))
+    d.rounded_rectangle([wx - 54 * u, wy - 44 * u, wx + ww + 54 * u, wy - 24 * u], radius=int(10 * u), fill=(160, 100, 60, 255))
+    if W > H:   # cuadro con un corazón
+        x0, y0 = 1585 * S, 170 * S
+        d.rounded_rectangle([x0, y0, x0 + 210 * S, y0 + 170 * S], radius=10 * S, fill=(160, 100, 60, 255)); d.rectangle([x0 + 16 * S, y0 + 16 * S, x0 + 194 * S, y0 + 154 * S], fill=(255, 250, 238, 255))
+        heart(d, x0 + 105 * S, y0 + 84 * S, 44 * S, (240, 90, 100, 255))
+    _navbg[(W, H)] = im.resize((W, H), Image.LANCZOS).convert("RGBA")
+    return _navbg[(W, H)]
+
+def bulbs_row(im, L, t, y0, sag, n, on=1.0, k_=1.0):
+    """Guirnalda con lucecitas que titilan, de lado a lado de la pantalla."""
+    d = ImageDraw.Draw(im); W = L.W; m = max(3, n // 5)
+    f = lambda x: y0 + sag * math.sin(((x / W * m) % 1) * math.pi)
+    d.line([(x, f(x)) for x in range(0, W + 20, 12)], fill=(36, 120, 70), width=9)
+    gl = Image.new("RGBA", (W, int(y0 + sag + 110)), (0, 0, 0, 0)); gd = ImageDraw.Draw(gl)
+    for j in range(n):
+        x = (j + 0.5) * W / n; y = f(x) + 6; col = RAINBOW[(j * 3) % 8]; a = 0.5 + 0.5 * math.sin(t * 3 + j * 2.1)
+        gd.ellipse([x - 34, y - 14, x + 34, y + 54], fill=col + (int(70 * a),))
+        gd.ellipse([x - 13, y, x + 13, y + 36], fill=_lighter(col, 0.35 * a) + (255,)); gd.rectangle([x - 7, y - 6, x + 7, y + 5], fill=(36, 100, 60, 255))
+    im.alpha_composite(gl)
+
+def nav_bg(im, scen, L, t, b):
+    """Fondos: sala (casa) y noche (afuera, con estrellas)."""
+    if b["bg"] == "sala":
+        im = sala_static(L.W, L.H).copy(); bulbs_row(im, L, t, 8, 26, 20 if not L.v else 12); return im
+    im = scen.frame(t, 1.0); im.alpha_composite(Image.new("RGBA", im.size, (14, 16, 70, 70))); d = ImageDraw.Draw(im); rnd = random.Random(8)
+    for j in range(70):
+        x, y = rnd.uniform(0, L.W), rnd.uniform(0, L.H * 0.6); q = rnd.uniform(4, 11) * (0.65 + 0.35 * math.sin(t * 2.4 + j)); d.polygon(star_pts(x, y, q * 1.5, q * 0.5, n=4), fill=(255, 246, 190))
+    bulbs_row(im, L, t, 8, 30, 20 if not L.v else 12)
+    return im
+
+# posiciones de los adornos en el árbol: (dx, y) respecto de TREE_C
+TREE_X, TREE_TOP, TREE_H, TREE_HW = 1010, 268, 440, 290
+def _ts(u, y): return (TREE_X + u, y)
+TREE_SLOTS = {"bolitas": [(-38, 398), (112, 538), (-64, 520), (-172, 668), (64, 660)], "campanas": [(46, 428), (-132, 552), (172, 672)],
+              "bastones": [(22, 530), (-56, 664)], "coco": [(6, 602)]}
+TREE_ITEM = {"bolitas": ("bolita", 88), "campanas": ("campana", 96), "bastones": ("baston", 96), "coco": ("bolita", 88)}
+TREE_COLS = ["red", "yellow", "cyan", "pink", "purple"]
+TREE_LIGHTS = []
+for (ya, wa, n_) in ((362, 74, 5), (462, 150, 8), (592, 212, 10), (706, 250, 11)):
+    for j_ in range(n_):
+        v_ = -1 + 2 * j_ / (n_ - 1); TREE_LIGHTS.append((v_ * wa, ya + 26 * (1 - v_ * v_) - 12, len(TREE_LIGHTS)))
+_treec = {}
+def tree_img():
+    if "t" not in _treec:
+        S = 3; W_, H_ = 700, 640; im = Image.new("RGBA", (W_ * S, H_ * S), (0, 0, 0, 0)); tree_body(ImageDraw.Draw(im), W_ * S / 2, 40 * S, TREE_H * S, TREE_HW * S)
+        _treec["t"] = im.resize((W_, H_), Image.LANCZOS)
+    return _treec["t"]
+def draw_tree(im, L, t, have, new, pops, lights_on, star_t, dx=0, dy=0):
+    """Árbol con los grupos ya puestos (have), el grupo nuevo (new: cada pop vuela a su lugar), luces y estrella."""
+    ox, oy = TREE_X + dx, dy
+    if lights_on is not None:   # resplandor detrás del árbol
+        a = clamp((t - lights_on) / 0.8); gl = Image.new("RGBA", (L.W, L.H), (0, 0, 0, 0)); gd = ImageDraw.Draw(gl)
+        for q in range(6): rr = 200 + q * 48 + 8 * math.sin(t * 2); gd.ellipse([ox - rr, 500 + oy - rr * 0.95, ox + rr, 500 + oy + rr * 0.95], fill=(255, 240, 160, int(20 * a)))
+        im.alpha_composite(gl)
+    tr = tree_img(); im.alpha_composite(tr, (int(ox - tr.width / 2), int(TREE_TOP - 40 + oy)))
+    d = ImageDraw.Draw(im)
+    if "luces" in have or new == "luces":
+        for j, (x, y, i) in enumerate(TREE_LIGHTS):
+            x, y = ox + x, y + oy; col = RAINBOW[(i * 3) % 8]
+            if lights_on is None: d.ellipse([x - 8, y - 9, x + 8, y + 11], fill=(150, 160, 160), outline=(90, 100, 100), width=2)
+            else:
+                a = 0.5 + 0.5 * math.sin(t * 4 + i * 1.9); q = 9 + 4 * a
+                d.ellipse([x - q - 4, y - q - 4, x + q + 4, y + q + 4], fill=_lighter(col, 0.15)); d.ellipse([x - q, y - q, x + q, y + q], fill=_lighter(col, 0.45 + 0.45 * a))
+    for g, slots in TREE_SLOTS.items():
+        sk, sz = TREE_ITEM[g]
+        for i, (x, y) in enumerate(slots, 1):
+            col = COL[TREE_COLS[i - 1]] if g == "bolitas" else COL["blue"] if g == "coco" else None; tx, ty = ox + x, y + oy
+            if g in have: paste_c(im, sprite(sk, sz, col), tx, ty, 1.0, math.sin(t * 2 + i + x) * 4)
+            elif g == new and i in pops and t >= pops[i]:
+                p = ease((t - pops[i]) / 0.8); sx, sy = 1500, 420
+                paste_c(im, sprite(sk, sz, col), sx + (tx - sx) * p, sy + (ty - sy) * p - math.sin(math.pi * p) * 150, 1 + 0.9 * (1 - p) + 0.12 * math.sin(clamp((t - pops[i] - 0.8) / 0.3) * math.pi), math.sin(t * 2 + i + x) * 4)
+    if "estrella" in have or star_t is not None:
+        p = 1.0 if star_t is None else ease((t - star_t) / 1.6); tx, ty = ox, TREE_TOP - 8 + oy; sx, sy = 1560, 430
+        x, y = sx + (tx - sx) * p, sy + (ty - sy) * p - math.sin(math.pi * p) * 120
+        if p >= 1:
+            for j in range(8):
+                a = math.radians(j * 45 + t * 25); r1, r2 = 66, 88 + 10 * math.sin(t * 5 + j); d.line([(x + r1 * math.cos(a), y + r1 * math.sin(a)), (x + r2 * math.cos(a), y + r2 * math.sin(a))], fill=(255, 236, 120), width=7)
+        paste_c(im, sprite("estrella", 150, COL["yellow"]), x, y, 1 + 0.5 * (1 - p), math.sin(t * 2) * 5 + (1 - p) * 360)
+# ---------- fin Navidad ----------
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     c = W / 2; r = W * 0.36
@@ -1559,7 +1775,7 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         if face: shape_face(d, kind, c, rr, S)
     elif kind == "regalo":
         d.rectangle([c - r * 0.95, c - r * 0.55, c + r * 0.95, c + r * 1.2], fill=C("red"))
-        d.rectangle([c - r * 1.05, c - r * 0.8, c + r * 1.05, c - r * 0.45], fill=(220, 50, 60))
+        d.rectangle([c - r * 1.05, c - r * 0.8, c + r * 1.05, c - r * 0.45], fill=_darker(color, 0.85) if color else (220, 50, 60))
         d.rectangle([c - r * 0.15, c - r * 0.8, c + r * 0.15, c + r * 1.2], fill=COL["yellow"])
         for sx in (-1, 1):
             d.ellipse([c + sx * r * 0.05 - r * 0.45 + (sx > 0) * r * 0.4, c - r * 1.25, c + sx * r * 0.05 + (sx > 0) * r * 0.4 - r * 0.05, c - r * 0.8], outline=COL["yellow"], width=int(W * 0.03))
@@ -1748,6 +1964,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         wx_draw(d, kind, c, r, W, C, K)
     elif kind.startswith("cal_"):   # hoja de calendario: cal_1..cal_7, cal_0 = '?'
         calendar_draw(d, int(kind[4:]), c, r, W)
+    elif kind in NAV_SPRITES:
+        nav_draw(d, kind, c, r, W, C, K)
     elif kind in SEA_SPRITES:
         sea_draw(d, kind, c, r, W, C, K)
     return im.resize((size, size), Image.LANCZOS)
@@ -1756,6 +1974,8 @@ KIND = {n: OBJS[n][0] for n in OBJS}
 KIND_NAMES = {"sol", "pez", "globo", "manzana", "estrella", "flor", "burbuja", "pelota", "nube", "corazon"}
 _sp = {}
 def sprite(kind, size, color=None, gray=False, face=False):
+    if isinstance(color, list): color = tuple(color)
+    if "@" in kind: kind, cn_ = kind.split("@"); color = color or COL[cn_]   # "estrella@yellow", "regalo@green"
     k = (kind, size, color, gray, face)
     if k not in _sp: _sp[k] = obj_sprite(kind, size, color, gray, face)
     return _sp[k]
@@ -2141,7 +2361,7 @@ def draw_frame(L, scen, t):
     b = block_at(t); kind = b["kind"]; bt = t - b["start"]
     night = 0.0
     if kind == "count" and b["args"][0] == 5 and len(b["args"]) == 1: night = min(1, bt / 0.8) * 0.85 * min(1, max(0, (b["end"] - t) / 0.6))
-    im = scen.frame(t, night)
+    im = scen.frame(t, night) if b["bg"] is None else nav_bg(None, scen, L, t, b)
     if kind == "sea" or b["sea"] is not None: im = sea_fx(im, L, t, b)
     d = ImageDraw.Draw(im)
     who, env = speaking(t)
@@ -2171,8 +2391,8 @@ def draw_frame(L, scen, t):
         size = 300 if n <= 4 else 240 if n <= 8 else 210
         if ok in SHAPES: size = int(size * 0.8)
         if L.v: size = int(size * 0.85)
-        spr = sprite(ok, size, color=(RAINBOW[0] if ok == "corazon" else None))
-        pos = grid_positions(n, L.stage, size)
+        spr = sprite(ok, size, color=(RAINBOW[0] if ok in MULTI else None))
+        pos = grid_positions(n, L.stage if L.v or n not in (5, 6) else (600, 262, 1460, 770), size)   # 5 y 6: lejos de Tula y del número
         if kind == "count":
             shown = {i: tt for i, tt in b["pops"]}
         else:
@@ -2180,11 +2400,11 @@ def draw_frame(L, scen, t):
         for i, (x, y) in enumerate(pos, 1):
             if i not in shown or t < shown[i]:
                 if kind == "count" and bt > 0.6:
-                    gs = sprite(ok, size, color=(RAINBOW[i - 1] if ok == "corazon" else None))
+                    gs = sprite(ok, size, color=(RAINBOW[i - 1] if ok in MULTI else None))
                     paste_c(im, gs, x, y + math.sin(t * 2.5 + i) * 3, ease((bt - 0.6) / 0.5) * 0.9, 0, alpha=0.38)
                 continue
             tt = t - shown[i]; sc = elastic(tt / 0.45)
-            s2 = sprite(ok, size, color=RAINBOW[i - 1]) if ok == "corazon" else spr
+            s2 = sprite(ok, size, color=RAINBOW[i - 1]) if ok in MULTI else spr
             wob = math.sin(t * 2.5 + i) * (6 if ok in ("globo", "burbuja", "nube", "pez") else 2)
             rot = math.sin(t * 2 + i) * (8 if ok in ("globo", "pez") else 3) + (t * 25 if ok == "sol" else 0)
             paste_c(im, s2, x, y + wob, sc, rot)
@@ -2192,7 +2412,8 @@ def draw_frame(L, scen, t):
                 badge(d, x + size * 0.32, y - size * 0.38 + wob, str(i), r=int(30 * min(1, sc)) + 1)
         if q_on(b, t): qmark(d, L, t)
         if b["numeral"] and t >= b["numeral"][1]:
-            numeral_disc(im, d, L, b["numeral"][0], t - b["numeral"][1])
+            if n in (5, 6) and not L.v: numeral_disc(im, d, L, b["numeral"][0], t - b["numeral"][1], cy=118, r=78)
+            else: numeral_disc(im, d, L, b["numeral"][0], t - b["numeral"][1])
         elif kind == "count" and b["pops"]:
             last = max(i for i, tt in b["pops"] if tt <= t) if any(tt <= t for i, tt in b["pops"]) else 0
             if last: outlined(d, L.num_c, str(last), font(150), (255, 255, 255), sw=12)
@@ -2399,7 +2620,7 @@ def draw_frame(L, scen, t):
         ok, bside, goal = b["args"][0], b["args"][1], b["args"][2]
         lb = b["args"][3] if len(b["args"]) > 3 else "GRANDE"; ls = b["args"][4] if len(b["args"]) > 4 else "PEQUEÑO"
         cy = (L.stage[1] + L.stage[3]) / 2 + (30 if not L.v else 40)
-        xl, xr = (L.W * 0.36, L.W * 0.64) if not L.v else (L.W * 0.32, L.W * 0.75)
+        xl, xr = (L.W * 0.42, L.W * 0.675) if not L.v else (L.W * 0.32, L.W * 0.75)
         big_s = 440 if not L.v else 540; sm_s = 190 if not L.v else 210
         items = [("big", xl if bside == "L" else xr, big_s, lb), ("small", xr if bside == "L" else xl, sm_s, ls)]
         rev = b["reveal"] is not None and t >= b["reveal"]
@@ -3006,8 +3227,8 @@ def draw_frame(L, scen, t):
             size = 260; xs = (L.W * 0.2, L.W * 0.5, L.W * 0.8)
             pos = [(xs[k % 3], 680 + (k // 3) * 310) for k in range(n)]
         else:
-            sp = min(260, 1300 / n); size = int(min(230, sp * 0.88))
-            pos = [(L.W / 2 + (k - (n - 1) / 2) * sp, (L.stage[1] + L.stage[3]) / 2 + 40) for k in range(n)]
+            sp = min(260, 1130 / n); size = int(min(230, sp * 0.9))
+            pos = [(L.W / 2 - (50 if n > 4 else 0) + (k - (n - 1) / 2) * sp, (L.stage[1] + L.stage[3]) / 2 + 40) for k in range(n)]
         rev = b["reveal"] is not None and t >= b["reveal"]
         qt = next((tt for v, tt in b["q"] if v), None)
         for k, ((sk, col), (x, y)) in enumerate(zip(items, pos)):
@@ -3725,6 +3946,58 @@ def draw_frame(L, scen, t):
         elif bt > 0.4:
             outlined(d, (L.W / 2, hy + math.sin(t * 5) * 6), qtxt, fit_font(qtxt, L.W - 120, 88 if L.v else 96), COL["cyan"], sw=10)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "tree":   # decorar el árbol: ("scene", "tree", [grupos ya puestos], grupo_nuevo|None, [(sprite, color|None, x, y, tam, aparece_pop, desaparece_pop|None)...], [(pop|"fill"|"reveal", "TEXTO", color)...]) + pop i (vuela el adorno i; extras desde pop 11) + cd i + fill (se encienden las luces) + reveal (Pipo pone la estrella) + qmark + confetti
+        have, new, extras, caps = b["args"][:4]; pops = {k: tt for k, tt in b["pops"] if tt <= t}
+        lon = b["fill"] if (b["fill"] is not None and t >= b["fill"]) else (-99 if ("luces" in have and "apagadas" not in have) else None)
+        st_ = b["reveal"] if (b["reveal"] is not None and t >= b["reveal"]) else None
+        draw_tree(im, L, t, have, new, pops, lon, st_); d = ImageDraw.Draw(im)
+        for k, (sk, cn, x, y, sz, shw, hid) in enumerate(extras):
+            if shw == 0: tt = bt - 0.2 - k * 0.1
+            elif shw in pops: tt = t - pops[shw]
+            else: continue
+            if tt < 0: continue
+            sc = elastic(tt / 0.45)
+            if hid is not None and hid in pops:
+                sc *= max(0.0, 1 - (t - pops[hid]) / 0.3)
+                if sc <= 0.01: continue
+            still = sk == "regalo"
+            if sk in ("carafeliz", "caratriste"):
+                q = sz * 0.62 * sc; d.ellipse([x - q, y - q, x + q, y + q], fill=(255, 255, 255), outline=COL["dark"], width=5)
+            paste_c(im, sprite(sk, sz, COL[cn] if cn else None), x, y + (0 if still else math.sin(t * 2.5 + k) * 5), sc, 0 if still else math.sin(t * 2 + k) * 4)
+        cur = None
+        for tr_, txt, cn in caps:
+            tt = b["start"] + 0.4 if tr_ == 0 else b[tr_] if isinstance(tr_, str) else pops.get(tr_)
+            if tt is not None and t >= tt and (cur is None or tt >= cur[0]): cur = (tt, txt, cn)
+        cd = [(i, tt) for i, tt in b["cd"] if tt <= t]
+        if cd and b["fill"] is not None and t < b["fill"]: numeral_disc(im, d, L, cd[-1][0], t - cd[-1][1], word=False, cx=1010, cy=150, r=95)
+        elif q_on(b, t): qmark(d, L, t)
+        elif cur: banner(d, L, cur[1], t - cur[0], y=L.num_c[1] + 8, size=110 if len(cur[1]) <= 12 else 90 if len(cur[1]) <= 18 else 74, col=COL[cur[2]])
+        if lon is not None and lon > 0 and t - lon < 1.5:
+            rt = t - lon
+            for k in range(16):
+                a = math.radians(k * 22.5 + rt * 60); r2 = 200 + rt * 360; d.polygon(star_pts(TREE_X + r2 * math.cos(a), 500 + r2 * 0.8 * math.sin(a), 30 * (1.5 - rt), 11 * (1.5 - rt)), fill=RAINBOW[k % 10])
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "gift":   # ¿qué hay en el regalo?: ("scene", "gift", color_caja, sprite, "¡UNA PELOTA!", color) + sa (se mueve y suena) + qmark + reveal (se abre)
+        bc, sk, lab, cn = b["args"][:4]; cx, cy = (1010, 590) if not L.v else (540, 960); sz = 460 if not L.v else 620
+        rev = b["reveal"] is not None and t >= b["reveal"]; rt = t - b["reveal"] if rev else 0.0
+        p = elastic(bt / 0.5); shk = 0.0
+        if b["sa"] is not None and 0 <= t - b["sa"] < 1.5: shk = math.sin((t - b["sa"]) * 34) * 9 * (1 - (t - b["sa"]) / 1.5)
+        o = ease(rt / 0.5) if rev else 0.0; hop = abs(math.sin(t * 3)) * 8 * (0 if rev else 1)
+        lidy = cy - sz * 0.36 - hop; R = sz * 0.36
+        if rev and rt < 1.6:   # rayos de luz
+            for k in range(12):
+                a = math.radians(k * 30 + rt * 40); r2 = 420 * ease(rt / 0.5); w = 0.10 * (1 - rt / 1.6)
+                d.polygon([(cx, cy - 120), (cx + r2 * math.cos(a - w), cy - 120 + r2 * math.sin(a - w)), (cx + r2 * math.cos(a + w), cy - 120 + r2 * math.sin(a + w))], fill=(255, 240, 150))
+        if rev:
+            q = elastic((rt - 0.15) / 0.6)
+            paste_c(im, sprite(sk, int(sz * 0.68)), cx, cy - sz * 0.40 * ease((rt - 0.15) / 0.5) + math.sin(t * 2.5) * 6, max(0.0, q), math.sin(t * 2) * 5)
+        paste_c(im, sprite("cajab", sz, COL[bc]), cx + shk, cy - hop + sz * 0.1 * o, p * (1 - 0.1 * o), shk * 0.5)
+        if not rev: paste_c(im, sprite("cajat", sz, COL[bc]), cx + shk, lidy, p, shk * 0.7)
+        elif rt < 1.2: paste_c(im, sprite("cajat", sz, COL[bc]), cx + rt * 380, lidy - 420 * rt + 330 * rt * rt, 1.0, -rt * 190, alpha=max(0.0, 1 - max(0, rt - 0.7) / 0.5))
+        d = ImageDraw.Draw(im)
+        if not rev and bt > 0.5: outlined(d, (cx + shk - sz * 0.0, cy + sz * 0.1 - hop), "?", font(150), (255, 255, 255), sw=11)
+        if rev: banner(d, L, lab, rt, y=L.num_c[1] + 8, size=120 if len(lab) <= 13 else 96, col=COL[cn])
+        elif bt > 0.4: outlined(d, (L.W / 2 + 40, L.num_c[1] + 8 + math.sin(t * 5) * 6), "¿QUÉ HAY ADENTRO?", font(92 if not L.v else 80), COL["yellow"], sw=10)
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
     if kind in ("card", "size", "bye", "animal", "fruit", "bowl", "word", "letter", "shape", "spattern", "teens", "odd", "paint", "colorw", "mix", "gone") and b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
