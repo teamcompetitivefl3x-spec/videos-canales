@@ -1758,6 +1758,67 @@ def draw_tree(im, L, t, have, new, pops, lights_on, star_t, dx=0, dy=0):
         paste_c(im, sprite("estrella", 150, COL["yellow"]), x, y, 1 + 0.5 * (1 - p), math.sin(t * 2) * 5 + (1 - p) * 360)
 # ---------- fin Navidad ----------
 
+# ---------- comidas y conejo (juego ¿qué come?) ----------
+FOOD_SPRITES = ("conejo", "zanahoria", "hueso", "pasto")
+def food_sprite_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012)); dk = COL["dark"]
+    if kind == "conejo":   # carita de conejo con orejas largas
+        fur = K((238, 232, 240)); ol = K((200, 190, 208)); pk = K((255, 170, 195))
+        for sx in (-1, 1):
+            d.ellipse([c + sx * r * 0.40 - r * 0.25, c - r * 1.36, c + sx * r * 0.40 + r * 0.25, c - r * 0.08], fill=fur, outline=ol, width=lw)
+            d.ellipse([c + sx * r * 0.40 - r * 0.13, c - r * 1.18, c + sx * r * 0.40 + r * 0.13, c - r * 0.25], fill=pk)
+        d.ellipse([c - r * 0.86, c - r * 0.55, c + r * 0.86, c + r * 1.0], fill=fur, outline=ol, width=lw)
+        for sx in (-1, 1):   # mofletes
+            d.ellipse([c + sx * r * 0.2 - r * 0.27, c + r * 0.25, c + sx * r * 0.2 + r * 0.27, c + r * 0.7], fill=K((255, 252, 255)))
+        d.rounded_rectangle([c - r * 0.13, c + r * 0.55, c + r * 0.13, c + r * 0.84], radius=int(r * 0.05), fill=K((255, 255, 255)), outline=ol, width=lw)
+        d.line([(c, c + r * 0.6), (c, c + r * 0.83)], fill=ol, width=max(1, lw // 2))
+        d.polygon([(c - r * 0.13, c + r * 0.2), (c + r * 0.13, c + r * 0.2), (c, c + r * 0.35)], fill=K((245, 110, 150)))
+        d.arc([c - r * 0.24, c + r * 0.3, c, c + r * 0.58], 0, 180, fill=dk, width=lw)
+        d.arc([c, c + r * 0.3, c + r * 0.24, c + r * 0.58], 0, 180, fill=dk, width=lw)
+        for sx in (-1, 1):
+            for dy in (-0.05, 0.1): d.line([(c + sx * r * 0.45, c + r * (0.42 + dy)), (c + sx * r * 1.05, c + r * (0.36 + dy * 2.2))], fill=K((150, 140, 160)), width=max(1, lw // 2))
+        _eyes(d, c, c - r * 0.02, r, dx=0.34, s=0.15); _cheeks(d, c, c + r * 0.28, r, 0.6)
+    elif kind == "zanahoria":   # inclinada, con hojas
+        def R(x, y):
+            a = math.radians(32); return (c + r * (x * math.cos(a) - y * math.sin(a)), c + r * (x * math.sin(a) + y * math.cos(a)))
+        for ang, ln in ((-32, 0.62), (0, 0.75), (32, 0.62)):
+            a = math.radians(ang); bx, by = 0.0, -0.62; nx, ny = math.sin(a), -math.cos(a)
+            pts = []
+            for k in range(24):
+                th = 2 * math.pi * k / 24; u = (1 + math.cos(th)) / 2 * ln; v = math.sin(th) * 0.15
+                pts.append(R(bx + nx * u - ny * v, by + ny * u + nx * v))
+            d.polygon(pts, fill=K((90, 190, 80)), outline=K((55, 145, 60)))
+        body = []
+        for k in range(41):
+            u = k / 40; w = 0.43 * (1 - u) ** 0.62 * min(1.0, (u / 0.06) ** 0.5 if u < 0.06 else 1.0)
+            body.append((w, -0.7 + 2.0 * u))
+        pts = [R(w, y) for w, y in body] + [R(-w, y) for w, y in body[::-1]]
+        d.polygon(pts, fill=K((255, 140, 35))); d.line(pts + [pts[0]], fill=K((225, 105, 15)), width=lw, joint="curve")
+        for x0, x1, y in ((-0.36, -0.08, -0.3), (0.08, 0.33, -0.05), (-0.27, -0.05, 0.25), (0.02, 0.2, 0.5)):
+            d.line([R(x0, y), R(x1, y + 0.04)], fill=K((225, 105, 15)), width=int(lw * 1.6))
+        d.line([R(-0.2, -0.5), R(-0.16, -0.1)], fill=K((255, 195, 120)), width=int(r * 0.08))
+    elif kind == "hueso":   # hueso de juguete, inclinado
+        a = math.radians(-28); ca, sa = math.cos(a), math.sin(a)
+        def R(x, y): return (c + r * (x * ca - y * sa), c + r * (x * sa + y * ca))
+        for col, g in ((K((165, 130, 90)), 0.06), (K((255, 248, 225)), 0.0)):
+            d.polygon([R(-0.8, -0.2 - g), R(0.8, -0.2 - g), R(0.8, 0.2 + g), R(-0.8, 0.2 + g)], fill=col)
+            for x in (-0.88, 0.88):
+                for y in (-0.25, 0.25):
+                    px, py = R(x, y); q = r * (0.31 + g); d.ellipse([px - q, py - q, px + q, py + q], fill=col)
+        d.line([R(-0.6, -0.08), R(0.35, -0.08)], fill=K((255, 255, 255)), width=int(r * 0.07))
+    elif kind == "pasto":   # montoncito de pasto con una flor
+        rn = random.Random(3)
+        for row, (col, h0) in enumerate((((60, 150, 60), 1.45), ((84, 182, 72), 1.2), ((120, 210, 90), 0.85))):
+            for k in range(11):
+                x = -1.0 + k * 0.2 + rn.uniform(-0.05, 0.05); h = h0 * (1 - 0.35 * abs(x)) * rn.uniform(0.82, 1.08); lean = x * 0.35 + rn.uniform(-0.12, 0.12)
+                d.polygon([(c + r * (x - 0.13), c + r * 0.85), (c + r * (x + 0.13), c + r * 0.85), (c + r * (x + lean), c + r * (0.85 - h))], fill=K(col))
+        d.ellipse([c - r * 1.15, c + r * 0.65, c + r * 1.15, c + r * 1.02], fill=K((84, 182, 72)))
+        fx, fy = c + r * 0.45, c + r * 0.22
+        for k in range(5):
+            a = math.radians(k * 72 - 90); x, y = fx + r * 0.16 * math.cos(a), fy + r * 0.16 * math.sin(a)
+            d.ellipse([x - r * 0.12, y - r * 0.12, x + r * 0.12, y + r * 0.12], fill=K((255, 255, 255)))
+        d.ellipse([fx - r * 0.1, fy - r * 0.1, fx + r * 0.1, fy + r * 0.1], fill=K((255, 205, 50)))
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     c = W / 2; r = W * 0.36
@@ -1968,6 +2029,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         nav_draw(d, kind, c, r, W, C, K)
     elif kind in SEA_SPRITES:
         sea_draw(d, kind, c, r, W, C, K)
+    elif kind in FOOD_SPRITES:
+        food_sprite_draw(d, kind, c, r, W, C, K)
     return im.resize((size, size), Image.LANCZOS)
 
 KIND = {n: OBJS[n][0] for n in OBJS}
@@ -3998,6 +4061,55 @@ def draw_frame(L, scen, t):
         if not rev and bt > 0.5: outlined(d, (cx + shk - sz * 0.0, cy + sz * 0.1 - hop), "?", font(150), (255, 255, 255), sw=11)
         if rev: banner(d, L, lab, rt, y=L.num_c[1] + 8, size=120 if len(lab) <= 13 else 96, col=COL[cn])
         elif bt > 0.4: outlined(d, (L.W / 2 + 40, L.num_c[1] + 8 + math.sin(t * 5) * 6), "¿QUÉ HAY ADENTRO?", font(92 if not L.v else 80), COL["yellow"], sw=10)
+    elif kind == "eat":   # ¿qué come?: ("scene", "eat", animal, [op1, op2, op3], idx_correcta, "¿PREGUNTA?", "¡RESPUESTA!", color) + qmark + reveal (la comida vuela a la boca y se la come) + confetti
+        ani, ops, ok_, qtxt, lab, cn = b["args"][:6]
+        rev = b["reveal"] is not None and t >= b["reveal"]; rt = t - b["reveal"] if rev else 0.0
+        if L.v: acx, acy, asz = 540, 690, 520; slots = [(195, 1075, 140), (540, 1075, 140), (885, 1075, 140)]
+        else: acx, acy, asz = 1030, 440, 420; slots = [(790, 800, 108), (1030, 800, 108), (1270, 800, 108)]
+        if ani == "conejo": acy += 28   # orejas largas: que no tapen la pregunta
+        mx, my = acx, acy + asz * 0.15; EATS = (0.65, 1.1, 1.55)   # tres mordidas
+        chew = max((1 - abs(rt - e_ - 0.12) / 0.2 for e_ in EATS), default=0) if rev else 0; chew = clamp(chew)
+        p = elastic(bt / 0.55)
+        if rev and rt > 0.3:   # brillo detrás del animal
+            q = ease((rt - 0.3) / 0.5); n_ = 14
+            for k in range(n_):
+                a = math.radians(k * 360 / n_ + t * 25); r2 = asz * 0.56 * q; w = 0.13
+                d.polygon([(acx, acy), (acx + r2 * math.cos(a - w), acy + r2 * math.sin(a - w)), (acx + r2 * math.cos(a + w), acy + r2 * math.sin(a + w))], fill=(255, 240, 150))
+        spr_ = sprite(ani, asz)
+        if chew > 0.01: spr_ = spr_.resize((int(asz * (1 + 0.06 * chew)), int(asz * (1 - 0.07 * chew))), Image.BILINEAR)
+        hop = -abs(math.sin((rt - 2.0) * 6)) * 26 if rev and 2.0 < rt < 4.0 else math.sin(t * 2.4) * 6
+        paste_c(im, spr_, acx, acy + hop, p, math.sin(t * 2) * 3)
+        for k, (ok, (x, y, rr)) in enumerate(zip(ops, slots)):
+            tt = bt - 0.45 - k * 0.22
+            if tt < 0: continue
+            won = rev and k == ok_; al = 0.3 if rev and not won else 1.0; q = elastic(tt / 0.5); R_ = rr * q
+            bob = math.sin(t * 3 + k * 1.3) * 5 if not rev else 0
+            d.ellipse([x - R_ + 5, y - R_ + 9 + bob, x + R_ + 5, y + R_ + 9 + bob], fill=(70, 130, 70))
+            d.ellipse([x - R_, y - R_ + bob, x + R_, y + R_ + bob], fill=(255, 250, 232) if al == 1.0 else (214, 222, 206), outline=COL["yellow"] if won else (255, 255, 255), width=14 if won else 9)
+            fs_ = int(rr * 1.75)
+            if not won: paste_c(im, sprite(ok, fs_), x, y + bob, q, math.sin(t * 2 + k) * 5, alpha=al)
+            elif rt > 0.35:   # tilde en el lugar vacío
+                v = elastic((rt - 0.35) / 0.5); d.line([(x - 48 * v, y + 4 * v), (x - 12 * v, y + 42 * v), (x + 54 * v, y - 40 * v)], fill=COL["green"], width=max(1, int(26 * v)), joint="curve")
+        if rev:
+            x0, y0, rr = slots[ok_]; fs_ = int(rr * 1.75); u = ease(rt / 0.55)
+            left = 1.0 - sum(0.34 for e_ in EATS if rt > e_ + 0.12)
+            if left > 0.05:
+                paste_c(im, sprite(ops[ok_], fs_), x0 + (mx - x0) * u, y0 + (my - y0) * u - math.sin(math.pi * u) * 90 + 40 * u, 0.35 + 0.65 * left, math.sin(rt * 14) * 7)
+            rn = random.Random(11)
+            for j, e_ in enumerate(EATS):   # miguitas
+                ct = rt - e_ - 0.12
+                if 0 <= ct < 0.7:
+                    for k in range(9):
+                        a = rn.uniform(-math.pi, 0); sp = rn.uniform(160, 420); sz_ = rn.uniform(12, 22) * (1 - ct / 0.7)
+                        x, y = mx + sp * ct * math.cos(a), my + 40 + sp * ct * math.sin(a) + 900 * ct * ct
+                        d.ellipse([x - sz_, y - sz_, x + sz_, y + sz_], fill=COL[cn])
+                if 0 <= ct < 0.75:
+                    side = (-1, 1, -1)[j]; v = elastic(ct / 0.35)
+                    outlined(d, (acx + side * asz * (0.62 if L.v else 0.68), acy - 90 + j * 55), "¡ÑAM!", font(max(1, 70 * v)), (255, 255, 255), sw=max(1, int(9 * v)))
+        hy = L.num_c[1] + (10 if L.v else 0)
+        if rev: banner(d, L, lab, rt, y=hy, size=108 if len(lab) <= 13 else 90, col=COL[cn])
+        elif bt > 0.35: outlined(d, (L.W / 2, hy + math.sin(t * 5) * 6), qtxt, fit_font(qtxt, L.W - 120, 92), COL["cyan"], sw=10)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
     if kind in ("card", "size", "bye", "animal", "fruit", "bowl", "word", "letter", "shape", "spattern", "teens", "odd", "paint", "colorw", "mix", "gone") and b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])

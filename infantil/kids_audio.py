@@ -213,6 +213,15 @@ def drum():
         s_ = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.6 * np.exp(-e / 0.03))) / SR) * np.exp(-e / 0.1) * 0.55; i = int(x0 * SR); out[i:i + n_] += s_
     return out
 GIFTSFX = {"pelota": np.concatenate([boing(), boing(), boing()]), "tambor": drum(), "tren": whistle(), "auto": horn()}
+def munch():   # tres mordiditas crocantes (escena "eat")
+    out = np.zeros(int(1.5 * SR))
+    for k in range(3):
+        for j, g_ in ((0.0, 1.0), (0.07, 0.6), (0.12, 0.4)):
+            n_ = int(0.07 * SR); e = np.arange(n_) / SR
+            s_ = sosfilt(butter(2, [700, 4200], "band", fs=SR, output="sos"), rng.normal(0, 1, n_) * (rng.random(n_) > 0.6)) * np.exp(-e / 0.018)
+            i = int((k * 0.45 + j) * SR); out[i:i + n_] += s_ / np.abs(s_).max() * 0.42 * g_
+    return out
+MUNCH = munch()
 P, D, T, W, R, HS = pop(), ding(), tada(), whoosh(), rumble(), hiss()
 VSFX["cohete"] = R
 cur = None
@@ -225,6 +234,7 @@ for e in EV:
         if cur is not None and k == "scene" and a[1] == "sea": at(s0 + 0.2, bubbles(1.0, 6), 0.6)
         if cur is not None and cur[1] == "gift" and k == "sa" and cur[3] in GIFTSFX:
             at(s0 + 0.05, GIFTSFX[cur[3]]); continue
+        if cur is not None and cur[1] == "eat" and k == "reveal": at(s0 + 0.72, MUNCH)
         if k == "dindon": at((e["end"] if e["text"] else s0) + 0.1, bigbell(a[1])); continue
         if k == "chispas": at(s0 + 0.1, sparkle(), 1.2); continue
         if cur is not None and cur[1] == "wx" and k == "sa" and cur[2] in WXSFX:
