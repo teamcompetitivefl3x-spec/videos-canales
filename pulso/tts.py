@@ -13,6 +13,9 @@ GAP_SECT = 1.10   # pausa entre secciones
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\b1993\b", "mil novecientos noventa y tres"), (r"\bAndrew Beal\b", "Ándru Bil"), (r"\bBeal\b", "Bil"),
+    (r"\b3 al cubo\b", "tres al cubo"), (r"\b6 al cubo\b", "seis al cubo"), (r"\b3 a la quinta\b", "tres a la quinta"), (r"\bpor 3\b", "por tres"),
+    (r"\bque 2\b", "que dos"), (r"\b33 años\b", "treinta y tres años"), (r"\b2 años\b", "dos años"),
     (r"\bTracebit\b", "Tréis bit"), (r"\bTetris\b", "Tétris"), (r"\bPong\b", "Pong"), (r"\bNetHack\b", "Net Jak"), (r"2,7 veces", "dos coma siete veces"), (r"\bSpace Invaders\b", "Spéis Invéiders"),
     (r"21 %", "veintiuno por ciento"), (r"4\.003", "cuatro mil tres"),
     (r"\b30 a 0\b", "treinta a cero"), (r"3\.030", "tres mil treinta"), (r"\bSkydive\b", "Skái dáiv"), (r"\bMac\b", "Mak"), (r"\bmouse\b", "máus"),
