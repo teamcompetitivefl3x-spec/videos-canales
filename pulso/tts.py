@@ -10,9 +10,21 @@ SR = 24000
 GAP_SENT = 0.28   # pausa entre frases
 GAP_PARA = 0.60   # pausa entre párrafos
 GAP_SECT = 1.10   # pausa entre secciones
+import os
+PAUSAS = {int(k): float(v) for k, v in json.loads(os.environ.get("PAUSAS", "{}")).items()}  # pausa extra tras la frase i: PAUSAS='{"0": 1.0}'
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\b35 puntos de 42\b", "treinta y cinco puntos de cuarenta y dos"), (r"\b42 de 42\b", "cuarenta y dos de cuarenta y dos"),
+    (r"\b666 participantes\b", "seiscientos sesenta y seis participantes"), (r"\b117 países\b", "ciento diecisiete países"), (r"\bShanghái\b", "Shangái"),
+    (r"\bXiaohongshu\b", "Shiáo jong shú"), (r"\bHuawei\b", "Juáwei"), (r"\bAlek Safar\b", "Álek Safár"), (r"\bClockBench\b", "Clok bench"),
+    (r"\b180 relojes\b", "ciento ochenta relojes"), (r"\b36 diseños\b", "treinta y seis diseños"), (r"\b89 %", "ochenta y nueve por ciento"),
+    (r"\b13 %", "trece por ciento"), (r"\b52 modelos\b", "cincuenta y dos modelos"), (r"\b67 %", "sesenta y siete por ciento"),
+    (r"\b100 % de", "cien por ciento de"), (r"\b2,5 %", "dos coma cinco por ciento"), (r"\b1988\b", "mil novecientos ochenta y ocho"),
+    (r"\bHans Moravec\b", "Jans Móravek"), (r"\bMoravec\b", "Móravek"), (r"\bPrinceton\b", "Prínston"), (r"\bArvind Narayanan\b", "Árvind Naráianan"),
+    (r"\b50 %", "cincuenta por ciento"), (r"\b88 %", "ochenta y ocho por ciento"), (r"\b91 %", "noventa y uno por ciento"),
+    (r"\b24 de noviembre\b", "veinticuatro de noviembre"), (r"\b544 preguntas\b", "quinientas cuarenta y cuatro preguntas"),
+    (r"\b96 y el 98 %", "noventa y seis y el noventa y ocho por ciento"), (r"\b86 %", "ochenta y seis por ciento"), (r"\b73 %", "setenta y tres por ciento"),
     (r"\b1993\b", "mil novecientos noventa y tres"), (r"\bAndrew Beal\b", "Ándru Bil"), (r"\bBeal\b", "Bil"),
     (r"\b3 al cubo\b", "tres al cubo"), (r"\b6 al cubo\b", "seis al cubo"), (r"\b3 a la quinta\b", "tres a la quinta"), (r"\bpor 3\b", "por tres"),
     (r"\bque 2\b", "que dos"), (r"\b33 años\b", "treinta y tres años"), (r"\b2 años\b", "dos años"),
@@ -202,6 +214,7 @@ def main():
     for i, it in enumerate(items):
         if prev is not None:
             gap = GAP_SECT if it["sec"] != prev["sec"] else (GAP_PARA if it["para"] != prev["para"] else GAP_SENT)
+            gap += PAUSAS.get(i - 1, 0)
             audio.append(np.zeros(int(gap * SR), dtype=np.float32)); t += gap
         s, sr = k.create(tts_text(it["text"]), voice=VOICE, speed=SPEED, lang="es")
         s = s.astype(np.float32)
