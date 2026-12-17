@@ -50,6 +50,8 @@ def build_blocks():
                 elif k == "rpop": cur["rpops"].append((a[1], t))
                 elif k == "cd": cur["cd"].append((a[1], t))
                 elif k == "bg": cur["bg"] = a[1]
+                elif k == "play": cur.setdefault("plays", []).append((t, a[1], a[2], a[3] if len(a) > 3 else 1.0))   # suena una frase de instr.py
+                elif k in ("beat", "turn"): cur.setdefault("beats", []).append((k, t))
                 elif k in ("confetti", "launch", "sa", "sb", "sc", "reveal", "popall", "dancing", "fill", "sea"): cur[k] = t
     for i, b in enumerate(blocks):
         b["end"] = blocks[i + 1]["start"] if i + 1 < len(blocks) else TOTAL
@@ -1758,6 +1760,216 @@ def draw_tree(im, L, t, have, new, pops, lights_on, star_t, dx=0, dy=0):
         paste_c(im, sprite("estrella", 150, COL["yellow"]), x, y, 1 + 0.5 * (1 - p), math.sin(t * 2) * 5 + (1 - p) * 360)
 # ---------- fin Navidad ----------
 
+# ---------- instrumentos musicales ----------
+import instr as INS
+INSTR_SPRITES = ("tambornp", "tamborc", "palillo", "maracas", "maraca", "guitarra", "piano", "trompeta", "flauta", "xilofono", "xilofonosp", "mazo", "triangulom", "nota", "mano")
+INSTR_COL = {"tambor": "blue", "maracas": "red", "guitarra": "orange", "piano": "purple", "trompeta": "yellow", "flauta": "green", "xilofono": "pink", "triangulom": "cyan"}
+XB = [(-1.17 + k * 0.334, 0.98 - k * 0.062) for k in range(8)]   # barras del xilófono: (x, medio alto)
+XCOL = ("red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink")
+PKX = [-1.08 + k * 0.27 for k in range(9)]   # bordes de las teclas blancas del piano
+PKY = (0.12, 0.86)
+def _maraca(d, K, fx, fy, r, ang, col):
+    """Maraca con el mango hacia abajo, girada ang grados alrededor de (fx, fy) = centro de la cabeza."""
+    a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
+    def R(x, y): return (fx + r * (x * ca - y * sa), fy + r * (x * sa + y * ca))
+    dcol = _darker(col, 0.78)
+    d.line([R(0, 0.5), R(0, 1.66)], fill=K((170, 110, 60)), width=int(r * 0.2))
+    x, y = R(0, 1.66); d.ellipse([x - r * 0.15, y - r * 0.15, x + r * 0.15, y + r * 0.15], fill=K((140, 88, 46)))
+    d.polygon([R(0.62 * math.cos(k * math.pi / 24), 0.78 * math.sin(k * math.pi / 24)) for k in range(48)], fill=col, outline=dcol)
+    d.polygon([R(-0.6, 0.12), R(0.6, 0.12), R(0.5, 0.42), R(-0.5, 0.42)], fill=K((255, 255, 255)))
+    zz = [R(-0.55 + k * 0.1375, 0.18 if k % 2 else 0.36) for k in range(9)]
+    d.line(zz, fill=K((60, 120, 240)), width=int(r * 0.07), joint="curve")
+    for sx in (-1, 1):
+        x, y = R(sx * 0.24, -0.16); e = r * 0.13
+        d.ellipse([x - e, y - e * 1.2, x + e, y + e * 1.2], fill=(255, 255, 255)); d.ellipse([x - e * .6, y - e * .5, x + e * .6, y + e * .8], fill=COL["dark"])
+    d.line([R(-0.1, 0.0), R(0, 0.05), R(0.1, 0.0)], fill=COL["dark"], width=max(2, int(r * 0.04)), joint="curve")
+    d.line([R(-0.38, -0.42), R(-0.2, -0.6)], fill=(255, 255, 255, 190), width=int(r * 0.08))
+def instr_sprite_draw(im, d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012)); dk = COL["dark"]
+    if kind in ("tambornp", "tamborc"):   # tambor con carita (np: sin palillos, se animan aparte)
+        col = C("blue"); top = K((250, 244, 226)); ye = K((255, 211, 51))
+        d.rectangle([c - r * 1.05, c - r * 0.3, c + r * 1.05, c + r * 0.85], fill=col); d.ellipse([c - r * 1.05, c + r * 0.5, c + r * 1.05, c + r * 1.2], fill=col)
+        d.arc([c - r * 1.05, c + r * 0.42, c + r * 1.05, c + r * 1.12], 0, 180, fill=ye, width=int(r * 0.13))
+        def eb(x): return 0.32 * math.sqrt(max(0, 1 - (x / 1.05) ** 2))   # curva del borde
+        for k in range(6):
+            xs = [-0.99 + k * 0.33 + q * 0.165 for q in range(3)]
+            d.line([(c + r * xs[0], c + r * (-0.25 + eb(xs[0]))), (c + r * xs[1], c + r * (0.68 + eb(xs[1]))), (c + r * xs[2], c + r * (-0.25 + eb(xs[2])))], fill=K((255, 255, 255)), width=lw * 2)
+        d.ellipse([c - r * 1.05, c - r * 0.68, c + r * 1.05, c + r * 0.08], fill=ye)
+        d.ellipse([c - r * 0.95, c - r * 0.65, c + r * 0.95, c - r * 0.02], fill=top)
+        _eyes(d, c, c + r * 0.36, r * 0.95, dx=0.3, s=0.15); d.arc([c - r * 0.18, c + r * 0.42, c + r * 0.18, c + r * 0.7], 15, 165, fill=dk, width=lw)
+        if kind == "tamborc":
+            for sx in (-1, 1):
+                d.line([(c + sx * r * .28, c - r * .4), (c + sx * r * 1.2, c - r * 1.22)], fill=K((170, 110, 60)), width=int(r * .1)); d.ellipse([c + sx * r * .28 - r * .14, c - r * .53, c + sx * r * .28 + r * .14, c - r * .25], fill=K((240, 70, 70)))
+    elif kind == "palillo":   # palillo vertical con la bolita abajo
+        d.line([(c, c - r * 1.1), (c, c + r * 0.9)], fill=K((170, 110, 60)), width=int(W * 0.06))
+        d.ellipse([c - r * 0.28, c + r * 0.62, c + r * 0.28, c + r * 1.18], fill=K((240, 70, 70)))
+    elif kind == "mazo":   # baqueta del xilófono, bolita abajo
+        d.line([(c, c - r * 1.2), (c, c + r * 0.9)], fill=K((170, 110, 60)), width=int(W * 0.05))
+        d.ellipse([c - r * 0.3, c + r * 0.6, c + r * 0.3, c + r * 1.2], fill=K((70, 70, 95))); d.ellipse([c - r * 0.16, c + r * 0.7, c, c + r * 0.86], fill=(255, 255, 255, 160))
+    elif kind == "maraca": _maraca(d, K, c, c - r * 0.5, r * 1.0, 0, C("red"))
+    elif kind == "maracas":
+        _maraca(d, K, c + r * 0.62, c - r * 0.5, r * 0.9, 24, K(COL["green"]) if C("red") == COL["red"] else C("red")); _maraca(d, K, c - r * 0.62, c - r * 0.5, r * 0.9, -24, C("red"))
+    elif kind == "guitarra":
+        tmp = Image.new("RGBA", im.size, (0, 0, 0, 0)); e = ImageDraw.Draw(tmp); wood = C("orange"); dw = _darker(wood, 0.78); y0 = c + r * 0.55
+        e.rounded_rectangle([c - r * 0.13, c - r * 1.15, c + r * 0.13, c + r * 0.3], radius=int(r * 0.04), fill=K((130, 80, 45)))
+        e.rounded_rectangle([c - r * 0.2, c - r * 1.5, c + r * 0.2, c - r * 1.08], radius=int(r * 0.07), fill=K((105, 62, 35)))
+        for sx in (-1, 1):
+            for k in range(3): x, y = c + sx * r * 0.25, c - r * (1.42 - k * 0.13); e.ellipse([x - r * .06, y - r * .05, x + r * .06, y + r * .05], fill=K((250, 244, 226)))
+        for k in range(6): yy = c - r * (1.0 - k * 0.17); e.line([(c - r * .13, yy), (c + r * .13, yy)], fill=K((220, 200, 160)), width=lw)
+        for g, col in ((0.06, dw), (0.0, wood)):
+            e.ellipse([c - r * (0.56 + g), y0 - r * (0.78 + g), c + r * (0.56 + g), y0 + r * (0.12 + g)], fill=col)
+            e.ellipse([c - r * (0.78 + g), y0 - r * (0.22 + g), c + r * (0.78 + g), y0 + r * (0.92 + g)], fill=col)
+        e.ellipse([c - r * .27, y0 - r * .47, c + r * .27, y0 + r * .07], fill=K((250, 225, 150))); e.ellipse([c - r * .2, y0 - r * .4, c + r * .2, y0], fill=K((90, 52, 30)))
+        e.rounded_rectangle([c - r * .28, y0 + r * .42, c + r * .28, y0 + r * .53], radius=int(r * .04), fill=K((105, 62, 35)))
+        for k in range(6): x = c + r * (-0.1 + k * 0.04); e.line([(x, c - r * 1.1), (x, y0 + r * .45)], fill=K((255, 252, 240)), width=max(1, int(lw * 0.55)))
+        for sx in (-1, 1):
+            x, y, q = c + sx * r * 0.44, y0 + r * 0.26, r * 0.14
+            e.ellipse([x - q, y - q * 1.2, x + q, y + q * 1.2], fill=(255, 255, 255), outline=dk, width=max(1, int(q * .18))); e.ellipse([x - q * .6, y - q * .5, x + q * .6, y + q * .85], fill=dk); e.ellipse([x - q * .3, y - q * .45, x + q * .08, y - q * .05], fill=(255, 255, 255))
+        e.arc([c - r * .25, y0 + r * .46, c + r * .25, y0 + r * .8], 15, 165, fill=dk, width=lw)
+        im.alpha_composite(tmp.rotate(-28, resample=Image.BICUBIC, center=(c, c)))
+    elif kind == "piano":
+        col = C("purple"); dc = _darker(col, 0.8)
+        for sx in (-1, 1): d.rounded_rectangle([c + sx * r * 1.0 - r * .11, c + r * .8, c + sx * r * 1.0 + r * .11, c + r * 1.25], radius=int(r * .05), fill=dc)
+        d.rounded_rectangle([c - r * 1.25, c - r * .98, c + r * 1.25, c + r * 1.02], radius=int(r * .16), fill=col, outline=dc, width=lw * 2)
+        d.rounded_rectangle([c - r * 1.34, c - r * 1.08, c + r * 1.34, c - r * .86], radius=int(r * .1), fill=dc)
+        d.rounded_rectangle([c - r * 1.16, c + r * .04, c + r * 1.16, c + r * .94], radius=int(r * .05), fill=K((60, 50, 85)))
+        for k in range(8): d.rounded_rectangle([c + r * PKX[k] + lw * .4, c + r * PKY[0], c + r * PKX[k + 1] - lw * .4, c + r * PKY[1]], radius=int(r * .035), fill=K((255, 255, 250)))
+        for k in (0, 1, 3, 4, 5): x = c + r * PKX[k + 1]; d.rounded_rectangle([x - r * .075, c + r * PKY[0], x + r * .075, c + r * .55], radius=int(r * .025), fill=dk)
+        _eyes(d, c, c - r * .52, r, dx=0.34, s=0.17); _cheeks(d, c, c - r * .3, r, 0.62); d.arc([c - r * .2, c - r * .5, c + r * .2, c - r * .18], 15, 165, fill=dk, width=lw)
+    elif kind == "trompeta":
+        g = C("yellow") if C("yellow") != COL["yellow"] else K((255, 196, 40)); dg = _darker(g, 0.8); hi = _lighter(g, 0.5); y = c - r * .12; tw = int(r * .2)
+        tmp = Image.new("RGBA", im.size, (0, 0, 0, 0)); e = ImageDraw.Draw(tmp)
+        for w_, col in ((tw + lw * 2, dg), (tw, g)):   # vuelta del tubo
+            o_ = (w_ - tw) / 2; e.rounded_rectangle([c - r * .72 - o_, y - tw / 2 - o_, c + r * .42 + o_, y + r * .62 + o_], radius=int(r * .3 + o_), outline=col, width=w_)
+        e.rectangle([c - r * 1.2, y - tw / 2 - lw, c + r * .7, y + tw / 2 + lw], fill=dg); e.rectangle([c - r * 1.2, y - tw / 2, c + r * .7, y + tw / 2], fill=g)
+        e.polygon([(c - r * 1.2, y - r * .07), (c - r * 1.2, y + r * .07), (c - r * 1.38, y + r * .16), (c - r * 1.38, y - r * .16)], fill=dg)
+        up = []; dn = []
+        for k in range(21): u = k / 20; h = tw / 2 + r * .5 * u ** 2.6; up.append((c + r * (.55 + .72 * u), y - h)); dn.append((c + r * (.55 + .72 * u), y + h))
+        e.polygon(up + dn[::-1], fill=g); e.line(up, fill=dg, width=lw); e.line(dn, fill=dg, width=lw)
+        e.ellipse([c + r * 1.12, y - r * .62, c + r * 1.4, y + r * .62], fill=dg); e.ellipse([c + r * 1.17, y - r * .55, c + r * 1.37, y + r * .55], fill=K((190, 120, 30)))
+        for k, cn in enumerate(("red", "green", "blue")):   # pistones
+            x = c + r * (-.46 + k * .3); e.rounded_rectangle([x - r * .11, y - r * .2, x + r * .11, y + r * .6], radius=int(r * .05), fill=hi, outline=dg, width=lw)
+            e.rectangle([x - r * .035, y - r * .42, x + r * .035, y - r * .2], fill=dg); e.ellipse([x - r * .13, y - r * .54, x + r * .13, y - r * .36], fill=K(COL[cn]))
+        e.line([(c - r * 1.1, y - tw * .2), (c - r * .65, y - tw * .2)], fill=(255, 255, 255, 190), width=lw)
+        im.alpha_composite(tmp.rotate(10, resample=Image.BICUBIC, center=(c, c)))
+    elif kind == "flauta":   # flauta dulce
+        tmp = Image.new("RGBA", im.size, (0, 0, 0, 0)); e = ImageDraw.Draw(tmp); col = C("green"); dc = _darker(col, 0.75); wh = K((255, 250, 232))
+        e.polygon([(c - r * .1, c - r * 1.62), (c + r * .12, c - r * 1.62), (c + r * .2, c - r * 1.05), (c - r * .2, c - r * 1.05)], fill=wh)
+        e.rounded_rectangle([c - r * .22, c - r * 1.15, c + r * .22, c + r * 1.25], radius=int(r * .1), fill=col, outline=dc, width=lw)
+        for yy in (-.82, .95): e.rounded_rectangle([c - r * .27, c + r * yy, c + r * .27, c + r * (yy + .17)], radius=int(r * .05), fill=wh)
+        e.polygon([(c - r * .19, c + r * 1.2), (c + r * .19, c + r * 1.2), (c + r * .32, c + r * 1.55), (c - r * .32, c + r * 1.55)], fill=col); e.rounded_rectangle([c - r * .35, c + r * 1.48, c + r * .35, c + r * 1.62], radius=int(r * .05), fill=wh)
+        e.rectangle([c - r * .1, c - r * 1.1, c + r * .1, c - r * .95], fill=dk)
+        for k in range(6): yy = c + r * (-.45 + k * .24); e.ellipse([c - r * .085, yy - r * .085, c + r * .085, yy + r * .085], fill=dk)
+        e.line([(c - r * .14, c - r * .6), (c - r * .14, c + r * .85)], fill=(255, 255, 255, 130), width=lw)
+        tmp = tmp.resize((int(W * 1.2), int(W * 0.98)), Image.LANCZOS).rotate(42, resample=Image.BICUBIC, expand=True)   # más gordita
+        ox, oy = (tmp.width - W) // 2, (tmp.height - W) // 2; im.alpha_composite(tmp.crop((ox, oy, ox + W, oy + W)))
+    elif kind in ("xilofono", "xilofonosp"):
+        for sy in (-1, 1): d.line([(c - r * 1.32, c + sy * r * .62), (c + r * 1.32, c + sy * r * .3)], fill=K((150, 95, 50)), width=int(r * .15))
+        for k, (x, h) in enumerate(XB):
+            col = K(COL[XCOL[k]]); d.rounded_rectangle([c + r * (x - .145), c - r * h, c + r * (x + .145), c + r * h], radius=int(r * .07), fill=col, outline=_darker(col, .8), width=lw)
+            for sy in (-1, 1): yy = c + sy * r * (.62 - .32 * (k + .5) / 8); d.ellipse([c + r * x - r * .045, yy - r * .045, c + r * x + r * .045, yy + r * .045], fill=(255, 255, 255))
+        if kind == "xilofono":
+            for x0, x1 in ((-.85, .15), (.95, -.1)):
+                d.line([(c + r * x0, c + r * 1.25), (c + r * x1, c + r * .05)], fill=K((170, 110, 60)), width=int(r * .09)); q = r * .16
+                d.ellipse([c + r * x1 - q, c + r * .05 - q, c + r * x1 + q, c + r * .05 + q], fill=K((70, 70, 95)))
+    elif kind == "triangulom":   # triángulo musical con su varilla
+        st = K((120, 200, 235)); ds = _darker(st, .72); P3 = [(c + r * .62, c + r * .95), (c - r * .98, c + r * .95), (c, c - r * .72), (c + r * .98, c + r * .8)]
+        d.line([(c, c - r * 1.35), (c, c - r * .72)], fill=K((240, 70, 70)), width=int(r * .07)); d.ellipse([c - r * .16, c - r * 1.5, c + r * .16, c - r * 1.2], outline=K((240, 70, 70)), width=int(r * .07))
+        for w_, col in ((r * .25, ds), (r * .17, st)):
+            d.line(P3, fill=col, width=int(w_))
+            for x, y in P3: d.ellipse([x - w_ / 2, y - w_ / 2, x + w_ / 2, y + w_ / 2], fill=col)
+        d.line([(c - r * .8, c + r * .9), (c - r * .05, c - r * .42)], fill=(255, 255, 255, 170), width=int(r * .04))
+        _eyes(d, c, c + r * .3, r * .9, dx=0.26, s=0.15); d.arc([c - r * .17, c + r * .36, c + r * .17, c + r * .62], 15, 165, fill=dk, width=lw)
+    elif kind == "nota":
+        col = C("purple")
+        for x in (-.72, .58): d.ellipse([c + r * (x - .42), c + r * .5, c + r * (x + .36), c + r * 1.1], fill=col)
+        for x in (-.46, .84): d.rectangle([c + r * (x - .02), c - r * .95, c + r * (x + .13), c + r * .8], fill=col)
+        d.polygon([(c - r * .48, c - r * .95), (c + r * .97, c - r * 1.2), (c + r * .97, c - r * .78), (c - r * .48, c - r * .53)], fill=col)
+    elif kind == "mano":   # manito abierta
+        col = K((255, 205, 90)); ol = K((215, 150, 40))
+        for g, q in ((r * .06, ol), (0, col)):
+            for x, y, ww in ((-.48, -.75, .2), (-.14, -1.02, .2), (.2, -.98, .2), (.52, -.68, .19)): d.line([(c + r * x * .9, c + r * .2), (c + r * x * 1.1, c + r * y)], fill=q, width=int(r * ww * 1.35 + 2 * g)); d.ellipse([c + r * x * 1.1 - r * ww * .67 - g, c + r * y - r * ww * .67 - g, c + r * x * 1.1 + r * ww * .67 + g, c + r * y + r * ww * .67 + g], fill=q)
+            d.line([(c - r * .3, c + r * .6), (c - r * .98, c + r * .05)], fill=q, width=int(r * .3 + 2 * g)); d.ellipse([c - r * .98 - r * .15 - g, c + r * .05 - r * .15 - g, c - r * .98 + r * .15 + g, c + r * .05 + r * .15 + g], fill=q)
+            d.rounded_rectangle([c - r * .62 - g, c - r * .1 - g, c + r * .66 + g, c + r * 1.0 + g], radius=int(r * .4), fill=q)
+
+def play_notes(b, t, kinds=None):
+    """Notas absolutas ya programadas en el bloque (acciones play) -> [(t0, midi, dur, fuerza, instrumento)]."""
+    if "_pn" not in b:
+        b["_pn"] = [(t0 + x, m, dd, v * g, k) for t0, k, ph, g in b.get("plays", []) for x, m, dd, v in INS.phrase(k, ph)]
+    return [n for n in b["_pn"] if kinds is None or n[4] in kinds]
+def live_instr(im, kind, cx, cy, sz, t, notes_, alpha=1.0, fly=True, seed=0):
+    """Dibuja el instrumento y lo anima con sus notas (palillos, teclas, barras, sacudidas, notitas que vuelan)."""
+    u = sz * 0.36; past = [n for n in notes_ if n[0] <= t]; nxt = [n for n in notes_ if n[0] > t]
+    last = past[-1] if past else None; dt = t - last[0] if last else 9.0; to = nxt[0][0] - t if nxt else 9.0; amp = last[3] if last else 1.0
+    hit = math.exp(-dt / 0.12) * amp if last else 0.0; idx = len(past); bob = math.sin(t * 2.4 + seed) * sz * 0.012
+    playing = dt < 0.7 or to < 0.5
+    if kind == "tambor":
+        paste_c(im, sprite("tambornp", sz), cx, cy + bob + hit * sz * .012, 1 + .035 * hit, 0, alpha)
+        st = int(sz * .62)
+        for s_ in (-1, 1):
+            turn = (idx % 2 == 0) == (s_ < 0)   # a qué mano le toca el próximo golpe
+            lastm = (idx % 2 == 1) == (s_ < 0)
+            lift = 1.0 if not playing else clamp(to / 0.16) if turn else clamp(dt / 0.2) if lastm else 1.0
+            tipx, tipy = cx + s_ * u * (.34 + .2 * lift), cy + bob - u * (.42 + .62 * lift); hx, hy = cx + s_ * u * 1.45, cy + bob - u * (1.25 + .25 * lift)
+            ang = math.degrees(math.atan2(tipx - hx, tipy - hy)); ln = st * .36 * 2.1; k_ = math.hypot(tipx - hx, tipy - hy) or 1
+            mx, my = tipx + (hx - tipx) / k_ * ln / 2, tipy + (hy - tipy) / k_ * ln / 2
+            paste_c(im, sprite("palillo", st), mx, my, 1, ang, alpha)
+    elif kind == "maracas":
+        for s_ in (-1, 1):
+            sh = math.sin(dt * 38) * 13 * math.exp(-dt / .14) if last else 0
+            paste_c(im, sprite("maraca", int(sz * .9), color=None if s_ < 0 else COL["green"]), cx + s_ * u * .68, cy + bob + (abs(sh) * -.6 if playing else 0), 1, -s_ * 20 * -1 * -1 + sh * s_, alpha)
+    elif kind == "xilofono":
+        paste_c(im, sprite("xilofonosp", sz), cx, cy + bob, 1, 0, alpha); d = ImageDraw.Draw(im)
+        def bi(m): return INS.SCALE.index(m) if m in INS.SCALE else 7
+        if last and dt < .35:
+            k = bi(last[1]); x, h = XB[k]; a = int(190 * (1 - dt / .35)); ov = Image.new("RGBA", (int(u * .3), int(u * 2 * h)), (255, 255, 255, a)); im.alpha_composite(ov, (int(cx + u * (x - .15)), int(cy + bob - u * h)))
+        tgt = nxt[0] if (nxt and to < .22) else last if (last and dt < 1.2) else None
+        kx = XB[bi(tgt[1])][0] if tgt else .9
+        if last and nxt and to < .22: kx0 = XB[bi(last[1])][0]; kx = kx0 + (kx - kx0) * ease(1 - to / .22)
+        lift = min(clamp(dt / .12), clamp(to / .1)) if tgt else 1.0
+        ms = int(sz * .5); paste_c(im, sprite("mazo", ms), cx + u * kx + ms * .12, cy + bob - ms * .40 - u * .22 * lift + u * .1, 1, -16, alpha)
+    elif kind == "piano":
+        paste_c(im, sprite("piano", sz), cx, cy + bob, 1 + .015 * hit, 0, alpha)
+        for n in past[-5:]:
+            if t - n[0] < max(.22, n[2] * .8):
+                m = n[1]
+                while m < 72: m += 12
+                while m > 84: m -= 12
+                k = INS.SCALE.index(m) if m in INS.SCALE else min(range(8), key=lambda q: abs(INS.SCALE[q] - m))
+                kw, kh = int(u * .24), int(u * (PKY[1] - .58)); ov = Image.new("RGBA", (max(1, kw), max(1, kh)), RAINBOW[k] + (int(255 * alpha),))
+                im.alpha_composite(ov, (int(cx + u * (PKX[k] + .015)), int(cy + bob + u * .57)))
+    elif kind == "trompeta":
+        bl = 0.0
+        if last and dt < last[2] + .05: bl = 1.0
+        paste_c(im, sprite("trompeta", sz), cx - u * .05 * hit, cy + bob, 1 + .05 * bl * (1 + .4 * math.sin(t * 30)) * .6, 6 * bl * math.sin(t * 7), alpha)
+        if bl and fly:
+            d = ImageDraw.Draw(im)
+            for k in range(3):
+                ph = (dt * 2.2 + k / 3) % 1; R_ = u * (.25 + .6 * ph); bx, by = cx + u * 1.35, cy + bob - u * .32
+                d.arc([bx - R_, by - R_, bx + R_, by + R_], -42, 32, fill=(255, 255, 255), width=max(2, int(sz * .016 * (1 - ph) + 2)))
+    elif kind == "guitarra":
+        vib = math.sin(dt * 60) * 2.2 * math.exp(-dt / .25) if last else 0
+        paste_c(im, sprite("guitarra", sz), cx + vib, cy + bob, 1 + .03 * hit, vib * .8, alpha)
+    elif kind == "flauta":
+        bl = 1.0 if last and dt < last[2] + .05 else 0.0
+        paste_c(im, sprite("flauta", sz), cx, cy + bob - 4 * bl, 1 + .02 * bl, 5 * bl * math.sin(t * 5), alpha)
+    elif kind == "triangulom":
+        sw = math.sin(dt * 9) * 9 * math.exp(-dt / .8) if last else math.sin(t * 2) * 3
+        if last and dt < 1.3 and fly:
+            d = ImageDraw.Draw(im)
+            for k in range(3):
+                q = dt - k * .13
+                if 0 < q < 1.0: R_ = u * (.9 + 1.0 * q); d.ellipse([cx - R_, cy + u * .25 - R_, cx + R_, cy + u * .25 + R_], outline=(255, 255, 255), width=max(1, int(9 * (1 - q))))
+        paste_c(im, sprite("triangulom", sz), cx, cy + bob, 1, sw, alpha)
+        st = int(sz * .5); away = min(clamp(dt / .25), clamp(to / .2)); paste_c(im, sprite("palillo", st, color=None), cx + u * (1.12 + .35 * away), cy + u * (.25 - .12 * away), .9, 62, alpha)
+    else: paste_c(im, sprite(kind, sz), cx, cy + bob, 1 + .04 * hit, 0, alpha)
+    if fly:
+        for j, n in enumerate(notes_):
+            q = t - n[0]
+            if 0 <= q < 1.25 and n[3] > .3:
+                rn = random.Random(j * 13 + seed); x = cx + u * rn.uniform(-1.5, 1.5) + math.sin(q * 5 + j) * 14; y = cy - u * (1.0 + 1.1 * q) + u * rn.uniform(-.1, .4)
+                paste_c(im, sprite("nota", max(20, int(sz * .16)), color=RAINBOW[j % 8]), x, y, elastic(q / .3), math.sin(q * 6 + j) * 14, 1 - ease((q - .7) / .55) if q > .7 else 1)
+
 # ---------- comidas y conejo (juego ¿qué come?) ----------
 FOOD_SPRITES = ("conejo", "zanahoria", "hueso", "pasto")
 def food_sprite_draw(d, kind, c, r, W, C, K):
@@ -1821,7 +2033,8 @@ def food_sprite_draw(d, kind, c, r, W, C, K):
 
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    c = W / 2; r = W * 0.36
+    c = W / 2; r = W * 0.36 * {"guitarra": 0.84, "trompeta": 0.94, "triangulom": 0.9}.get(kind, 1.0)   # que no toquen el borde
+    if kind == "tambor" and getattr(_SC, "MUSIC", None) == "banda": kind = "tamborc"   # tambor con carita en el episodio de música
     if kind == "manzanar": kind = "manzana"; color = color or (230, 45, 55)
     def C(name): return (205, 205, 215) if gray else (color or COL[name])
     def K(rgb):   # color fijo; en gris, conserva la luminosidad para que se vean los detalles
@@ -2031,6 +2244,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         sea_draw(d, kind, c, r, W, C, K)
     elif kind in FOOD_SPRITES:
         food_sprite_draw(d, kind, c, r, W, C, K)
+    elif kind in INSTR_SPRITES:
+        instr_sprite_draw(im, d, kind, c, r, W, C, K)
     return im.resize((size, size), Image.LANCZOS)
 
 KIND = {n: OBJS[n][0] for n in OBJS}
@@ -2431,6 +2646,7 @@ def draw_frame(L, scen, t):
     danc = 1.0 if (kind == "dance" and b["dancing"] and t >= b["dancing"]) or kind in ("title", "end") else 0.0
     if kind in ("review", "sreview", "freview", "bowl", "lreview", "review20", "rainbow", "hop", "week", "day", "story", "share", "down") and b["confetti"] and t >= b["confetti"]: danc = 1.0
     if kind == "cmd" and b["rpops"] and t >= b["rpops"][0][1]: danc = 0.6
+    if kind == "orch" and b["confetti"] and t >= b["confetti"]: danc = 1.0
     if kind == "oreview" and b["confetti"] and t >= b["confetti"]: danc = 1.0
     # ----- contenido -----
     if kind == "title" or kind == "end":
@@ -4110,6 +4326,112 @@ def draw_frame(L, scen, t):
         if rev: banner(d, L, lab, rt, y=hy, size=108 if len(lab) <= 13 else 90, col=COL[cn])
         elif bt > 0.35: outlined(d, (L.W / 2, hy + math.sin(t * 5) * 6), qtxt, fit_font(qtxt, L.W - 120, 92), COL["cyan"], sw=10)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "instr":   # instrumento: ("scene", "instr", sprite, "¡EL TAMBOR!", color, "¡PUM, PUM!"[, "¿QUÉ ES?"]) + play (suena) + qmark + reveal (sombra -> color)
+        sk, lab, cn, ono = b["args"][:4]; qtxt = b["args"][4] if len(b["args"]) > 4 else "¿QUÉ INSTRUMENTO ES?"
+        cx = (L.stage[0] + L.stage[2]) / 2 + 20; cy = (L.stage[1] + L.stage[3]) / 2 + (20 if not L.v else 60); sz = 470 if not L.v else 640
+        pn = play_notes(b, t); rev = b["reveal"] is not None and t >= b["reveal"]; hide = b["reveal"] is not None and not rev
+        near = [n for n in pn if -0.05 <= t - n[0] < max(.45, n[2])]
+        if rev or not hide:
+            d.ellipse([cx - sz * .56, cy - sz * .5, cx + sz * .56, cy + sz * .5], fill=(255, 250, 225))
+            live_instr(im, sk, cx, cy + 12, int(sz * .92), t, pn); d = ImageDraw.Draw(im)
+        else:
+            key = ("sil", sk, sz)
+            if key not in _sp: _sp[key] = silhouette(sprite(sk, sz))
+            hp = max((math.exp(-(t - n[0]) / .12) for n in pn if n[0] <= t), default=0)
+            paste_c(im, _sp[key], cx, cy + math.sin(t * 2.5) * 6, elastic(bt / .5) * (1 + .06 * min(1, hp)), math.sin(t * 3) * 3 + 3 * hp * math.sin(t * 40))
+            for j, n in enumerate(pn):
+                q = t - n[0]
+                if 0 <= q < 1.2: paste_c(im, sprite("nota", 74, color=RAINBOW[j % 8]), cx + ((j * 137) % 440 - 220), cy - 130 - q * 170, elastic(q / .3), math.sin(q * 6 + j) * 14, 1 - ease((q - .6) / .6) if q > .6 else 1)
+            d = ImageDraw.Draw(im)
+            if bt > .4: outlined(d, (cx, cy + 10 + math.sin(t * 6) * 8), "?", font(220), (255, 255, 255), sw=12)
+        if rev:
+            rt = t - b["reveal"]
+            if rt < 1.2:
+                for k in range(10):
+                    a = k * 36 + rt * 90; rr = 200 + rt * 250
+                    d.polygon(star_pts(cx + rr * math.cos(math.radians(a)), cy + rr * math.sin(math.radians(a)), 26 * (1.2 - rt), 10 * (1.2 - rt)), fill=RAINBOW[k])
+            banner(d, L, lab, rt, size=130 if len(lab) <= 11 else 112, col=COL[cn], y=L.num_c[1] - 10)
+            pv = b.get("plays", []); on = [p_ for p_ in pv if p_[0] <= t < p_[0] + INS.dur(p_[1], p_[2])]
+            if on: outlined(d, (cx + 30, (865 if not L.v else L.stage[3] + 60) + math.sin(t * 9) * 5), ono, fit_font(ono, 660, 92), (255, 255, 255), sw=10)
+        elif any(p_[0] - .3 <= t < p_[0] + INS.dur(p_[1], p_[2]) for p_ in b.get("plays", [])): outlined(d, (L.W / 2 + 20, L.num_c[1] + math.sin(t * 6) * 8), "¡ESCUCHA!", font(110), COL["cyan"], sw=11)
+        elif q_on(b, t): outlined(d, (L.W / 2 + 20, L.num_c[1] + math.sin(t * 6) * 10), qtxt, fit_font(qtxt, 1150, 96), COL["yellow"], sw=10)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "echo":   # repite el ritmo: ("scene", "echo", sprite, [tiempos de los golpes]) + beat (toca el tambor) + turn (te toca a ti, con palmas)
+        pat = b["args"][1]; n = len(pat); bts = [x for x in b.get("beats", []) if x[1] <= t]; cur_b = bts[-1] if bts else None
+        cx = L.W / 2 + 30; ry = 690 if not L.v else 1080; gp = min(190, 720 / n); rr = min(78, gp * .42)
+        nts = [(t0 + x, 0, .3, 1.0, "tambor") for k_, t0 in b.get("beats", []) if k_ == "beat" for x in pat]
+        live_instr(im, b["args"][0], cx, 400 if not L.v else 720, 330 if not L.v else 480, t, nts); d = ImageDraw.Draw(im)
+        for k in range(n):
+            x = cx + (70 if not L.v else 0) + (k - (n - 1) / 2) * gp; lit = cur_b is not None and t >= cur_b[1] + pat[k]; q = t - cur_b[1] - pat[k] if lit else 9
+            R_ = rr * (1 + .28 * math.exp(-q / .12) if lit else 1) * elastic((bt - .3 - k * .1) / .4)
+            if R_ <= 1: continue
+            mine = cur_b is not None and cur_b[0] == "turn"
+            d.ellipse([x - R_, ry - R_, x + R_, ry + R_], fill=((COL["green"] if mine else COL["blue"]) if lit else (255, 255, 255)), outline=COL["dark"], width=6)
+            paste_c(im, sprite("mano" if mine else "tambornp", int(R_ * 1.7)), x, ry, 1, 0, 1.0 if lit else .35); d = ImageDraw.Draw(im)
+        if cur_b is None: tx, cl = "¡REPITE EL RITMO!", "yellow"
+        elif cur_b[0] == "beat": tx, cl = "¡ESCUCHA!", "cyan"
+        else: tx, cl = "¡TE TOCA A TI!", "green"
+        outlined(d, (L.W / 2 + 20, L.num_c[1] - 10 + math.sin(t * 6) * 6), tx, font(105 if not L.v else 92), COL[cl], sw=11)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "vol":   # fuerte y suave: ("scene", "vol", sprite, "fuerte"|"suave") + play (con volumen) + qmark + reveal
+        sk, goal = b["args"][:2]; pn = play_notes(b, t); rev = b["reveal"] is not None and t >= b["reveal"]; cx = L.W / 2 + 30; cy = 440 if not L.v else 760
+        past = [n for n in pn if n[0] <= t]; big = 1.0 if goal == "fuerte" else 0.0
+        for n in past[-6:]:
+            q = t - n[0]
+            if q < .8:
+                R_ = (130 + (560 if big else 150) * q / .8); w_ = max(1, int((20 if big else 8) * (1 - q / .8)))
+                d.ellipse([cx - R_, cy - R_ * .75, cx + R_, cy + R_ * .75], outline=(255, 255, 255), width=w_)
+        live_instr(im, sk, cx, cy, int((400 if big else 250) * (1 if not L.v else 1.3)), t, pn, fly=bool(big)); d = ImageDraw.Draw(im)
+        for j, (lab, cn, fs_, x) in enumerate((("¡FUERTE!", "red", 104, cx - 45), ("suave", "cyan", 76, cx + 345))):
+            if not (b["q"] and t >= b["q"][0][1]): break
+            ok_ = (j == 0) == bool(big); y = 790 if not L.v else 1120 + j * 110; xx = x if not L.v else L.W / 2
+            if rev and not ok_: continue
+            rt = t - b["reveal"] if rev else 0; s_ = 1 + (.18 * elastic(rt / .5) if rev else 0)
+            outlined(d, ((xx if not rev else cx + 20), y + math.sin(t * 5 + j) * 6), lab, font(int(fs_ * s_ * (1.15 if rev else 1))), COL[cn], sw=10)
+        outlined(d, (L.W / 2 + 20, L.num_c[1] - 10 + math.sin(t * 6) * 6), "¿FUERTE O SUAVE?" if not rev else ("¡SUENA FUERTE!" if big else "¡SUENA SUAVE!"), font(98 if not L.v else 84), COL["yellow"] if not rev else (255, 255, 255), sw=11)
+    elif kind == "listen":   # ¿qué instrumento suena?: ("scene", "listen", [op1, op2, op3], idx, "¡EL PIANO!", color) + play + qmark + reveal
+        ops, oi, lab, cn = b["args"][:4]; n = len(ops); pn = play_notes(b, t); rev = b["reveal"] is not None and t >= b["reveal"]; rt = t - b["reveal"] if rev else 0
+        sz = 250 if not L.v else 290; pos = [(L.W / 2 + 30 + (k - (n - 1) / 2) * 300, 500) for k in range(n)] if not L.v else [(L.W / 2 + (k - (n - 1) / 2) * 330, 860) for k in range(n)]
+        for k, ok in enumerate(ops):
+            x, y = pos[k]; p = elastic((bt - .2 - k * .18) / .45); won = rev and k == oi
+            if p <= 0 or won: continue
+            h = 138 * p; al = .35 if rev else 1.0
+            d.rounded_rectangle([x - h, y - h, x + h, y + h], radius=36, fill=(255, 250, 232) if not rev else (214, 226, 216), outline=(255, 255, 255), width=9)
+            paste_c(im, sprite(ok, int(sz * .92)), x, y + math.sin(t * 3 + k) * 5, p, math.sin(t * 2 + k) * 3, al); d = ImageDraw.Draw(im)
+        if rev:
+            x, y = pos[oi]; h = 138 * (1 + .22 * elastic(rt / .5)); d.rounded_rectangle([x - h, y - h, x + h, y + h], radius=40, fill=(255, 248, 205), outline=COL["yellow"], width=14)
+            live_instr(im, ops[oi], x, y + 6, int(sz * 1.1), t, [n_ for n_ in pn if n_[0] >= b["reveal"] - .1]); d = ImageDraw.Draw(im)
+            if rt < 1.2:
+                for j in range(10): a = j * 36 + rt * 90; r2 = 150 + rt * 230; d.polygon(star_pts(x + r2 * math.cos(math.radians(a)), y + r2 * math.sin(math.radians(a)), 22 * (1.2 - rt), 9 * (1.2 - rt)), fill=RAINBOW[j])
+            banner(d, L, lab, rt, size=118, col=COL[cn], y=L.num_c[1] - 10)
+        else:
+            on = any(p_[0] - .2 <= t < p_[0] + INS.dur(p_[1], p_[2]) for p_ in b.get("plays", []))
+            for j, n_ in enumerate(pn):   # las notas salen de un signo de pregunta, sin dar pistas
+                q = t - n_[0]
+                if 0 <= q < 1.2: paste_c(im, sprite("nota", 80, color=RAINBOW[j % 8]), L.W / 2 + 30 + ((j * 211) % 800 - 400), 330 - q * 90 if not L.v else 640 - q * 120, elastic(q / .3), math.sin(q * 6 + j) * 14, 1 - ease((q - .6) / .6) if q > .6 else 1)
+            d = ImageDraw.Draw(im)
+            outlined(d, (L.W / 2 + 20, L.num_c[1] - 10 + math.sin(t * 6) * 8), "¡ESCUCHA!" if on or not q_on(b, t) else "¿QUÉ INSTRUMENTO SUENA?", fit_font("¿QUÉ INSTRUMENTO SUENA?", 1200, 92) if not on and q_on(b, t) else font(110), COL["cyan"] if on or not q_on(b, t) else COL["yellow"], sw=11)
+    elif kind == "xylo":   # do, re, mi...: ("scene", "xylo") + play xilofono n1..n8 | sube | baja
+        NM = ("DO", "RE", "MI", "FA", "SOL", "LA", "SI", "DO"); pn = play_notes(b, t); sz = 640 if not L.v else 900; cx, cy = L.W / 2 + 60, (510 if not L.v else 860); u = sz * .36
+        live_instr(im, "xilofono", cx, cy, sz, t, pn, fly=False); d = ImageDraw.Draw(im); past = [n for n in pn if n[0] <= t]
+        for k, (x, h) in enumerate(XB):
+            if any(INS.SCALE.index(n[1]) == k for n in past): outlined(d, (cx + u * x, cy + u * .42), NM[k], font(31 if not L.v else 44), (255, 255, 255), sw=5)
+        if past and t - past[-1][0] < 1.6:
+            k = INS.SCALE.index(past[-1][1]); outlined(d, (L.W / 2 + 60, L.num_c[1] - 5), NM[k], font(max(1, 190 * elastic((t - past[-1][0]) / .3))), COL[XCOL[k]], sw=12)
+        elif bt > .3: outlined(d, (L.W / 2 + 40, L.num_c[1] - 10 + math.sin(t * 5) * 6), "¡LAS NOTAS MUSICALES!", font(84 if not L.v else 70), COL["yellow"], sw=10)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "orch":   # orquesta: ("scene", "orch", [sprites]) + rpop i (entra el instrumento i y sigue tocando) + confetti
+        ops = b["args"][0]; n = len(ops); sz = 215 if not L.v else 300; rp = dict(b["rpops"]); t0_ = min(rp.values()) if rp else 1e9
+        pos = grid_positions(n, (630, 215, 1460, 750), sz) if not L.v else [(L.W * (.28 + .44 * (k % 2)), 600 + 250 * (k // 2)) for k in range(n)]
+        if "_on" not in b: b["_on"] = {i: INS.orch_notes(ops[i - 1], t0_, tt, b["end"]) for i, tt in rp.items()}
+        for i, (x, y) in enumerate(pos, 1):
+            if bt < .3 + i * .06: continue
+            if i not in rp or t < rp[i]: paste_c(im, sprite(ops[i - 1], sz), x, y, 1, 0, .28); continue
+            p = elastic((t - rp[i]) / .5); R_ = sz * .5 * p; d = ImageDraw.Draw(im); d.ellipse([x - R_, y - R_, x + R_, y + R_], fill=(255, 250, 225), outline=RAINBOW[i - 1], width=9)
+            live_instr(im, ops[i - 1], x, y + 4, max(8, int(sz * .84 * p)), t, b["_on"][i], fly=False, seed=i)
+        d = ImageDraw.Draw(im)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"]); notes(d, L, t - b["confetti"])
+        outlined(d, (L.W / 2 + 10, L.num_c[1] - 25 + math.sin(t * 5) * 6), "¡LA ORQUESTA!", font(120 if not L.v else 100), COL["pink"], sw=12)
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
     if kind in ("card", "size", "bye", "animal", "fruit", "bowl", "word", "letter", "shape", "spattern", "teens", "odd", "paint", "colorw", "mix", "gone") and b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])

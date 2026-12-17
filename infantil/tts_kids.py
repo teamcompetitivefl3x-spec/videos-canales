@@ -5,7 +5,12 @@ from script import build
 SR = 24000; FPS = 25
 k = Kokoro("/home/claude/models/kokoro-v1.0.onnx", "/home/claude/models/voices-v1.0.bin")
 PRON = [("Pipo", "Pipo"), ("¡Pío, pío!", "¡Pío, pío!"), ("Ñam, ñam", "Ñam, ñam")]
-def voice(who, text):
+def voice(who, text):   # guarda cada frase en _voces/ para no sintetizarla de nuevo si solo cambian las pausas
+    import hashlib
+    os.makedirs("_voces", exist_ok=True); fn = "_voces/" + hashlib.md5(f"{who}|{text}".encode()).hexdigest() + ".npy"
+    if not os.path.exists(fn): np.save(fn, _voice(who, text))
+    return np.load(fn)
+def _voice(who, text):
     if who == "tula":
         s, _ = k.create(text, voice="ef_dora", speed=0.9, lang="es")
         return s.astype(np.float32)

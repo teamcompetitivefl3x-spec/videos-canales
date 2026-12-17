@@ -19,6 +19,9 @@ NAV = getattr(_SCR, "MUSIC", None) == "navidad"   # cascabeles y melodía propia
 if NAV:
     prog = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]]; bass = [36, 45, 41, 43]
     mel = [79, 76, 79, 84, 81, 76, 72, 76, 77, 81, 79, 77, 74, 79, 83, 79]
+if getattr(_SCR, "MUSIC", None) == "banda":   # fondo del episodio de instrumentos
+    prog = [[60, 64, 67], [53, 57, 60], [55, 59, 62], [60, 64, 67]]; bass = [36, 41, 43, 36]
+    mel = [67, 72, 76, 72, 69, 72, 77, 76, 74, 71, 67, 74, 72, 76, 79, 72]
 def add(x0, sig):
     i0 = int(x0 * SR)
     if i0 >= N: return
@@ -243,7 +246,8 @@ for e in EV:
         if vs and ((cur[1] == "veh" and k == "sa") or (cur[1] == "animal" and k == "qmark" and a[1] == 1)):
             at(s0 + 0.1, VSFX[vs]); continue
         if k == "scene": at(s0 - 0.15, W)
-        elif k in ("pop", "rpop", "cd", "side"): at(s0, P)
+        elif k in ("pop", "rpop", "cd", "side"):
+            if not (cur is not None and cur[1] == "orch"): at(s0, P)
         elif k in ("numeral", "fill", "sc", "reveal"): at(s0, D)
         elif k in ("confetti",): at(s0, T)
         elif k == "launch": at(s0, R)
@@ -252,11 +256,88 @@ for e in EV:
         elif k == "hiss": at(e["end"] + 0.15, HS)
     if any(a[0] == "scene" and a[1] in ("title", "end", "hello") for a in e["do"]): at(e["start"] + 0.3, T, 0.8)
 
+# ---------- instrumentos musicales (episodio de música; frases en instr.py) ----------
+import instr as INS
+_seen = {}
+def _note(kind, m, dur_, vel):
+    key = (kind, m, round(dur_, 2))
+    if key in _seen: return _seen[key] * vel
+    rg = np.random.default_rng(m * 7 + len(kind))
+    f = midi(m) if m else 0
+    if kind == "tambor":
+        e = np.arange(int(0.45 * SR)) / SR
+        s_ = np.sin(2 * np.pi * np.cumsum(120 * (1 + 0.9 * np.exp(-e / 0.025))) / SR) * np.exp(-e / 0.13) + lp(rg.normal(0, 1, len(e)), 2500) * np.exp(-e / 0.03) * 0.5
+        s_ += 0.4 * np.sin(2 * np.pi * np.cumsum(240 * (1 + 0.5 * np.exp(-e / 0.02))) / SR) * np.exp(-e / 0.07); g = 0.62
+    elif kind == "maracas":
+        e = np.arange(int(0.16 * SR)) / SR
+        s_ = sosfilt(butter(2, [3500, 11000], "band", fs=SR, output="sos"), rg.normal(0, 1, len(e))) * np.minimum(1, e / 0.018) * np.exp(-np.maximum(0, e - 0.02) / 0.03); g = 0.62
+    elif kind == "guitarra":   # cuerda pulsada (Karplus-Strong)
+        n_ = int(max(1.6, dur_ + 0.8) * SR); P_ = max(2, int(round(SR / f - 0.5))); x = np.zeros(n_); x[:P_] = lp(rg.uniform(-1, 1, P_), 4200)
+        den = np.zeros(P_ + 2); den[0] = 1; den[P_] = den[P_ + 1] = -0.4985; s_ = lfilter([1], den, x); e = np.arange(n_) / SR
+        s_ *= np.minimum(1, (n_ / SR - e) / 0.4); g = 0.24
+    elif kind == "piano":
+        e = np.arange(int(1.6 * SR)) / SR
+        s_ = sum(a * np.sin(2 * np.pi * f * k * (1 + 0.0004 * k * k) * e) * np.exp(-e * (1.6 + 0.9 * k)) for k, a in ((1, 1), (2, .55), (3, .28), (4, .16), (5, .09), (6, .05)))
+        s_ *= np.minimum(1, e / 0.003) * np.minimum(1, (1.6 - e) / 0.2); g = 0.27
+    elif kind == "trompeta":
+        D_ = max(0.16, dur_); e = np.arange(int((D_ + 0.06) * SR)) / SR; env = np.minimum(1, e / 0.035) * np.minimum(1, np.maximum(0, D_ + 0.06 - e) / 0.06) * (0.85 + 0.15 * np.exp(-e / 0.08))
+        ph_ = 2 * np.pi * f * np.cumsum(1 + 0.004 * np.sin(2 * np.pi * 5.4 * e) * np.minimum(1, e / 0.3)) / SR
+        s_ = sum((env ** (1 + 0.22 * k)) * a * np.sin(k * ph_) for k, a in ((1, .6), (2, .9), (3, 1), (4, .75), (5, .5), (6, .33), (7, .2), (8, .12)) if f * k < 9000); g = 0.30
+    elif kind == "flauta":
+        D_ = max(0.2, dur_); e = np.arange(int((D_ + 0.1) * SR)) / SR; env = np.minimum(1, e / 0.06) * np.minimum(1, np.maximum(0, D_ + 0.1 - e) / 0.1)
+        ph_ = 2 * np.pi * f * np.cumsum(1 + 0.005 * np.sin(2 * np.pi * 5 * e) * np.minimum(1, e / 0.25)) / SR
+        s_ = (np.sin(ph_) + 0.18 * np.sin(2 * ph_) + 0.07 * np.sin(3 * ph_)) * env + sosfilt(butter(2, [f * 0.8, min(f * 2.5, 12000)], "band", fs=SR, output="sos"), rg.normal(0, 1, len(e))) * env * 0.05; g = 0.21
+    elif kind == "xilofono":
+        e = np.arange(int(1.0 * SR)) / SR
+        s_ = (np.sin(2 * np.pi * f * e) * np.exp(-e / 0.28) + 0.35 * np.sin(2 * np.pi * 3.93 * f * e) * np.exp(-e / 0.05) + 0.12 * rg.normal(0, 1, len(e)) * np.exp(-e / 0.004)) * np.minimum(1, e / 0.001); g = 0.36
+    else:   # triángulo
+        e = np.arange(int(2.2 * SR)) / SR
+        s_ = sum(a * np.sin(2 * np.pi * q * e + k) * np.exp(-e / dc) for k, (q, a, dc) in enumerate(((2100, .5, .9), (3380, .8, .8), (4870, .7, .6), (6540, .5, .4), (8230, .3, .25)))) * np.minimum(1, e / 0.001); g = 0.36
+    _seen[key] = s_ / np.abs(s_).max() * g
+    return _seen[key] * vel
+def clap_s():
+    e = np.arange(int(0.14 * SR)) / SR
+    x = sosfilt(butter(2, [900, 3800], "band", fs=SR, output="sos"), np.random.default_rng(3).normal(0, 1, len(e))) * np.exp(-e / 0.03); return x / np.abs(x).max() * 0.42
+QUIET = []   # tramos en los que calla la música de fondo para escuchar al instrumento
+ospans = []; cur_ = None
+for i_, e_ in enumerate(EV):
+    for a in e_["do"]:
+        s0 = e_["start"]
+        if a[0] == "scene":
+            if cur_ is not None and cur_["k"] == "orch": cur_["end"] = s0
+            cur_ = dict(k=a[1], a=a, rp=[], end=TOTAL)
+            if a[1] == "orch": ospans.append(cur_)
+        elif a[0] == "play":
+            g_ = a[3] if len(a) > 3 else 1.0
+            for x, m, dd, v in INS.phrase(a[1], a[2]): at(s0 + x, _note(a[1], m, dd, v), g_)
+            QUIET.append((s0 - 0.1, s0 + INS.dur(a[1], a[2]) - 0.1))
+        elif a[0] == "beat":
+            for x in cur_["a"][3]: at(s0 + x, _note("tambor", 0, 0.3, 1.0))
+            QUIET.append((s0 - 0.2, s0 + max(cur_["a"][3]) + 0.5))
+        elif a[0] == "turn":
+            for x in cur_["a"][3]: at(s0 + x, clap_s())
+            QUIET.append((s0 - 0.2, s0 + max(cur_["a"][3]) + 0.5))
+        elif a[0] == "rpop" and cur_ is not None and cur_["k"] == "orch": cur_["rp"].append((a[1], s0))
+for o in ospans:
+    t0_ = min(x for _, x in o["rp"]); buf = np.zeros(N); GN = {"tambor": .75, "maracas": .35, "guitarra": .6, "piano": .65, "trompeta": .6, "flauta": .6, "xilofono": .5, "triangulom": .45}
+    for k_, x_in in o["rp"]:
+        kd = o["a"][2][k_ - 1]
+        for x, m, dd, v in INS.orch_notes(kd, t0_, x_in, o["end"]):
+            s_ = _note(kd, m, dd, v) * GN[kd]; i0 = int(x * SR); s_ = s_[: max(0, N - i0)]; buf[i0:i0 + len(s_)] += s_
+    gn = np.ones(N)   # la orquesta baja un poco cuando hablan
+    for e_ in EV:
+        if e_["text"]: gn[int(max(0, e_["start"] - 0.1) * SR): int((e_["end"] + 0.1) * SR)] = 0.38
+    sfx += buf * lp(gn, 6); QUIET.append((o["rp"][0][1] - 0.4, o["end"] + 0.1))
+if QUIET:
+    gm = np.ones(N)
+    for x0, x1 in QUIET: gm[int(max(0, x0) * SR): int(x1 * SR)] = 0.0
+    music *= np.clip(lp(lp(gm, 2.5), 2.5), 0, 1)
+
 sf.write("kids_music.wav", np.stack([music, music], 1).astype(np.float32), SR)
 sf.write("kids_sfx.wav", np.stack([sfx, sfx], 1).astype(np.float32), SR)
 fc = ("[0:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[v1][v2];"
       "[1:a]volume=0.34[m];[m][v1]sidechaincompress=threshold=0.03:ratio=5:attack=40:release=600[md];"
-      "[v2][md][2:a]amix=inputs=3:normalize=0:duration=longest,loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+      "[v2][md][2:a]amix=inputs=3:normalize=0:duration=longest,loudnorm=I=-14:TP=-2:LRA=11[a]")
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "kids_voz.wav", "-i", "kids_music.wav", "-i", "kids_sfx.wav",
                 "-filter_complex", fc, "-map", "[a]", "-t", f"{TOTAL:.3f}", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "kids_mix.m4a"], check=True)
 print("ok", TOTAL)

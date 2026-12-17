@@ -74,3 +74,4 @@ fecha · canal · título · ID de YouTube
 2026-12-15 · Pulso IA · auto · largo · Hackers con IA golpean a la NASA… y se delatan solos por error | 5 noticias de IA · SIN CONFIRMAR (Zapier devolvió "Bad Gateway" al subir; revisar el canal antes de repetir)
 2026-12-16 · Peque Planeta · auto · short · ¿Qué come? 🥕 ¡Adivina la comida de cada animal con Tula y Pipo! #shorts · JMaiucIn_AQ
 2026-12-16 · Pulso IA · auto · short · Una IA dice haber resuelto el problema del millón de dólares… ¿y quién cobra? #shorts · BOTYs4plnhw
+2026-12-17 · Peque Planeta · auto · largo · ¡Los instrumentos musicales con Tula y Pipo! 🥁 Tambor, guitarra, piano y más | Para niños · QQ3Oe-r1xpg

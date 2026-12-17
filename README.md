@@ -11,7 +11,7 @@ Todo es gratis: voz con Kokoro (open source), animación con PIL/numpy, música 
 
 ## Estructura
 - `pulso/`: motor de motion graphics de Pulso IA (`engine.py`), render (`render.py`), voz (`tts.py`), música (`music.py`), mezcla (`audio.py`) y escenas de ejemplo (`scenes.py` + `guion_ejemplo_klarna.md`).
-- `infantil/`: Tula (tortuga) y Pipo (pajarito), escenario, objetos y escenas (`kids_render.py`), guion de ejemplo (`script.py`: contar del 1 al 10), voces (`tts_kids.py`), música y efectos (`kids_audio.py`) y miniatura (`thumb.py`).
+- `infantil/`: Tula (tortuga) y Pipo (pajarito), escenario, objetos y escenas (`kids_render.py`), guion de ejemplo (`script.py`: contar del 1 al 10), voces (`tts_kids.py`), música y efectos (`kids_audio.py`), instrumentos musicales (`instr.py`: frases, ritmos y orquesta) y miniatura (`thumb.py`).
 - `marca/`: fotos de perfil y banners.
 - `setup.sh`: instala dependencias, baja el modelo de voz y copia los scripts a las rutas fijas (`/home/claude/build` y `/home/claude/kids`).
 
