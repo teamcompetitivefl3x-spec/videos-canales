@@ -15,6 +15,7 @@ PAUSAS = {int(k): float(v) for k, v in json.loads(os.environ.get("PAUSAS", "{}")
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bGPT-6\.3 Astra\b", "yi pi ti seis punto tres Ástra"),
     (r"\b35 puntos de 42\b", "treinta y cinco puntos de cuarenta y dos"), (r"\b42 de 42\b", "cuarenta y dos de cuarenta y dos"),
     (r"\b666 participantes\b", "seiscientos sesenta y seis participantes"), (r"\b117 países\b", "ciento diecisiete países"), (r"\bShanghái\b", "Shangái"),
     (r"\bXiaohongshu\b", "Shiáo jong shú"), (r"\bHuawei\b", "Juáwei"), (r"\bAlek Safar\b", "Álek Safár"), (r"\bClockBench\b", "Clok bench"),
@@ -181,6 +182,11 @@ PRON = [
     (r"\bEn 2023\b", "En dos mil veintitrés"), (r"\baño 2026\b", "año dos mil veintiséis"), (r"\b25 de noviembre\b", "veinticinco de noviembre"),
     (r"\b30 de noviembre\b", "treinta de noviembre"), (r"\b9 de noviembre\b", "nueve de noviembre"), (r"\b2 de diciembre\b", "dos de diciembre"),
     (r"\bhexadecimal\b", "exadecimal"), (r"\bsheriff\b", "chérif"),
+    (r"\b9to5Mac\b", "Náin tu fáiv Mak"), (r"\bKate Jones\b", "Kéit Yóuns"),
+    (r"\bMo Abdelhamid\b", "Mo Abdeljamíd"), (r"\bPercepta\b", "Persépta"), (r"\bIntelligence\b", "Intélijens"), (r"\bRiley Walz\b", "Ráili Uóls"),
+    (r"\bWalz\b", "Uóls"), (r"\bNewlane\b", "Niuléin"), (r"\bUtah\b", "Iúta"), (r"\bGoLabs\b", "Go Labs"), (r"\bPIRG\b", "Perg"),
+    (r"\bWalmart\b", "Uólmart"), (r"\bMacy's\b", "Méisis"), (r"\beBay\b", "Íbei"), (r"\bMattel\b", "Matél"), (r"\bGuinness\b", "Guínes"),
+    (r"\bBronx\b", "Bronks"), (r"\bSan Francisco\b", "San Francisco"),
     (r"«|»|\"", ""),
 ]
 
