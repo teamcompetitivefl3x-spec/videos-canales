@@ -618,11 +618,12 @@ def vowel_obj_draw(im, d, kind, c, r, W, K):
         d.text((c, c + r * 0.05), "1", font=font(r * 1.5), fill=(255, 255, 255), anchor="mm", stroke_width=int(W * 0.015), stroke_fill=K(dark))
 
 # ---------- letras M y P: colores de las consonantes y objetos nuevos ----------
-VCOL.update({"M": "pink", "P": "blue"})
-LETTER_SPRITES = ("mariposa",)
+VCOL.update({"M": "pink", "P": "blue", "S": "green", "L": "orange"})
+LETTER_SPRITES = ("mariposa", "limon", "sopa")   # limón y sopa: episodio de las letras S y L
 
 def letter_sprite_draw(d, kind, c, r, W, C, K):
     lw = max(2, int(W * 0.012))
+    if kind in ("limon", "sopa"): return sl_sprite_draw(d, kind, c, r, W, C, K)
     if kind == "mariposa":   # mariposa de frente con alas de colores
         wa = C("purple"); wb = K((255, 130, 190)); ol = K((110, 60, 170)); body = K((95, 60, 125))
         for sx in (-1, 1):
@@ -641,6 +642,37 @@ def letter_sprite_draw(d, kind, c, r, W, C, K):
         d.ellipse([c - hr, hy - hr, c + hr, hy + hr], fill=body)
         _eyes(d, c, hy - r * 0.03, r, dx=0.11, s=0.085)
         d.arc([c - r * 0.1, hy + r * 0.0, c + r * 0.1, hy + r * 0.16], 20, 160, fill=(255, 255, 255), width=lw)
+
+def sl_sprite_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012))
+    if kind == "limon":   # limón amarillo con puntitas, hoja y brillo
+        body = K((255, 222, 40)); ol = K((215, 170, 10))
+        pts = []
+        for i in range(120):
+            a = 2 * math.pi * i / 120; ca, sa = math.cos(a), math.sin(a)
+            tip = 0.16 * max(0.0, abs(ca)) ** 14   # puntitas a los lados
+            pts.append((c + r * (0.92 + tip) * ca, c + r * 0.12 + r * 0.66 * sa))
+        d.polygon(pts, fill=body); d.line(pts + [pts[0]], fill=ol, width=lw, joint="curve")
+        rn = random.Random(11)
+        for _ in range(22):
+            a = rn.uniform(0, 2 * math.pi); q = rn.uniform(0.15, 0.8)
+            x, y = c + r * 0.85 * q * math.cos(a), c + r * 0.12 + r * 0.58 * q * math.sin(a)
+            d.ellipse([x - r * 0.025, y - r * 0.025, x + r * 0.025, y + r * 0.025], fill=K((240, 200, 20)))
+        d.ellipse([c - r * 0.55, c - r * 0.3, c - r * 0.12, c - r * 0.08], fill=K((255, 245, 170)))
+        d.line([(c, c - r * 0.52), (c + r * 0.04, c - r * 0.72)], fill=K(STEM), width=int(r * 0.08))
+        _leaf(d, K, c + r * 0.3, c - r * 0.72, r * 0.36, r * 0.15, -18)
+    elif kind == "sopa":   # plato hondo con sopa caliente, vapor y cuchara
+        for k, dx in enumerate((-0.35, 0.0, 0.35)):   # vapor
+            pts = [(c + r * dx + r * 0.09 * math.sin(j / 3.0 + k), c - r * 0.25 - r * 0.07 * j) for j in range(11)]
+            d.line(pts, fill=(255, 255, 255, 210), width=int(r * 0.08), joint="curve")
+        d.line([(c + r * 0.35, c - r * 0.05), (c + r * 0.95, c - r * 0.6)], fill=K((180, 185, 200)), width=int(r * 0.1))   # cuchara
+        d.ellipse([c + r * 0.82, c - r * 0.72, c + r * 1.06, c - r * 0.5], fill=K((180, 185, 200)))
+        d.chord([c - r * 0.98, c - r * 0.45, c + r * 0.98, c + r * 0.98], 0, 180, fill=K(COL["red"]), outline=K((190, 45, 45)), width=lw)   # el plato
+        d.ellipse([c - r * 0.98, c - r * 0.0, c + r * 0.98, c + r * 0.52], fill=K((255, 175, 60)), outline=K((190, 45, 45)), width=lw)   # la sopa
+        for (x, y, cc) in ((-0.45, 0.25, (110, 190, 80)), (0.1, 0.18, (255, 120, 40)), (0.5, 0.3, (110, 190, 80)), (-0.1, 0.36, (255, 120, 40))):
+            d.ellipse([c + r * (x - 0.08), c + r * (y - 0.06), c + r * (x + 0.08), c + r * (y + 0.06)], fill=K(cc))
+        d.rounded_rectangle([c - r * 0.4, c + r * 0.86, c + r * 0.4, c + r * 1.0], radius=int(r * 0.05), fill=K((190, 45, 45)))
+        for x in (-0.55, 0.55): d.ellipse([c + r * (x - 0.1), c + r * 0.62, c + r * (x + 0.1), c + r * 0.74], fill=K((255, 150, 160)))
 
 # ---------- opuestos: objetos nuevos (luna, taza, helado, auto, caracol, caritas, vasos, puertas) ----------
 OPP_SPRITES = ("luna", "taza", "helado", "auto", "caracol", "carafeliz", "caratriste", "vaso_lleno", "vaso_vacio", "puerta_a", "puerta_c")

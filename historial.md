@@ -76,3 +76,4 @@ fecha · canal · título · ID de YouTube
 2026-12-16 · Pulso IA · auto · short · Una IA dice haber resuelto el problema del millón de dólares… ¿y quién cobra? #shorts · BOTYs4plnhw
 2026-12-17 · Peque Planeta · auto · largo · ¡Los instrumentos musicales con Tula y Pipo! 🥁 Tambor, guitarra, piano y más | Para niños · QQ3Oe-r1xpg
 2026-12-17 · Pulso IA · auto · largo · Una IA sacó puntaje perfecto en la olimpiada de matemáticas… y no te gana leyendo un reloj · egyDQ_J5qGA
+2026-12-19 · Peque Planeta · auto · largo · ¡Las letras S y L con Tula y Pipo! 🐍🌙 SA, SE, SI, SO, SU y LA, LE, LI, LO, LU | Para niños · zuRubzAT4Ss
