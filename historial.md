@@ -78,3 +78,4 @@ fecha · canal · título · ID de YouTube
 2026-12-17 · Pulso IA · auto · largo · Una IA sacó puntaje perfecto en la olimpiada de matemáticas… y no te gana leyendo un reloj · egyDQ_J5qGA
 2026-12-19 · Peque Planeta · auto · largo · ¡Las letras S y L con Tula y Pipo! 🐍🌙 SA, SE, SI, SO, SU y LA, LE, LI, LO, LU | Para niños · zuRubzAT4Ss
 2026-12-19 · Pulso IA · auto · largo · Un panda de peluche explicó dónde encontrar cuchillos… y otras 4 locuras reales de la IA · TBsmE3ieo1A
+2026-12-20 · Peque Planeta · auto · short · ¿Cómo suena? 🔤 ¡Junta las letras con Tula y Pipo! MA, PE, SO #shorts · 8ueJmbp8vDI
