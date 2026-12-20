@@ -15,6 +15,10 @@ PAUSAS = {int(k): float(v) for k, v in json.loads(os.environ.get("PAUSAS", "{}")
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\b500 dólares\b", "quinientos dólares"), (r"\bun 1 seguido de 48 ceros\b", "un uno seguido de cuarenta y ocho ceros"),
+    (r"\bVending-Bench 2\b", "Vénding Bench dos"), (r"\bVending-Bench\b", "Vénding Bench"), (r"\bAndon Labs\b", "Ándon Labs"),
+    (r"16\.800 dólares", "dieciséis mil ochocientos dólares"), (r"\b17 de diciembre\b", "diecisiete de diciembre"), (r"\bcasi 6 veces\b", "casi seis veces"),
+    (r"\bquindecillón\b", "quindecillón"),
     (r"\bGPT-6\.3 Astra\b", "yi pi ti seis punto tres Ástra"),
     (r"\b35 puntos de 42\b", "treinta y cinco puntos de cuarenta y dos"), (r"\b42 de 42\b", "cuarenta y dos de cuarenta y dos"),
     (r"\b666 participantes\b", "seiscientos sesenta y seis participantes"), (r"\b117 países\b", "ciento diecisiete países"), (r"\bShanghái\b", "Shangái"),
@@ -188,6 +192,7 @@ PRON = [
     (r"\bWalmart\b", "Uólmart"), (r"\bMacy's\b", "Méisis"), (r"\beBay\b", "Íbei"), (r"\bMattel\b", "Matél"), (r"\bGuinness\b", "Guínes"),
     (r"\bBronx\b", "Bronks"), (r"\bSan Francisco\b", "San Francisco"),
     (r"«|»|\"", ""),
+    (r"\bAstra\b", "Ástra"),
 ]
 
 def tts_text(s):
