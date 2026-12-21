@@ -2063,6 +2063,113 @@ def food_sprite_draw(d, kind, c, r, W, C, K):
             d.ellipse([x - r * 0.12, y - r * 0.12, x + r * 0.12, y + r * 0.12], fill=K((255, 255, 255)))
         d.ellipse([fx - r * 0.1, fy - r * 0.1, fx + r * 0.1, fy + r * 0.1], fill=K((255, 205, 50)))
 
+# ---------- bichitos del jardín (episodio 2026-12-21) ----------
+BUG_SPRITES = ("mariquita", "hormiga", "lombriz", "grillo", "luciernaga", "miel")
+SPOT_POS = [(-0.45, -0.2), (0.45, -0.2), (-0.6, 0.2), (0.6, 0.2), (-0.3, 0.52), (0.3, 0.52), (-0.2, 0.12), (0.2, 0.12)]   # puntitos de la mariquita (en r)
+def _face_small(d, x, y, rr, lw, mirror=1, dark_bg=False):
+    """Ojito grande + sonrisa de perfil (bichitos de lado). mirror=-1: mira a la izquierda."""
+    ex = x + mirror * rr * 0.28; ey = y - rr * 0.18; ew = rr * 0.36
+    d.ellipse([ex - ew, ey - ew * 1.15, ex + ew, ey + ew * 1.15], fill=(255, 255, 255), outline=COL["dark"], width=max(1, int(ew * 0.14)))
+    px = ex + mirror * ew * 0.25
+    d.ellipse([px - ew * 0.58, ey - ew * 0.5, px + ew * 0.58, ey + ew * 0.8], fill=COL["dark"])
+    d.ellipse([px - ew * 0.3, ey - ew * 0.4, px + ew * 0.02, ey - ew * 0.06], fill=(255, 255, 255))
+    sx = x + mirror * rr * 0.42; sy = y + rr * 0.3
+    d.arc([sx - rr * 0.3, sy - rr * 0.25, sx + rr * 0.3, sy + rr * 0.22], 20, 160, fill=(255, 255, 255) if dark_bg else COL["dark"], width=lw)
+    d.ellipse([x - rr * 0.12, y + rr * 0.22, x + rr * 0.16, y + rr * 0.42], fill=(255, 150, 170, 255))
+
+def bug_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012)); dk = K(COL["dark"])
+    if kind.startswith("mariquita"):   # mariquita vista desde arriba, cabeza arriba; "mariquita_N" = N puntitos (sin número: 6)
+        n = int(kind.split("_")[1]) if "_" in kind else 6
+        for sx in (-1, 1):   # patitas y antenas
+            for k, yy in enumerate((-0.25, 0.15, 0.5)):
+                d.line([(c + sx * r * 0.6, c + r * yy), (c + sx * r * 1.02, c + r * (yy + 0.08 + 0.05 * k))], fill=dk, width=int(lw * 1.6))
+            d.line([(c + sx * r * 0.14, c - r * 0.8), (c + sx * r * 0.3, c - r * 1.08)], fill=dk, width=int(lw * 1.4))
+            d.ellipse([c + sx * r * 0.3 - r * 0.07, c - r * 1.15, c + sx * r * 0.3 + r * 0.07, c - r * 1.01], fill=dk)
+        red = C("red")
+        d.ellipse([c - r * 0.86, c - r * 0.68, c + r * 0.86, c + r * 0.92], fill=red, outline=K(_darker(red, 0.75)), width=lw)
+        d.line([(c, c - r * 0.5), (c, c + r * 0.9)], fill=dk, width=int(lw * 1.3))
+        d.ellipse([c - r * 0.6, c - r * 0.5, c - r * 0.3, c - r * 0.28], fill=(255, 255, 255, 120))
+        for (x, y) in SPOT_POS[:n]:
+            q = r * 0.12; d.ellipse([c + r * x - q, c + r * y - q, c + r * x + q, c + r * y + q], fill=dk)
+        hc = c - r * 0.6; d.ellipse([c - r * 0.44, hc - r * 0.32, c + r * 0.44, hc + r * 0.3], fill=dk)
+        for sx in (-1, 1):
+            x = c + sx * r * 0.18; ew = r * 0.1
+            d.ellipse([x - ew, hc - r * 0.16 - ew, x + ew, hc - r * 0.16 + ew], fill=(255, 255, 255))
+            d.ellipse([x - ew * 0.5, hc - r * 0.16 - ew * 0.3, x + ew * 0.5, hc - r * 0.16 + ew * 0.7], fill=dk)
+        d.arc([c - r * 0.16, hc - r * 0.08, c + r * 0.16, hc + r * 0.14], 20, 160, fill=(255, 255, 255), width=lw)
+    elif kind == "hormiga":   # hormiga de lado mirando a la derecha
+        body = K((196, 82, 56)); leg = K((120, 50, 40)); hi = K((236, 130, 100))
+        for k, (x0, x1) in enumerate(((-0.02, -0.42), (0.1, 0.06), (0.22, 0.5))):
+            kx = c + r * (x0 + x1) / 2; ky = c - r * 0.02
+            d.line([(c + r * x0, c + r * 0.12), (kx, ky + r * 0.22), (c + r * x1, c + r * 0.62)], fill=leg, width=int(lw * 1.5), joint="curve")
+        d.ellipse([c - r * 0.98, c - r * 0.32, c - r * 0.1, c + r * 0.42], fill=body)
+        d.ellipse([c - r * 0.78, c - r * 0.22, c - r * 0.48, c - r * 0.04], fill=hi)
+        d.ellipse([c - r * 0.16, c - r * 0.04, c + r * 0.08, c + r * 0.18], fill=body)
+        d.ellipse([c - r * 0.02, c - r * 0.16, c + r * 0.38, c + r * 0.2], fill=body)
+        hx, hy, hr = c + r * 0.62, c - r * 0.18, r * 0.33
+        for ax, ay, bx, by in ((0.6, -0.45, 0.9, -0.95), (0.48, -0.46, 0.42, -0.98)):
+            d.line([(c + r * ax, c + r * ay), (c + r * (ax + bx) / 2 + r * 0.08, c + r * (by - 0.1)), (c + r * bx, c + r * by)], fill=leg, width=int(lw * 1.3), joint="curve")
+            d.ellipse([c + r * bx - r * 0.06, c + r * by - r * 0.06, c + r * bx + r * 0.06, c + r * by + r * 0.06], fill=leg)
+        d.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=body)
+        _face_small(d, hx, hy, hr, lw)
+    elif kind == "lombriz":   # gusanito rosado que se ondula, cabeza a la derecha
+        col = K((255, 140, 168)); ring = K((228, 100, 135))
+        pts = [(c + r * (-1.0 + 1.75 * s), c + r * (0.08 + 0.28 * math.sin(s * math.pi * 2.2 + 0.4))) for s in [q / 30 for q in range(31)]]
+        _taper(d, pts, r * 0.22, r * 0.36, col)
+        for j in range(6, 26, 4):
+            (x0, y0), (x1, y1) = pts[j], pts[j + 1]; ang = math.atan2(y1 - y0, x1 - x0) + math.pi / 2
+            w = (r * 0.22 + (r * 0.14) * j / 30) * 0.5
+            d.line([(x0 - math.cos(ang) * w, y0 - math.sin(ang) * w), (x0 + math.cos(ang) * w, y0 + math.sin(ang) * w)], fill=ring, width=lw)
+        hx, hy = pts[-1]; hr = r * 0.3
+        d.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=col)
+        d.ellipse([hx - hr * 0.55, hy - hr * 0.75, hx - hr * 0.1, hy - hr * 0.4], fill=(255, 255, 255, 130))
+        _face_small(d, hx, hy - hr * 0.1, hr * 1.05, lw)
+    elif kind == "grillo":   # grillo verde de lado mirando a la izquierda, con patas grandes para saltar
+        g = K((112, 196, 72)); gd = K((72, 150, 52)); gl = K((160, 225, 110))
+        d.line([(c - r * 0.1, c + r * 0.25), (c - r * 0.2, c + r * 0.62)], fill=gd, width=int(lw * 1.6))
+        d.line([(c - r * 0.35, c + r * 0.25), (c - r * 0.5, c + r * 0.62)], fill=gd, width=int(lw * 1.6))
+        d.ellipse([c - r * 0.6, c - r * 0.22, c + r * 0.85, c + r * 0.36], fill=g)
+        d.polygon([(c - r * 0.25, c - r * 0.2), (c + r * 1.0, c - r * 0.12), (c + r * 0.95, c + r * 0.12), (c - r * 0.1, c + r * 0.06)], fill=gd)
+        d.line([(c + r * 0.25, c + r * 0.1), (c + r * 0.62, c - r * 0.5)], fill=g, width=int(r * 0.2))   # muslo grande
+        d.ellipse([c + r * 0.52, c - r * 0.6, c + r * 0.72, c - r * 0.4], fill=g)
+        d.line([(c + r * 0.62, c - r * 0.5), (c + r * 0.95, c + r * 0.6)], fill=gd, width=int(r * 0.08))
+        d.line([(c + r * 0.95, c + r * 0.6), (c + r * 1.12, c + r * 0.62)], fill=gd, width=int(r * 0.07))
+        d.ellipse([c + r * 0.3, c - r * 0.06, c + r * 0.62, c + r * 0.08], fill=gl)
+        hx, hy, hr = c - r * 0.62, c - r * 0.1, r * 0.34
+        for bx, by in ((-0.05, -0.98), (0.3, -0.88)):
+            d.line([(hx + r * 0.02, hy - hr * 0.85), (hx + r * 0.14, c - r * 0.72), (c + r * bx, c + r * by)], fill=gd, width=int(lw * 1.2), joint="curve")
+        d.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=g)
+        _face_small(d, hx, hy, hr, lw, mirror=-1)
+    elif kind == "luciernaga":   # luciérnaga que vuela mirando a la izquierda, con la colita que brilla
+        bd = K((92, 92, 178)); lt = K((255, 236, 96))
+        for q, a in ((0.78, 50), (0.62, 80), (0.48, 120)):
+            d.ellipse([c + r * 0.5 - r * q, c + r * 0.15 - r * q, c + r * 0.5 + r * q, c + r * 0.15 + r * q], fill=K((255, 240, 120)) + (a,))
+        d.ellipse([c + r * 0.12, c - r * 0.18, c + r * 0.9, c + r * 0.48], fill=lt)
+        d.ellipse([c + r * 0.3, c - r * 0.05, c + r * 0.62, c + r * 0.18], fill=K((255, 252, 210)))
+        for x0, x1, y0 in ((-0.05, -0.15, 0.25), (0.15, 0.1, 0.28)):
+            d.line([(c + r * x0, c + r * y0), (c + r * x1, c + r * (y0 + 0.32))], fill=dk, width=int(lw * 1.4))
+        d.ellipse([c - r * 0.42, c - r * 0.26, c + r * 0.3, c + r * 0.3], fill=bd)
+        d.ellipse([c - r * 0.2, c - r * 0.78, c + r * 0.42, c - r * 0.18], fill=K((210, 235, 255)) + (190,), outline=K((150, 190, 230)), width=lw)
+        d.ellipse([c + r * 0.05, c - r * 0.7, c + r * 0.7, c - r * 0.16], fill=K((225, 242, 255)) + (190,), outline=K((150, 190, 230)), width=lw)
+        hx, hy, hr = c - r * 0.6, c - r * 0.04, r * 0.3
+        for bx, by in ((-0.95, -0.7), (-0.6, -0.8)):
+            d.line([(hx, hy - hr * 0.8), (c + r * bx, c + r * by)], fill=dk, width=int(lw * 1.2))
+            d.ellipse([c + r * bx - r * 0.05, c + r * by - r * 0.05, c + r * bx + r * 0.05, c + r * by + r * 0.05], fill=dk)
+        d.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=bd)
+        _face_small(d, hx, hy, hr, lw, mirror=-1, dark_bg=True)
+    elif kind == "miel":   # frasco de miel con tapa de tela
+        hy = K((246, 176, 40)); hd = K((214, 130, 20))
+        d.rounded_rectangle([c - r * 0.62, c - r * 0.4, c + r * 0.62, c + r * 0.85], radius=int(r * 0.3), fill=hy, outline=hd, width=lw)
+        d.rectangle([c - r * 0.5, c - r * 0.62, c + r * 0.5, c - r * 0.36], fill=hd)
+        d.polygon([(c - r * 0.72, c - r * 0.55), (c + r * 0.72, c - r * 0.55), (c + r * 0.6, c - r * 0.82), (c - r * 0.6, c - r * 0.82)], fill=K((240, 80, 80)))
+        for k in range(-3, 4): d.ellipse([c + r * k * 0.18 - r * 0.04, c - r * 0.72, c + r * k * 0.18 + r * 0.04, c - r * 0.64], fill=(255, 255, 255))
+        d.polygon([(c - r * 0.3, c - r * 0.36), (c + r * 0.1, c - r * 0.36), (c, c - r * 0.1)], fill=hy)
+        d.ellipse([c - r * 0.06, c - r * 0.16, c + r * 0.06, c + r * 0.02], fill=hy)
+        d.ellipse([c - r * 0.3, c + r * 0.02, c + r * 0.3, c + r * 0.6], fill=K((255, 246, 210)))
+        heart(d, c, c + r * 0.3, r * 0.17, K((240, 110, 60)) + (255,))
+        d.rounded_rectangle([c - r * 0.5, c - r * 0.25, c - r * 0.38, c + r * 0.6], radius=int(r * 0.06), fill=(255, 255, 255, 120))
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     c = W / 2; r = W * 0.36 * {"guitarra": 0.84, "trompeta": 0.94, "triangulom": 0.9}.get(kind, 1.0)   # que no toquen el borde
@@ -2278,6 +2385,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         food_sprite_draw(d, kind, c, r, W, C, K)
     elif kind in INSTR_SPRITES:
         instr_sprite_draw(im, d, kind, c, r, W, C, K)
+    elif kind in BUG_SPRITES or kind.startswith("mariquita_"):
+        bug_draw(d, kind, c, r, W, C, K)
     return im.resize((size, size), Image.LANCZOS)
 
 KIND = {n: OBJS[n][0] for n in OBJS}
@@ -2666,6 +2775,29 @@ def sea_fx(im, L, t, b):
 
 SEA_MOVE = {"pulpo": "bob", "medusa": "pulse", "cangrejo": "walk", "ballena": "swim", "delfin": "swim", "pez": "swim",
             "caballito": "bob", "estrellamar": "spin", "concha": "bob"}
+
+BUG_MOVE = {"abeja": "fly", "mariposa": "flap", "luciernaga": "fly", "mariquita": "walk", "hormiga": "walk", "caracol": "slow", "lombriz": "wiggle", "grillo": "hop"}
+_glow = {}
+def glow_spr(size, col=(255, 236, 110)):
+    """Halo suave (luciérnagas)."""
+    k = (size, col)
+    if k not in _glow:
+        g = Image.new("RGBA", (size, size), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+        gd.ellipse([size * 0.25, size * 0.25, size * 0.75, size * 0.75], fill=col + (200,))
+        _glow[k] = g.filter(ImageFilter.GaussianBlur(size * 0.12))
+    return _glow[k]
+_night = {}
+def night_layer(W, H):
+    """Cielo de noche: velo azul + estrellitas (escena de la luciérnaga)."""
+    if (W, H) not in _night:
+        ov = Image.new("RGBA", (W, H), (14, 18, 62, 190)); od = ImageDraw.Draw(ov); rnd = random.Random(12)
+        for _ in range(60):
+            x, y, q = rnd.uniform(0, W), rnd.uniform(0, H * 0.55), rnd.uniform(4, 10)
+            od.polygon(star_pts(x, y, q * 1.5, q * 0.5, n=4), fill=(255, 246, 190, 255))
+        od.ellipse([W * 0.08, H * 0.08, W * 0.08 + 130, H * 0.08 + 130], fill=(255, 246, 205, 255))
+        od.ellipse([W * 0.08 + 40, H * 0.08 - 10, W * 0.08 + 170, H * 0.08 + 110], fill=(14, 18, 62, 190))
+        _night[(W, H)] = ov
+    return _night[(W, H)]
 
 def draw_frame(L, scen, t):
     b = block_at(t); kind = b["kind"]; bt = t - b["start"]
@@ -4464,6 +4596,103 @@ def draw_frame(L, scen, t):
         d = ImageDraw.Draw(im)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"]); notes(d, L, t - b["confetti"])
         outlined(d, (L.W / 2 + 10, L.num_c[1] - 25 + math.sin(t * 5) * 6), "¡LA ORQUESTA!", font(120 if not L.v else 100), COL["pink"], sw=12)
+    elif kind == "bug":   # bichito: ("scene", "bug", sprite, "¡LA ABEJA!", color, [objetos o "#6"], "¿QUIÉN ES?"|None, noche) + qmark + reveal (sombra -> color) + sa (acción) + pop k + confetti
+        sk, lab, cn = b["args"][0], b["args"][1], b["args"][2]; objs = b["args"][3] if len(b["args"]) > 3 else []
+        qtxt = (b["args"][4] if len(b["args"]) > 4 else None) or "¿QUIÉN ES?"; night = len(b["args"]) > 5 and b["args"][5]
+        if night:
+            i_ = b["idx"]; nk = 1.0 if (i_ > 0 and BLOCKS[i_ - 1]["kind"] == "bug" and len(BLOCKS[i_ - 1]["args"]) > 5 and BLOCKS[i_ - 1]["args"][5]) else clamp(bt / 0.7)
+            nk *= clamp((b["end"] - t) / 0.4) if not (i_ + 1 < len(BLOCKS) and BLOCKS[i_ + 1]["kind"] == "bug" and len(BLOCKS[i_ + 1]["args"]) > 5 and BLOCKS[i_ + 1]["args"][5]) else 1.0
+            ov = night_layer(L.W, L.H)
+            if nk < 0.999: ov = ov.copy(); ov.putalpha(ov.getchannel("A").point(lambda v: int(v * nk)))
+            im.alpha_composite(ov)
+            rnd = random.Random(5)
+            for j in range(16):   # lucecitas que flotan
+                x = (rnd.uniform(0, L.W) + 40 * math.sin(t * 0.7 + j)) % L.W; y = L.H * rnd.uniform(0.35, 0.85) + 30 * math.sin(t * 0.9 + j * 1.7)
+                a_ = (0.35 + 0.65 * max(0, math.sin(t * 2.2 + j * 1.3))) * nk
+                paste_c(im, glow_spr(90), x, y, 1.0, 0, alpha=a_)
+            d = ImageDraw.Draw(im)
+        cx = (L.stage[0] + L.stage[2]) / 2 + 10; cy = (L.stage[1] + L.stage[3]) / 2 + (50 if not L.v else 60)
+        pops = [(k, tt) for k, tt in b["pops"] if tt <= t]
+        sh = ease((t - pops[0][1]) / 0.6) if pops else 0.0
+        fx = cx - (240 if not L.v else 0) * sh; fy = cy - (0 if not L.v else 170) * sh; fs = 1 - 0.22 * sh
+        sz = 460 if not L.v else 620; mv = BUG_MOVE.get(sk, "walk")
+        flyer = mv in ("fly", "flap", "hop")
+        p = ease(bt / (2.4 if mv == "slow" else 1.3)); x = fx + (L.W * 0.75) * (1 - p) * (1 if flyer else -1); y = fy - (220 * (1 - p) if flyer and mv != "hop" else 0)
+        rot = 0; sx = sy = 1.0
+        if mv == "fly": x += 30 * math.sin(t * 1.3); y += 22 * math.sin(t * 2.6); rot = 5 * math.sin(t * 2.6); x += 3 * math.sin(t * 41); y += 3 * math.sin(t * 37)
+        elif mv == "flap": sx = 0.72 + 0.28 * abs(math.cos(t * 6.5)); y += 20 * math.sin(t * 1.8); x += 25 * math.sin(t * 0.9)
+        elif mv == "walk": x += 18 * math.sin(t * 0.9) * p; y -= abs(math.sin(t * 7)) * 5; rot = math.sin(t * 7) * 2
+        elif mv == "slow": x += 6 * math.sin(t * 0.5); sx = 1 + 0.02 * math.sin(t * 2)
+        elif mv == "wiggle": sx = 1 + 0.07 * math.sin(t * 4); sy = 1 - 0.05 * math.sin(t * 4); rot = 3 * math.sin(t * 2)
+        elif mv == "hop":
+            ph = (t - b["start"]) % 2.4
+            if ph < 0.55: y -= math.sin(math.pi * ph / 0.55) * 70
+        if b["sa"] is not None and 0 <= t - b["sa"] < 1.6:   # acción
+            u = (t - b["sa"]) / 1.6
+            if mv in ("fly", "flap"): x += 150 * math.sin(2 * math.pi * u); y -= 110 * (1 - math.cos(2 * math.pi * u)) / 2 * 1.6
+            elif mv == "hop": y -= math.sin(math.pi * u) * 240; rot += math.sin(math.pi * u) * 12
+            else: y -= math.sin(math.pi * u) * 60
+            for j in range(8):
+                ph = (u * 1.4 + j / 8) % 1; a = j * 45 + u * 200
+                d.polygon(star_pts(x + math.cos(math.radians(a)) * (160 + 90 * ph), y + math.sin(math.radians(a)) * (130 + 80 * ph), 22 * (1 - ph) + 2, 8 * (1 - ph) + 1), fill=RAINBOW[j])
+        rev = b["reveal"] is not None and t >= b["reveal"]
+        hide = b["reveal"] is not None and not rev
+        if sk == "luciernaga" and not hide or (sk == "luciernaga" and night):
+            gl = 0.6 + 0.4 * math.sin(t * 3.0)
+            paste_c(im, glow_spr(int(sz * 1.4)), x + (-1) * 0 + sz * 0.36 * 0.5 * fs, y + sz * 0.36 * 0.15 * fs, fs, 0, alpha=gl)
+        if hide:
+            key = ("silb", sk, sz, bool(night))
+            if key not in _sp: _sp[key] = silhouette(sprite(sk, sz), (70, 80, 150) if night else (40, 70, 120))
+            spr = _sp[key]
+        else: spr = sprite(sk, sz)
+        scl = fs * (1 + (0.04 * math.sin(t * 4) if rev else 0))
+        if abs(sx - 1) > 0.005 or abs(sy - 1) > 0.005: spr = spr.resize((max(1, int(spr.width * sx)), max(1, int(spr.height * sy))), Image.BILINEAR)
+        paste_c(im, spr, x, y, scl, rot)
+        d = ImageDraw.Draw(im)
+        if hide and bt > 0.9: outlined(d, (x, y + 10 + math.sin(t * 6) * 8), "?", font(220), (255, 255, 255), sw=12)
+        if rev:
+            rt = t - b["reveal"]
+            if rt < 1.2:
+                for k in range(10):
+                    a = k * 36 + rt * 90; rr = 200 + rt * 250
+                    d.polygon(star_pts(x + rr * math.cos(math.radians(a)), y + rr * math.sin(math.radians(a)), 26 * (1.2 - rt), 10 * (1.2 - rt)), fill=RAINBOW[k])
+            banner(d, L, lab, rt, size=130 if len(lab) <= 11 else 100 if len(lab) <= 16 else 84, col=COL[cn])
+        elif q_on(b, t) and bt > 0.3:
+            outlined(d, (L.W / 2 + 10, L.num_c[1] + math.sin(t * 6) * 10), qtxt, font(96 if not L.v else 78), COL["yellow"], sw=10)
+        for k, tt in pops:
+            ok = objs[k - 1]; ns = len(objs); ssz = (250 if ns <= 2 else 165) if not L.v else (300 if ns <= 2 else 250)
+            if not L.v: ox, oy = cx + 250, cy + (-20 if ns <= 2 else 40) + (k - 1 - (ns - 1) / 2) * (290 if ns <= 2 else 195)
+            else: ox, oy = L.W / 2 + (k - 1 - (ns - 1) / 2) * (380 if ns <= 2 else 310), cy + 300
+            pr = elastic((t - tt) / 0.5)
+            d.ellipse([ox - ssz * 0.62 * pr, oy - ssz * 0.62 * pr, ox + ssz * 0.62 * pr, oy + ssz * 0.62 * pr], fill=(255, 255, 255), outline=COL[cn], width=8)
+            if ok.startswith("#"):
+                outlined(d, (ox, oy + 6 + math.sin(t * 3 + k) * 6), ok[1:], font(max(1, ssz * 0.85 * pr)), COL[cn], sw=max(1, int(10 * pr)))
+            else:
+                paste_c(im, sprite(ok, int(ssz * 0.9)), ox, oy + math.sin(t * 3 + k) * 6, pr, math.sin(t * 2 + k) * 4)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "spots":   # puntitos de la mariquita: ("scene", "spots", n, "count"|"quiz") + rpop i (aparece el puntito i) | popall + qmark + numeral + confetti
+        n, mode_ = b["args"][0], b["args"][1]
+        sz = 560 if not L.v else 760; x = (L.stage[0] + L.stage[2]) / 2 + 20 + 14 * math.sin(t * 0.8); y = (L.stage[1] + L.stage[3]) / 2 + (95 if not L.v else 80) + 8 * math.sin(t * 2.1)
+        p = elastic(bt / 0.7); rot = 3 * math.sin(t * 1.3)
+        paste_c(im, sprite("mariquita_0", sz), x, y, p, rot); d = ImageDraw.Draw(im)
+        rr_ = sz * 0.36 * p
+        if mode_ == "count": shown = {i: tt for i, tt in b["rpops"]}
+        else: shown = {i + 1: b["popall"] + i * 0.12 for i in range(n)} if b["popall"] else {}
+        ca, sa_ = math.cos(math.radians(-rot)), math.sin(math.radians(-rot))
+        for i in range(1, n + 1):
+            if i not in shown or t < shown[i]: continue
+            px, py = SPOT_POS[i - 1]; px, py = px * rr_, py * rr_
+            qx, qy = x + px * ca - py * sa_, y + px * sa_ + py * ca
+            q = rr_ * 0.12 * elastic((t - shown[i]) / 0.45)
+            d.ellipse([qx - q, qy - q, qx + q, qy + q], fill=COL["dark"])
+            if mode_ == "count": badge(d, qx + rr_ * 0.2, qy - rr_ * 0.2, str(i), r=26)
+        if q_on(b, t): qmark(d, L, t)
+        if b["numeral"] and t >= b["numeral"][1]:
+            numeral_disc(im, d, L, b["numeral"][0], t - b["numeral"][1], cy=118 if not L.v else None, r=78 if not L.v else 110)
+        elif mode_ == "count" and b["rpops"]:
+            last = max([i for i, tt in b["rpops"] if tt <= t] or [0])
+            if last: outlined(d, (L.num_c[0], 118 if not L.v else L.num_c[1]), str(last), font(130), (255, 255, 255), sw=12)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
     if kind in ("card", "size", "bye", "animal", "fruit", "bowl", "word", "letter", "shape", "spattern", "teens", "odd", "paint", "colorw", "mix", "gone") and b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])

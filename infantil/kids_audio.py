@@ -225,6 +225,19 @@ def munch():   # tres mordiditas crocantes (escena "eat")
             i = int((k * 0.45 + j) * SR); out[i:i + n_] += s_ / np.abs(s_).max() * 0.42 * g_
     return out
 MUNCH = munch()
+def bzz(dur=1.6):   # zumbido de abeja
+    tt = np.arange(int(dur * SR)) / SR; f = 215 + 22 * np.sin(2 * np.pi * 2.7 * tt) + 9 * np.sin(2 * np.pi * 11 * tt)
+    ph = np.cumsum(f) / SR; s = (ph % 1) * 2 - 1
+    s = lp(lp(s, 2200), 2200) * (0.75 + 0.25 * np.sin(2 * np.pi * 5.5 * tt))
+    env = np.minimum(1, np.minimum(tt / 0.12, (dur - tt) / 0.3)); return s / (np.abs(s).max() + 1e-9) * 0.30 * env
+def crick(n=3):   # cri-cri del grillo
+    out = np.zeros(int((n * 0.42 + 0.3) * SR)); L_ = int(0.024 * SR); tt = np.arange(L_) / SR
+    pulse = np.sin(2 * np.pi * 4300 * tt) * np.sin(np.pi * tt / 0.024) ** 2
+    for g in range(n):
+        for q in range(4):
+            i = int((g * 0.42 + q * 0.04) * SR); out[i:i + L_] += pulse * 0.22
+    return out
+BUGSFX = {"abeja": bzz(), "grillo": crick(), "mariposa": sparkle(), "luciernaga": sparkle(), "lombriz": boing(), "hormiga": clacks(4), "mariquita": boing(), "caracol": sparkle()}
 P, D, T, W, R, HS = pop(), ding(), tada(), whoosh(), rumble(), hiss()
 VSFX["cohete"] = R
 cur = None
@@ -235,6 +248,10 @@ for e in EV:
         if cur is not None and cur[1] == "sea" and k == "sa" and cur[2] in SEASFX:
             at(s0 + 0.05, SEASFX[cur[2]]); continue
         if cur is not None and k == "scene" and a[1] == "sea": at(s0 + 0.2, bubbles(1.0, 6), 0.6)
+        if cur is not None and cur[1] == "bug" and k == "sa" and cur[2] in BUGSFX:
+            at(s0 + 0.05, BUGSFX[cur[2]]); continue
+        if k == "bzz": at(s0 + 0.05, BUGSFX["abeja"]); continue
+        if k == "cri": at(s0 + 0.05, BUGSFX["grillo"]); continue
         if cur is not None and cur[1] == "gift" and k == "sa" and cur[3] in GIFTSFX:
             at(s0 + 0.05, GIFTSFX[cur[3]]); continue
         if cur is not None and cur[1] == "eat" and k == "reveal": at(s0 + 0.72, MUNCH)

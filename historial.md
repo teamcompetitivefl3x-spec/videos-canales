@@ -80,3 +80,4 @@ fecha · canal · título · ID de YouTube
 2026-12-19 · Pulso IA · auto · largo · Un panda de peluche explicó dónde encontrar cuchillos… y otras 4 locuras reales de la IA · TBsmE3ieo1A
 2026-12-20 · Peque Planeta · auto · short · ¿Cómo suena? 🔤 ¡Junta las letras con Tula y Pipo! MA, PE, SO #shorts · 8ueJmbp8vDI
 2026-12-20 · Pulso IA · auto · short · Le dieron $500 a una IA para manejar un negocio… y terminó con más de un quindecillón #shorts · I9YU6yk-mFI
+2026-12-21 · Peque Planeta · auto · largo · ¡Los bichitos del jardín con Tula y Pipo! 🐞 Abeja, mariquita, hormiga y más | Para niños · nLxvPKYGotY
