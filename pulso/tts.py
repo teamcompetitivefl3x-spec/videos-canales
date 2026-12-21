@@ -15,6 +15,20 @@ PAUSAS = {int(k): float(v) for k, v in json.loads(os.environ.get("PAUSAS", "{}")
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bJeopardy!?", "Yépardi"), (r"\bwatsonx\b", "Uátson equis"), (r"\bWatson\b", "Uátson"), (r"\bKen Jennings\b", "Ken Yénings"),
+    (r"\bJennings\b", "Yénings"), (r"\bBrad Rutter\b", "Brad Ráter"), (r"\bRutter\b", "Ráter"), (r"\bGinni Rometty\b", "Yíni Rométi"),
+    (r"\bGarri Kaspárov\b", "Gárri Kaspárov"), (r"\bPhytel\b", "Fáitel"), (r"\bExplorys\b", "Explóris"), (r"\bMerge Healthcare\b", "Merch Jélzker"),
+    (r"\bTruven Health Analytics\b", "Trúven Jelz Análitiks"), (r"\bWatson Health\b", "Uátson Jelz"), (r"\bMD Anderson\b", "eme de Ánderson"),
+    (r"\bPwC\b", "pe doble ve ce"), (r"\bMemorial Sloan Kettering\b", "Memórial Slóun Kétering"), (r"\bAndrew Norden\b", "Ándru Nórden"),
+    (r"\bSTAT\b", "Stat"), (r"\bFrancisco Partners\b", "Francisco Pártners"), (r"\bMerative\b", "Mérativ"), (r"\bterabytes\b", "terabáits"),
+    (r"\bNew York Times\b", "Niu York Táims"), (r"\bNueva York\b", "Nueva York"), (r"\bDeep Blue\b", "Dip Blu"), (r"\bToronto\b", "Toronto"),
+    (r"\b2011\b", "dos mil once"), (r"\b1997\b", "mil novecientos noventa y siete"), (r"\b2012\b", "dos mil doce"), (r"\b2015\b", "dos mil quince"),
+    (r"\b2016\b", "dos mil dieciséis"), (r"\b2017\b", "dos mil diecisiete"), (r"\b2018\b", "dos mil dieciocho"), (r"\b2022\b", "dos mil veintidós"),
+    (r"\b2023\b", "dos mil veintitrés"), (r"Más de 200 ", "Más de doscientos "), (r"2\.880", "dos mil ochocientos ochenta"), (r"\b16 terabáits", "dieciséis terabáits"),
+    (r"\b74 programas", "setenta y cuatro programas"), (r"77\.147", "setenta y siete mil ciento cuarenta y siete"), (r"24\.000", "veinticuatro mil"),
+    (r"21\.600", "veintiún mil seiscientos"), (r"2\.600 millones", "dos mil seiscientos millones"), (r"\b62 millones", "sesenta y dos millones"),
+    (r"Casi 40 millones", "Casi cuarenta millones"), (r"más de 21 millones", "más de veintiún millones"), (r"\b90 %", "noventa por ciento"),
+    (r"\b230 hospitales", "doscientos treinta hospitales"), (r"84\.000", "ochenta y cuatro mil"), (r"\b21 de enero", "veintiuno de enero"),
     (r"\b500 dólares\b", "quinientos dólares"), (r"\bun 1 seguido de 48 ceros\b", "un uno seguido de cuarenta y ocho ceros"),
     (r"\bVending-Bench 2\b", "Vénding Bench dos"), (r"\bVending-Bench\b", "Vénding Bench"), (r"\bAndon Labs\b", "Ándon Labs"),
     (r"16\.800 dólares", "dieciséis mil ochocientos dólares"), (r"\b17 de diciembre\b", "diecisiete de diciembre"), (r"\bcasi 6 veces\b", "casi seis veces"),
