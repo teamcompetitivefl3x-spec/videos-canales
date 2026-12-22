@@ -3463,9 +3463,9 @@ def draw_frame(L, scen, t):
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "opp":  # opuestos: ("scene", "opp", clave, "A", "B", colorA, colorB) + sa (nombre A) + qmark + sb (aparece B)
         key, la, lb, ca, cb = b["args"][:5]
-        P = 400 if not L.v else 430
+        P = 400 if not L.v else 420
         if not L.v: (xa, ya), (xb, yb) = (780, 440), (1250, 440)
-        else: (xa, ya), (xb, yb) = (540, 760), (540, 1290)
+        else: (xa, ya), (xb, yb) = (282, 820), (798, 820)   # en el Short, lado a lado para no tapar a Tula y Pipo
         opp_card(im, d, opp_panel(key, "A", t, P), xa, ya + math.sin(t * 2) * 4, P, elastic(bt / 0.6))
         sbt = b["sb"]
         if sbt is not None and t >= sbt:

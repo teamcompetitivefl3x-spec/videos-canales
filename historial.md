@@ -82,3 +82,4 @@ fecha · canal · título · ID de YouTube
 2026-12-20 · Pulso IA · auto · short · Le dieron $500 a una IA para manejar un negocio… y terminó con más de un quindecillón #shorts · I9YU6yk-mFI
 2026-12-21 · Peque Planeta · auto · largo · ¡Los bichitos del jardín con Tula y Pipo! 🐞 Abeja, mariquita, hormiga y más | Para niños · nLxvPKYGotY
 2026-12-21 · Pulso IA · auto · largo · La IA que humilló a los campeones de Jeopardy!… no pudo leer los expedientes de un hospital · jvPo18pZG50
+2026-12-22 · Peque Planeta · auto · short · ¿Qué es lo contrario? 🔥❄️ ¡Juego de opuestos con Tula y Pipo! #shorts · MS-EP3oBIOo
