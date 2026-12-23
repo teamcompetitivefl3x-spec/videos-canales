@@ -2170,9 +2170,59 @@ def bug_draw(d, kind, c, r, W, C, K):
         heart(d, c, c + r * 0.3, r * 0.17, K((240, 110, 60)) + (255,))
         d.rounded_rectangle([c - r * 0.5, c - r * 0.25, c - r * 0.38, c + r * 0.6], radius=int(r * 0.06), fill=(255, 255, 255, 120))
 
+# ---------- parque: columpio, tobogán, reloj de arena y números de la fila (episodio de esperar el turno) ----------
+PARK_SPRITES = ("columpio", "hamaca", "tobogan", "reloj", "ord_1", "ord_2", "ord_3", "ord_4")
+def park_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012)); dk = K(COL["dark"])
+    if kind == "columpio":   # columpio en A con asiento amarillo y cadenas
+        top = c - r * 1.05; bot = c + r * 1.25
+        for sx in (-1, 1):
+            x0 = c + sx * r * 1.05
+            for dx in (-0.32, 0.32):
+                d.line([(x0, top), (x0 + dx * r, bot)], fill=K((235, 70, 80)), width=int(W * 0.04))
+            d.ellipse([x0 - r * 0.1, top - r * 0.1, x0 + r * 0.1, top + r * 0.1], fill=K((200, 50, 60)))
+        d.rounded_rectangle([c - r * 1.15, top - r * 0.08, c + r * 1.15, top + r * 0.08], radius=int(r * 0.06), fill=K((70, 150, 230)))
+        for sx in (-1, 1):
+            d.ellipse([c + sx * r * 1.05 - r * 0.5, bot - r * 0.06, c + sx * r * 1.05 + r * 0.5, bot + r * 0.1], fill=(40, 40, 60, 50))
+    elif kind == "hamaca":   # cadenas + asiento; el centro de la imagen es el punto de donde cuelga (para que se hamaque)
+        for sx in (-1, 1):
+            x = c + sx * r * 0.42
+            for k in range(11):   # eslabones de la cadena
+                y = c + k * r * 0.115
+                d.ellipse([x - r * 0.045, y, x + r * 0.045, y + r * 0.1], outline=K((150, 150, 165)), width=max(2, lw // 2))
+        d.rounded_rectangle([c - r * 0.6, c + r * 1.25, c + r * 0.6, c + r * 1.43], radius=int(r * 0.08), fill=C("yellow"), outline=K((210, 160, 30)), width=lw)
+    elif kind == "tobogan":   # tobogán: escalera a la izquierda y rampa que baja a la derecha
+        lx0, lx1 = c - r * 1.1, c - r * 0.6; top = c - r * 0.85; bot = c + r * 1.2
+        for x in (lx0, lx1): d.line([(x, top - r * 0.25), (x, bot)], fill=K((70, 150, 230)), width=int(W * 0.03))
+        for k in range(6):
+            y = top + k * (bot - top) / 6 + r * 0.1; d.line([(lx0, y), (lx1, y)], fill=K((70, 150, 230)), width=int(W * 0.02))
+        d.rounded_rectangle([lx0 - r * 0.05, top - r * 0.08, lx1 + r * 0.25, top + r * 0.08], radius=int(r * 0.05), fill=K((235, 70, 80)))
+        d.line([(lx0, top - r * 0.25), (lx0, top - r * 0.6), (lx1 + r * 0.2, top - r * 0.6)], fill=K((235, 70, 80)), width=int(W * 0.022))
+        ch = [(lx1 + r * 0.2, top), (c + r * 0.55, c + r * 0.75), (c + r * 1.25, c + r * 1.05), (c + r * 1.25, c + r * 1.22), (c + r * 0.5, c + r * 0.95), (lx1 + r * 0.05, top + r * 0.3)]
+        d.polygon(ch, fill=C("yellow"), outline=K((215, 150, 20)))
+        d.line([(lx1 + r * 0.2, top - r * 0.14), (c + r * 0.55, c + r * 0.6), (c + r * 1.25, c + r * 0.9)], fill=K((255, 150, 40)), width=int(W * 0.03), joint="curve")
+        d.line([(lx1 + r * 0.3, top + r * 0.1), (c + r * 0.45, c + r * 0.72)], fill=(255, 255, 255, 170), width=lw)
+        d.ellipse([c - r * 1.3, bot - r * 0.06, c + r * 1.35, bot + r * 0.1], fill=(40, 40, 60, 45))
+    elif kind == "reloj":   # reloj de arena: esperar un ratito
+        tp, bt_ = c - r * 1.0, c + r * 1.0; wd = r * 0.7
+        for y in (tp, bt_):
+            d.rounded_rectangle([c - wd - r * 0.15, y - r * 0.1, c + wd + r * 0.15, y + r * 0.1], radius=int(r * 0.05), fill=K((170, 110, 55)))
+        for sx in (-1, 1): d.line([(c + sx * (wd + r * 0.08), tp), (c + sx * (wd + r * 0.08), bt_)], fill=K((150, 95, 45)), width=int(W * 0.02))
+        glass = [(c - wd, tp + r * 0.1), (c + wd, tp + r * 0.1), (c + r * 0.1, c), (c + wd, bt_ - r * 0.1), (c - wd, bt_ - r * 0.1), (c - r * 0.1, c)]
+        d.polygon(glass, fill=K((215, 240, 255)), outline=K((120, 170, 220)))
+        sand = C("orange")
+        d.polygon([(c - wd * 0.55, tp + r * 0.45), (c + wd * 0.55, tp + r * 0.45), (c, c - r * 0.05)], fill=sand)
+        d.polygon([(c - wd * 0.9, bt_ - r * 0.12), (c + wd * 0.9, bt_ - r * 0.12), (c, bt_ - r * 0.55)], fill=sand)
+        d.line([(c, c - r * 0.05), (c, bt_ - r * 0.5)], fill=sand, width=lw)
+        d.line([(c - wd * 0.7, tp + r * 0.2), (c - r * 0.2, c - r * 0.15)], fill=(255, 255, 255, 190), width=lw)
+    elif kind.startswith("ord_"):   # número de la fila en un círculo de color
+        n = int(kind[4:]); col = K([COL["red"], COL["orange"], COL["green"], COL["blue"]][(n - 1) % 4])
+        d.ellipse([c - r, c - r, c + r, c + r], fill=col, outline=(255, 255, 255), width=int(W * 0.03))
+        f = font(int(r * 1.5)); d.text((c, c + r * 0.05), str(n), font=f, fill=(255, 255, 255), anchor="mm", stroke_width=int(W * 0.012), stroke_fill=dk)
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    c = W / 2; r = W * 0.36 * {"guitarra": 0.84, "trompeta": 0.94, "triangulom": 0.9}.get(kind, 1.0)   # que no toquen el borde
+    c = W / 2; r = W * 0.36 * {"hamaca": 0.95, "guitarra": 0.84, "trompeta": 0.94, "triangulom": 0.9}.get(kind, 1.0)   # que no toquen el borde
     if kind == "tambor" and getattr(_SC, "MUSIC", None) == "banda": kind = "tamborc"   # tambor con carita en el episodio de música
     if kind == "manzanar": kind = "manzana"; color = color or (230, 45, 55)
     def C(name): return (205, 205, 215) if gray else (color or COL[name])
@@ -2387,6 +2437,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         instr_sprite_draw(im, d, kind, c, r, W, C, K)
     elif kind in BUG_SPRITES or kind.startswith("mariquita_"):
         bug_draw(d, kind, c, r, W, C, K)
+    elif kind in PARK_SPRITES:
+        park_draw(d, kind, c, r, W, C, K)
     return im.resize((size, size), Image.LANCZOS)
 
 KIND = {n: OBJS[n][0] for n in OBJS}
@@ -2394,6 +2446,14 @@ KIND_NAMES = {"sol", "pez", "globo", "manzana", "estrella", "flor", "burbuja", "
 _sp = {}
 def sprite(kind, size, color=None, gray=False, face=False):
     if isinstance(color, list): color = tuple(color)
+    if kind == "columpiop":   # columpio con Coco sentado (miniatura y carteles)
+        k = ("columpiop", size)
+        if k not in _sp:
+            im_ = sprite("columpio", size).copy(); lay = Image.new("RGBA", im_.size, (0, 0, 0, 0))
+            hm = sprite("hamaca", int(size * 1.39)); py = size / 2 - 0.37 * size
+            lay.paste(hm, (int(size / 2 - hm.width / 2), int(py - hm.height / 2)), hm); im_.alpha_composite(lay)
+            paste_c(im_, sprite("pato", int(size * 0.36)), size / 2, py + 0.504 * size); _sp[k] = im_
+        return _sp[k]
     if "@" in kind: kind, cn_ = kind.split("@"); color = color or COL[cn_]   # "estrella@yellow", "regalo@green"
     k = (kind, size, color, gray, face)
     if k not in _sp: _sp[k] = obj_sprite(kind, size, color, gray, face)
@@ -3894,10 +3954,17 @@ def draw_frame(L, scen, t):
                 rr_ = sz * 0.62 * sc
                 d.ellipse([SX(x) - rr_, SY(y) - rr_, SX(x) + rr_, SY(y) + rr_], fill=(255, 255, 255, 235), outline=COL["dark"], width=5)
                 d.polygon([(SX(x) - rr_ * 0.45, SY(y) + rr_ * 0.8), (SX(x) - rr_ * 0.95, SY(y) + rr_ * 1.35), (SX(x) - rr_ * 0.05, SY(y) + rr_ * 0.95)], fill=(255, 255, 255, 235))
-            still = sk in ("arbol", "canasta")
+            swing_d = None
+            if "~" in sk: sk, dd_ = sk.split("~"); swing_d = float(dd_ or 0)   # "pato~130": se hamaca colgado del punto (x, y) a 130 px
+            still = sk in ("arbol", "canasta", "columpio", "tobogan") or sk.startswith("ord_")
             bob = 0 if still else math.sin(t * 2.5 + k) * 6
             rot = 0 if still else math.sin(t * 2 + k) * 4
-            paste_c(im, sprite(sk, sz, COL[cn] if cn else None), SX(x), SY(y) + bob, sc, rot)
+            sxo = 0
+            if sk == "hamaca" or swing_d is not None:
+                a_ = 0.36 * math.sin(t * 2.4); rot = math.degrees(a_); bob = 0
+                if swing_d: sxo = swing_d * math.sin(a_); bob = swing_d * math.cos(a_)
+            spr_ = mini_char(sk, sz) if sk in ("pipo", "tula") else sprite(sk, sz, COL[cn] if cn else None)
+            paste_c(im, spr_, SX(x) + sxo, SY(y) + bob, sc, rot)
             if sk == "caratriste" and sc > 0.5:   # lagrimita
                 ph = (t * 0.6) % 1; lx = SX(x) + sz * 0.22; ly = SY(y) + sz * 0.02 + ph * sz * 0.3; lr = sz * 0.05
                 d.polygon([(lx, ly - lr * 1.8), (lx + lr, ly), (lx - lr, ly)], fill=(110, 180, 250, int(255 * (1 - ph))))
@@ -4707,6 +4774,13 @@ def draw_frame(L, scen, t):
         for k, line in enumerate(SHORT_TITLE.split("|")):
             outlined(d, (L.W / 2, 150 + k * 96), line, f, COL["yellow"] if k == 0 else (255, 255, 255), sw=11)
     return im
+
+def mini_char(name, sz):   # Tula o Pipo en chiquito, dentro de un cuento (alto = sz)
+    key = ("mini", name, sz)
+    if key not in _sp:
+        im_ = draw_pipo(0.2, 0.0) if name == "pipo" else draw_tula(0.5, 0.0); bb = im_.getbbox(); im_ = im_.crop(bb)
+        k_ = sz / im_.height; _sp[key] = im_.resize((max(1, int(im_.width * k_)), max(1, int(sz))), Image.LANCZOS)
+    return _sp[key]
 
 _icons = {}
 def owner_icon(name):
