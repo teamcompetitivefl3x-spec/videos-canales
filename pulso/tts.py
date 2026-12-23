@@ -15,6 +15,12 @@ PAUSAS = {int(k): float(v) for k, v in json.loads(os.environ.get("PAUSAS", "{}")
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bGPT-Ada\b", "yi pi ti Éida"), (r"\bAda Lovelace\b", "Éida Lóvleis"), (r"\bVoyager\b", "Vóiayer"), (r"\bRISC-V\b", "Risk Fáiv"),
+    (r"\bLinux\b", "Línux"), (r"\bKaiser Permanente\b", "Káiser Permanénte"), (r"\bKaiser\b", "Káiser"), (r"\bMichelle Gutierrez Vo\b", "Mishél Gutiérrez Vo"),
+    (r"\bClaude Code\b", "Clod Cóud"), (r"\bCursor\b", "Kérsor"), (r"\bskills\.sh\b", "skils punto esh"), (r"\bJFrog\b", "Yei Frog"),
+    (r"\bcookies\b", "cúkis"), (r"\bVercel\b", "Versél"), (r"\bOpus 5\.6\b", "Óupus cinco punto seis"), (r"\bSonnet 5\.6\b", "Sónet cinco punto seis"),
+    (r"\b3D Builds\b", "tri di Bilds"), (r"\bGemini 4 Neon\b", "Yémini cuatro Níon"), (r"\bShopify\b", "Shópifai"), (r"\bEpic Games\b", "Épic Guéims"),
+    (r"\bReuters\b", "Róiters"), (r"\bhardware\b", "járduer"), (r"\brankings?\b", "ránkin"), (r"\branking\b", "ránkin"), (r"\bMazda\b", "Másda"),
     (r"\bEIM1\b", "e i eme uno"), (r"\bquince mil mensajes\b", "quince mil mensajes"),
     (r"\bJeopardy!?", "Yépardi"), (r"\bwatsonx\b", "Uátson equis"), (r"\bWatson\b", "Uátson"), (r"\bKen Jennings\b", "Ken Yénings"),
     (r"\bJennings\b", "Yénings"), (r"\bBrad Rutter\b", "Brad Ráter"), (r"\bRutter\b", "Ráter"), (r"\bGinni Rometty\b", "Yíni Rométi"),
