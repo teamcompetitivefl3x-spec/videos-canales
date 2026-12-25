@@ -86,3 +86,4 @@ fecha · canal · título · ID de YouTube
 2026-12-22 · Pulso IA · auto · short · Agentes de IA de OpenAI debían optimizar chips… y crearon una «hija» y una boda #shorts · yyx2VS0b76w
 2026-12-23 · Peque Planeta · auto · largo · ¡Espero mi turno con Tula y Pipo! 🛝 Cuento del columpio y la fila | Valores para niños · Gr1zgkIGSCE
 2026-12-23 · Pulso IA · auto · largo · Una IA diseñó un procesador que arranca Linux… y otras 4 noticias de IA de la semana · VIcmcP6rVFM
+2026-12-25 · Peque Planeta · auto · largo · ¡Aprendemos las verduras con Tula y Pipo! 🥕 Zanahoria, tomate, brócoli y más | Para niños · czN5i84SaAU

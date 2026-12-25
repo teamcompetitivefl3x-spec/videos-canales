@@ -1,4 +1,4 @@
-# Episodio infantil: "¡Las letras S y L con Tula y Pipo!" (largo, 2026-12-19) — letras, palabras y sílabas SA SE SI SO SU / LA LE LI LO LU
+# Episodio infantil: "¡Aprendemos las verduras con Tula y Pipo!" (largo, 2026-12-25)
 # Cada evento: who (tula/pipo/None), text, pause (silencio después, en s), do (acciones visuales), chap (capítulo opcional)
 OBJS = {
     1: ("sol", "sol", "soles", "amarillo", "amarillos"),
@@ -13,10 +13,8 @@ OBJS = {
     10: ("corazon", "corazón", "corazones", "de colores", "de colores"),
 }
 WORDS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"]
-TITLE = ("¡LAS LETRAS", "S Y L!")
-THUMB = {"lines": ("¡LETRAS", "S Y L!"), "objs": ["L_S", "serpiente", "luna", "L_L"], "x": (770, 1370), "y": 600, "sizes": [290, 220, 220, 290]}
-NAME = {"S": "ese", "L": "ele", "M": "eme", "P": "pe"}
-VOW = ["A", "E", "I", "O", "U"]
+TITLE = ("¡A CONOCER", "LAS VERDURAS!")
+THUMB = {"lines": ("¡LAS", "VERDURAS!"), "objs": ["zanahoria", "brocoli", "tomate", "maiz"]}
 
 def E(who=None, text=None, pause=0.35, do=None, chap=None):
     e = dict(who=who, text=text, pause=pause, do=do or [])
@@ -29,179 +27,166 @@ INTRO = [
     E(None, None, pause=4.5, do=[("scene", "title")], chap="Hola, Tula y Pipo"),
     E("tula", "¡Hola, amiguitos! Soy Tula, la tortuga.", do=[("scene", "hello")]),
     E("pipo", "¡Y yo soy Pipo, el pajarito! ¡Pío, pío!"),
-    E("pipo", "Tula, ¿te acuerdas de la eme y de la pe? ¡Las aprendimos juntos!", pause=0.5),
-    E("tula", "¡Claro que sí! Y hoy vamos a conocer dos letras nuevas: la ese… y la ele.", pause=0.6,
-      do=[("scene", "card", "¡LAS LETRAS S Y L!", "green", ["L_S", "L_L"])]),
-    E("pipo", "La ese, como el sol. ¡Y la ele, como la luna!", pause=0.5),
-    E("tula", "Vamos a mirar, escuchar y repetir en voz alta. ¿Estás listo? Di: ¡sí!", pause=2.2),
+    E("pipo", "Tula, ¿qué tienes en esa canasta tan grande?", pause=0.5),
+    E("tula", "¡Son cosas ricas de la huerta! Hoy vamos a conocer las verduras.",
+      do=[("scene", "card", "¡LAS VERDURAS!", "green", ["zanahoria", "brocoli", "tomate"])]),
+    E("pipo", "¡Verduras! ¿Me ayudas a adivinar cuál es cada una, amiguito?"),
+    E("tula", "Mira la sombra, escucha las pistas y dilo en voz alta. ¿Listo? ¡Vamos!", pause=0.8),
 ]
 
-def letter_block(ch, who, first, shape, mouth, snd):
-    o = other(who); nm = NAME[ch]
-    return [E(None, None, pause=0.8, do=[("scene", "letter", ch)], chap=f"La letra {ch}"),
-            E(who, first, pause=0.6),
-            E(o, f"Esta es la {nm} grande.", pause=0.4),
-            E(who, f"Y esta es la {nm} pequeñita.", pause=0.6, do=[("pop", 2)]),
-            E(o, shape, pause=0.6),
-            E(who, mouth, pause=1.9 if snd else 0.4, do=snd),
-            E(o, f"Ahora tú. Dilo fuerte: ¡{nm}!", pause=2.0),
-            E(who, f"¡Otra vez! ¡{nm.capitalize()}, {nm}, {nm}!", pause=2.2)]
+# (sprite, artículo + nombre, NOMBRE en pantalla, color, pistas[(quién, texto)], respuesta, frase de color, cuenta n, plural, frase final)
+VEG = [
+    ("zanahoria", "la zanahoria", "¡ZANAHORIA!", "orange",
+     [("pipo", "Primera pista: es larga y puntiaguda, y tiene hojitas verdes arriba."), ("pipo", "¡Y a los conejitos les encanta!")],
+     "¡Es la zanahoria!", "La zanahoria es naranja, y crece escondida debajo de la tierra.", 3, "zanahorias", "naranjas", ("pipo", "¡Crunch, crunch! ¡Qué rica!")),
+    ("tomate", "el tomate", "¡TOMATE!", "red",
+     [("tula", "Esta verdura es redonda, roja y brillante."), ("tula", "Tiene una estrellita verde arriba, y con ella hacemos salsa.")],
+     "¡Es el tomate!", "El tomate es rojo. ¡Y por dentro tiene muchas semillitas!", 4, "tomates", "rojos", ("tula", "¡Cuatro tomates para una salsa muy rica!")),
+    ("brocoli", "el brócoli", "¡BRÓCOLI!", "green",
+     [("pipo", "Es verde y parece un arbolito pequeñito."), ("pipo", "¡Como un bosque en miniatura!")],
+     "¡Es el brócoli!", "El brócoli es verde, verde, verde.", 0, None, None, ("tula", "Cuando comemos brócoli, somos gigantes que comen arbolitos. ¡Ñam!")),
+    ("maiz", "el maíz", "¡MAÍZ!", "yellow",
+     [("tula", "Es amarillo, y tiene muchos granitos en fila."), ("tula", "Con sus granitos hacemos palomitas. ¡Pop, pop!")],
+     "¡Es el maíz! Algunos le dicen choclo o elote.", "El maíz es amarillo, y sus hojas son verdes.", 0, None, None, ("pipo", "¡A mí me encantan los granitos de maíz! ¡Pío!")),
+]
+VEG2 = [
+    ("papa", "la papa", "¡PAPA!", "orange",
+     [("pipo", "Es marrón y tiene puntitos, como ojitos pequeños."), ("pipo", "Y también crece debajo de la tierra.")],
+     "¡Es la papa! En algunos lugares le dicen patata.", "La papa es marrón por fuera y amarilla por dentro.", 5, "papas", None, ("tula", "¡Con papas hacemos un puré muy suave!")),
+    ("lechuga", "la lechuga", "¡LECHUGA!", "green",
+     [("tula", "Tiene muchas hojas verdes, una encima de la otra."), ("tula", "Y hace crunch en la ensalada.")],
+     "¡Es la lechuga!", "La lechuga es verde y fresquita.", 0, None, None, ("pipo", "¡Las hojas de lechuga parecen una flor gigante!")),
+    ("calabaza", "la calabaza", "¡CALABAZA!", "orange",
+     [("pipo", "Es grande y redonda, y tiene rayitas."), ("pipo", "Es de color naranja y tiene un palito arriba.")],
+     "¡Es la calabaza!", "La calabaza es naranja. ¡Es una verdura muy grande!", 0, None, None, ("tula", "¡Con calabaza hacemos una sopa calentita!")),
+    ("arvejas", "las arvejas", "¡ARVEJAS!", "green",
+     [("tula", "Última verdura. Son bolitas verdes y pequeñas…"), ("tula", "Y viven juntitas dentro de una vainita.")],
+     "¡Son las arvejas! Algunos les dicen guisantes.", "Las arvejas son verdes y redonditas.", 6, "arvejas", "verdes", ("pipo", "¡Seis arvejas! ¡Ruedan como pelotitas!")),
+]
+NAME_SAY = {"maiz": "maíz", "brocoli": "brócoli"}
 
-def words_block(ch, items, chap):
-    ev = []
-    for k, (ok, WD, art, syl, fact, asker, extra) in enumerate(items):
-        word = art.split(" ", 1)[1]; ans = other(asker)
-        ev += [E(None, None, pause=0.6, do=[("scene", "word", ok, WD, ch)], chap=chap if k == 0 else None),
-               E(asker, "¿Qué es esto?" if k == 0 else "¿Y esto qué es?", pause=3.0, do=[("qmark", 1)]),
-               E(ans, f"¡Es {art}!", pause=0.7, do=[("qmark", 0), ("reveal", 1)]),
-               E(asker, f"{word.capitalize()} empieza con {NAME[ch]}. ¡{syl}, {word}!", pause=0.5),
-               E(ans, fact, pause=1.9 if extra else 0.6, do=extra),
-               E(asker, f"Repite conmigo: ¡{word}!", pause=2.0)]
+def veg_segment(f, idx):
+    fk, art, NAME, cn, clues, ans, colorline, n, plural, cpl, after = f
+    ev = [E(None, None, pause=1.0, do=[("scene", "fruit", fk, "guess", NAME, cn, "¿QUÉ VERDURA ES?")], chap=f"Verdura {idx}: {art}")]
+    for who, txt in clues:
+        ev.append(E(who, txt, pause=0.5))
+    asker = clues[-1][0]; oth = other(asker)
+    ev.append(E(asker, "¿Qué verdura es?", pause=3.4, do=[("qmark", 1)]))
+    ev.append(E(oth, ans, pause=0.9, do=[("qmark", 0), ("reveal", 1)]))
+    word = art.split(" ", 1)[1]
+    ev.append(E(asker, f"Repite conmigo: ¡{word}!", pause=2.2))
+    ev.append(E(oth, colorline, pause=0.8))
+    if n:
+        counter = "tula" if idx % 2 else "pipo"
+        ev.append(E(None, None, pause=0.8, do=[("scene", "count", n, fk)]))
+        ev.append(E(counter, f"Ahora, contemos {plural}. ¡Cuenta conmigo con tu dedito!", pause=0.5))
+        for i in range(1, n + 1):
+            ev.append(E(counter, WORDS[i].capitalize() + ".", pause=0.6, do=[("pop", i)]))
+        fem = plural.split()[0] in ("zanahorias", "papas", "arvejas", "mazorcas")
+        num = {1: "una"}.get(n, WORDS[n]) if fem else WORDS[n]
+        ev.append(E("tula", f"¡{num.capitalize()} {plural}" + (f" {cpl}!" if cpl else "!"), pause=0.6, do=[("numeral", n)]))
+    ev.append(E(after[0], after[1], pause=0.8))
     return ev
 
-def syl_block(ch, intro_who, chap):
-    nm = NAME[ch]; o = other(intro_who)
-    ev = [E(None, None, pause=0.8, do=[("scene", "syl", ch, VOW)], chap=chap),
-          E(intro_who, f"¡Ahora la {nm} se junta con las vocales! Escucha cómo suenan.", pause=0.6)]
-    for k, v in enumerate(VOW):
-        w = intro_who if k % 2 == 0 else o; s = (ch + v).lower()
-        ev += [E(w, f"{nm.capitalize()} con {v.lower()}… ¡{s}!", pause=0.6, do=[("rpop", k + 1)]),
-               E(other(w), f"Repite: ¡{s}!", pause=1.9)]
-    allsyl = ", ".join((ch + v).lower() for v in VOW)
-    ev += [E(intro_who, f"¡Todas juntas, más rápido! {allsyl[0].upper() + allsyl[1:]}.", pause=2.4),
-           E(o, "¡Muy bien! ¡Lo dijiste perfecto!", pause=1.0, do=[("confetti", 1)])]
-    return ev
-
-def sylword_block(sy, wd, icon, ch, lines, chap):
-    a, b_, c_, d_, e_ = lines   # (quién, texto) x 5
-    return [E(None, None, pause=0.6, do=[("scene", "sylword", sy, wd, icon, ch)], chap=chap),
-            E(a[0], a[1], pause=0.6, do=[("rpop", 1)]),
-            E(b_[0], b_[1], pause=0.6, do=[("rpop", k) for k in range(2, len(sy) + 1)] if len(sy) == 2 else [("rpop", 2)]),
-            *([E(b_[0], "Y aquí: ¡" + sy[2].lower() + "!", pause=0.6, do=[("rpop", 3)])] if len(sy) > 2 else []),
-            E(c_[0], c_[1], pause=2.2),
-            E(d_[0], d_[1], pause=0.8, do=[("reveal", 1)]),
-            E(e_[0], e_[1], pause=1.2, do=[("confetti", 1)])]
-
-def dance(intro_who, intro, chap, p=14.0):
+def dance(intro_who, intro, chap, p=12.5):
     return [E(None, None, pause=0.6, do=[("scene", "dance")], chap=chap), E(intro_who, intro, pause=p, do=[("dancing", 1)])]
 
-# ---------- la S ----------
-S_PART = letter_block("S", "tula", "Esta es… ¡la letra ese!", "La ese es curvita, curvita… ¡como una serpiente que se mueve!",
-                      "Para decir ese, sonríe y sopla el aire entre los dientes, como la serpiente. ¡Escucha!", [("hiss", 1)])
-S_PART += words_block("S", [
-    ("sol", "SOL", "el sol", "Sol", "El sol brilla en el cielo y nos da luz y calorcito.", "pipo", []),
-    ("serpiente", "SERPIENTE", "una serpiente", "Ser", "La serpiente no tiene patitas. Se arrastra por el suelo y hace así. ¡Escucha!", "tula", [("hiss", 1)]),
-    ("sandia", "SANDÍA", "una sandía", "San", "La sandía es verde por fuera, roja por dentro, ¡y muy jugosa!", "pipo", []),
-    ],
-    "Palabras con S: sol, serpiente, sandía")
-S_PART += syl_block("S", "tula", "SA, SE, SI, SO, SU")
-S_PART += sylword_block(["SO", "PA"], "SOPA", "sopa", "S", [
-    ("pipo", "Mira, aquí hay una sílaba: ¡so!"),
-    ("tula", "Y aquí hay otra: ¡pa! La pe, ¡la que ya conocemos!"),
-    ("pipo", "Si las juntamos… so… pa… ¿Qué palabra es?"),
-    ("tula", "¡Sopa!"),
-    ("pipo", "¡Una sopa calentita! Sopla, sopla, que quema. ¡Fuuu!")], "¡SO y PA: SOPA!")
-S_PART += [E(None, None, pause=0.8, do=[("scene", "count", 6, "sol")], chap="¡Contamos soles!"),
-           E("pipo", "¡Cuántos soles! ¿Los contamos? Usa tu dedito.", pause=0.5)]
-for i in range(1, 7):
-    S_PART.append(E("tula" if i % 2 else "pipo", WORDS[i].capitalize() + ".", pause=0.6, do=[("pop", i)]))
-S_PART.append(E("pipo", "¡Seis soles! Y seis también empieza con ese. ¡Seis, sol, ese!", pause=0.9, do=[("numeral", 6)]))
+# ---------- la huerta ----------
+HUERTA = [E(None, None, pause=0.8, do=[("scene", "story", "huerta",
+                                        [("pasto", None, 640, 640, 230, 0, None), ("pasto", None, 960, 650, 230, 0, None), ("pasto", None, 1280, 640, 230, 0, None),
+                                         ("regadera", None, 1300, 330, 200, 1, 3), ("sol", None, 1520, 230, 200, 2, None),
+                                         ("zanahoria", None, 640, 470, 210, 3, None), ("lechuga", None, 960, 490, 210, 4, None), ("tomate", None, 1280, 480, 200, 5, None)],
+                                        [(0, "¡LA HUERTA!", "green"), (1, "¡AGUA!", "cyan"), (2, "¡SOL!", "yellow"), (3, "¡CRECEN!", "orange"), (5, "¡QUÉ RICO!", "pink")])],
+            chap="¿Dónde crecen las verduras?"),
+          E("pipo", "Tula, ¿de dónde vienen las verduras?", pause=0.5),
+          E("tula", "¡Crecen en la huerta! Primero ponemos semillitas en la tierra.", pause=0.6),
+          E("tula", "Después, las regamos con agua. ¡Fshhh, fshhh!", pause=0.8, do=[("pop", 1)]),
+          E("pipo", "¡Y el sol las calienta! ¿Qué más necesitan las plantas, amiguito?", pause=3.0, do=[("pop", 2), ("qmark", 1)]),
+          E("tula", "¡Agua, sol y mucha paciencia! Y poquito a poquito…", pause=0.6, do=[("qmark", 0)]),
+          E("pipo", "¡Crece una zanahoria!", pause=0.6, do=[("pop", 3)]),
+          E("tula", "¡Crece una lechuga!", pause=0.6, do=[("pop", 4)]),
+          E("pipo", "¡Y crece un tomate! ¡Qué bonita es la huerta!", pause=1.0, do=[("pop", 5), ("confetti", 1)])]
 
-# ---------- la L ----------
-L_PART = letter_block("L", "pipo", "¡Y ahora, otra letra nueva… la ele!", "La ele tiene un palito parado… y un piecito acostado. ¡Parece una sillita!",
-                      "Para decir ele, pon la lengua arriba, detrás de los dientes. ¡La, la, la!", [])
-L_PART += words_block("L", [
-    ("luna", "LUNA", "la luna", "Lu", "La luna sale de noche y nos acompaña cuando vamos a dormir.", "tula", []),
-    ("leon", "LEÓN", "un león", "Le", "El león tiene una melena grande y ruge muy fuerte: ¡grrr!", "pipo", []),
-    ("limon", "LIMÓN", "un limón", "Li", "El limón es amarillo y muy ácido. ¡Uy, qué cara pones!", "tula", [])],
-    "Palabras con L: luna, león, limón")
-L_PART += syl_block("L", "pipo", "LA, LE, LI, LO, LU")
-L_PART += sylword_block(["LU", "NA"], "LUNA", "luna", "L", [
-    ("tula", "Aquí hay una sílaba: ¡lu!"),
-    ("pipo", "Y aquí hay otra: ¡na!"),
-    ("tula", "Las juntamos… lu… na… ¿Qué palabra es?"),
-    ("pipo", "¡Luna!"),
-    ("tula", "¡Luna empieza con ele! Buenas noches, luna.")], "¡LU y NA: LUNA!")
-L_PART += sylword_block(["PE", "LO", "TA"], "PELOTA", "pelota", "P", [
-    ("pipo", "¡Ahora una palabra más larga! Aquí dice: ¡pe!"),
-    ("tula", "Aquí dice: ¡lo!"),
-    ("pipo", "Pe… lo… ta… ¿Qué palabra es?"),
-    ("tula", "¡Pelota! ¡Y tiene la ele escondida en el medio: lo!"),
-    ("pipo", "¡Boing, boing! ¡Qué bien lo hiciste!")], "¡PE, LO, TA: PELOTA!")
+PL = {"zanahoria": "zanahorias", "tomate": "tomates", "papa": "papas", "arvejas": "arvejas", "calabaza": "calabazas"}
+MASC = {"tomate"}
+QUIZ = [E(None, None, pause=1.2, do=[("scene", "quiz_intro")], chap="Juego: ¿cuántas hay?"),
+        E("tula", "¡Juguemos! Yo te muestro verduras y tú me dices cuántas hay.", pause=0.8)]
+for n, fk, who in ((3, "tomate", "pipo"), (5, "zanahoria", "tula"), (2, "calabaza", "pipo"), (7, "arvejas", "tula")):
+    pl = PL[fk]; oth = other(who)
+    QUIZ += [E(None, None, pause=0.8, do=[("scene", "quiz", n, fk)]),
+             E(who, f"¿Cuántos {pl} hay?" if fk in MASC else f"¿Cuántas {pl} hay?", pause=3.6, do=[("qmark", 1), ("popall", 1)]),
+             E(oth, f"¡{WORDS[n].capitalize()}! ¡Hay {WORDS[n]} {pl}!", pause=0.9, do=[("qmark", 0), ("numeral", n)])]
 
-# ---------- juegos ----------
-START = [E(None, None, pause=1.0, do=[("scene", "card", "¿CON QUÉ LETRA EMPIEZA?", "yellow", ["L_S", "L_L"])], chap="Juego: ¿empieza con S o con L?"),
-         E("pipo", "¡A jugar! Te muestro un dibujo y tú me dices: ¿empieza con ese o con ele?", pause=0.6),
-         E("tula", "¡Escucha bien el primer sonido!", pause=0.6)]
-for ok, WD, art, ch, who in (("sol", "SOL", "sol", "S", "tula"), ("leon", "LEÓN", "león", "L", "pipo"),
-                             ("loro", "LORO", "loro", "L", "tula"), ("sopa", "SOPA", "sopa", "S", "pipo")):
-    START += [E(None, None, pause=0.8, do=[("scene", "vstart", ok, WD, ch, ["S", "L"], "¿CON QUÉ LETRA|EMPIEZA?")]),
-              E(who, f"¿Con qué letra empieza {art}? ¿Con ese o con ele?", pause=3.4, do=[("qmark", 1)]),
-              E(other(who), f"¡Con la {NAME[ch]}! {(ch + WD[1]).lower().capitalize()}, {art}.", pause=1.0, do=[("qmark", 0), ("reveal", 1)])]
-START.append(E("tula", "¡Muy bien! ¡Ya distingues la ese y la ele!", pause=0.6, do=[("confetti", 1)]))
+COLORS = [E(None, None, pause=1.0, do=[("scene", "card", "¿DE QUÉ COLOR ES?", "purple")], chap="Juego: ¿de qué color es?"),
+          E("pipo", "¡Oh, no! ¡Las verduras perdieron su color!"),
+          E("tula", "Ayúdanos a recordar. ¿De qué color es cada una?", pause=0.6)]
+for fk, q, word, ans, cn, who in (("zanahoria", "¿De qué color es la zanahoria?", "¡NARANJA!", "¡Naranja! La zanahoria es naranja.", "orange", "pipo"),
+                                  ("tomate", "¿De qué color es el tomate?", "¡ROJO!", "¡Rojo! El tomate es rojo.", "red", "tula"),
+                                  ("brocoli", "¿De qué color es el brócoli?", "¡VERDE!", "¡Verde! El brócoli es verde.", "green", "pipo"),
+                                  ("maiz", "¿Y de qué color es el maíz?", "¡AMARILLO!", "¡Amarillo! El maíz es amarillo.", "yellow", "tula")):
+    oth = other(who)
+    COLORS += [E(None, None, pause=0.6, do=[("scene", "fruit", fk, "color", word, cn)]),
+               E(who, q, pause=3.4, do=[("qmark", 1)]),
+               E(oth, ans, pause=0.9, do=[("qmark", 0), ("reveal", 1)])]
 
-ODD = [E(None, None, pause=1.0, do=[("scene", "card", "¿CUÁL NO VA?", "pink")], chap="Juego: ¿cuál no empieza igual?"),
-       E("tula", "¡Uy! Se escondió un dibujo que no empieza con la misma letra. ¿Lo encuentras?", pause=0.6)]
-for items, oi, lab, cn, q, a, who in (
-        ([("sol", None, 1), ("sandia", None, 1), ("luna", None, 1), ("sombrero", None, 1)], 2, "¡LA LUNA!", "orange",
-         "Sol, sandía, luna, sombrero… ¿Cuál no empieza con ese?", "¡La luna! Luna empieza con ele.", "pipo"),
-        ([("leon", None, 1), ("limon", None, 1), ("loro", None, 1), ("serpiente", None, 1)], 3, "¡LA SERPIENTE!", "green",
-         "León, limón, loro, serpiente… ¿Cuál no empieza con ele?", "¡La serpiente! Serpiente empieza con ese.", "tula")):
-    ODD += [E(None, None, pause=0.6, do=[("scene", "odd", items, oi, lab, cn, "¿CUÁL NO EMPIEZA IGUAL?")]),
-            E(who, q, pause=3.2, do=[("qmark", 1)]),
-            E(other(who), a, pause=1.0, do=[("qmark", 0), ("reveal", 1)])]
+SIZE = [E(None, None, pause=1.0, do=[("scene", "card", "¡GRANDE Y PEQUEÑO!", "pink", ["calabaza", "arvejas"])], chap="Juego: grande y pequeño"),
+        E("tula", "Algunas verduras son grandes y otras son pequeñas."),
+        E("pipo", "¡Encuentra la que te pido! Señálala con tu dedito.", pause=0.6)]
+for fk, side, goal, q, ans, who in (
+        ("calabaza", "L", "big", "¿Cuál calabaza es la grande?", "¡Esta! ¡La calabaza grande!", "pipo"),
+        ("tomate", "R", "small", "¿Y cuál tomate es el pequeño?", "¡Este! ¡El tomate pequeñito!", "tula")):
+    lb, ls = ("GRANDE", "PEQUEÑO") if fk == "tomate" else ("GRANDE", "PEQUEÑA")
+    SIZE += [E(None, None, pause=0.6, do=[("scene", "size", fk, side, goal, lb, ls)]),
+             E(who, q, pause=3.2, do=[("qmark", 1)]),
+             E(other(who), ans, pause=1.0, do=[("qmark", 0), ("reveal", 1)])]
 
-SOUND = [E(None, None, pause=1.0, do=[("scene", "card", "¿CÓMO SUENA?", "cyan")], chap="Juego: ¿cómo suena?"),
-         E("tula", "¡Ahora, un juego de sílabas! Dos letras se juntan… y tú me dices cómo suenan.", pause=0.6)]
-for c_, v, who in (("S", "O", "pipo"), ("L", "A", "tula"), ("S", "I", "pipo"), ("L", "U", "tula")):
-    s = (c_ + v).lower()
-    SOUND += [E(None, None, pause=0.6, do=[("scene", "sylq", c_, v)]),
-              E(who, f"La {NAME[c_]} con la {v.lower()}… ¿cómo suena?", pause=3.2, do=[("qmark", 1)]),
-              E(other(who), f"¡{s.capitalize()}! ¡{s.capitalize()}!", pause=1.0, do=[("qmark", 0), ("reveal", 1)])]
+FALTA = [E(None, None, pause=1.0, do=[("scene", "card", "¿QUÉ VERDURA FALTA?", "green")], chap="Juego: ¿qué verdura falta?"),
+         E("tula", "¡Otro juego! Mira la fila de verduras. Una se escondió."),
+         E("pipo", "¿Cuál falta? ¡Mira bien! ¡Pío!", pause=0.6)]
+for seq, miss, who, ans in ((["zanahoria", "tomate", "zanahoria", "tomate"], 3, "pipo", "¡El tomate! Zanahoria, tomate, zanahoria, tomate."),
+                            (["brocoli", "maiz", "brocoli", "maiz"], 2, "tula", "¡El brócoli! Brócoli, maíz, brócoli, maíz."),
+                            (["papa", "lechuga", "papa", "lechuga"], 1, "pipo", "¡La lechuga! Papa, lechuga, papa, lechuga.")):
+    FALTA += [E(None, None, pause=0.6, do=[("scene", "spattern", seq, miss, "¿QUÉ VERDURA FALTA?")]),
+              E(who, "¿Qué verdura falta?", pause=3.6, do=[("qmark", 1)]),
+              E(other(who), ans, pause=1.0, do=[("qmark", 0), ("fill", 1)])]
 
-FIND = [E(None, None, pause=1.0, do=[("scene", "card", "¡ENCUENTRA LA LETRA!", "orange")], chap="Juego: encuentra la letra"),
-        E("pipo", "¡Vamos a buscar letras! Señálala con tu dedito.", pause=0.6)]
-for seq, idx, ch, who in ((["L", "S", "M"], 1, "S", "pipo"), (["P", "A", "L"], 2, "L", "tula"),
-                          (["S", "L", "O"], 0, "S", "pipo")):
-    FIND += [E(None, None, pause=0.6, do=[("scene", "lfind", seq, idx, ch)]),
-             E(who, f"¿Dónde está la {NAME[ch]}?", pause=3.4, do=[("qmark", 1)]),
-             E(other(who), f"¡Aquí está! ¡La {NAME[ch]}!", pause=1.0, do=[("qmark", 0), ("reveal", 1)])]
+SOPA_V = ["zanahoria", "papa", "calabaza", "brocoli", "maiz", "arvejas"]
+SOPA = [E(None, None, pause=0.8, do=[("scene", "bowl", SOPA_V, "¡SOPA DE VERDURAS!")], chap="Hacemos una sopa de verduras"),
+        E("pipo", "¡Tula, tengo una idea! ¡Hagamos una sopa de verduras!"),
+        E("tula", "¡Sí! Echamos las verduras en el plato. ¿Nos ayudas?", pause=0.6)]
+for i, (who, txt) in enumerate((("tula", "Una zanahoria."), ("pipo", "Una papa."), ("tula", "Un poco de calabaza."),
+                                ("pipo", "Un brócoli."), ("tula", "Granitos de maíz."), ("pipo", "¡Y unas arvejas!")), 1):
+    SOPA.append(E(who, txt, pause=0.8, do=[("pop", i)]))
+SOPA += [E("tula", "¡Ahora, a revolver! Mueve la mano así: ¡da vueltas, da vueltas!", pause=1.5),
+         E("pipo", "¡Uy, está calentita! Vamos a soplar. ¡Sopla conmigo! ¡Fuuu, fuuu!", pause=2.0),
+         E("tula", "¡Mmm! ¡Una sopa de todos los colores!", pause=0.5, do=[("confetti", 1)]),
+         E("tula", "Las verduras nos ayudan a crecer fuertes y sanos.", pause=1.0)]
 
-GONE = [E(None, None, pause=1.0, do=[("scene", "card", "¿QUÉ FALTA?", "purple")], chap="Juego: ¿qué falta?"),
-        E("tula", "¡Un juego de memoria! Mira bien… cierra los ojitos… ¿y qué falta?", pause=0.6)]
-for objs, mi, lab, cn, look, q, a, who in (([("loro", None), ("sombrero", None), ("limon", None), ("leon", None)], 2, "¡EL LIMÓN!", "yellow",
-                                            "Mira bien: el loro, el sombrero, el limón y el león.", "¿Qué falta?", "¡El limón! Limón, con ele.", "tula"),):
-    GONE += [E(None, None, pause=0.5, do=[("scene", "gone", objs, mi, lab, cn)]),
-             E(who, look, pause=1.2),
-             E(other(who), "¡Cierra los ojitos!", pause=1.6, do=[("sa", 1)]),
-             E(who, q, pause=3.0, do=[("sb", 1), ("qmark", 1)]),
-             E(other(who), a, pause=1.0, do=[("qmark", 0), ("reveal", 1)])]
-
-REV_IT = [("S", "sol", "SOL"), ("S", "serpiente", "SERPIENTE"), ("S", "sandia", "SANDÍA"), ("L", "luna", "LUNA"), ("L", "leon", "LEÓN")]
-REVIEW = [E(None, None, pause=1.0, do=[("scene", "lreview", REV_IT)], chap="Repaso: la S y la L"),
-          E("tula", "¡Repasemos! Dilo conmigo.", pause=0.6)]
-for i, (ch, ok, wd) in enumerate(REV_IT, 1):
-    REVIEW.append(E("tula" if i % 2 else "pipo", f"¡{NAME[ch].capitalize()}, de {wd.lower()}!", pause=1.0, do=[("rpop", i)]))
-REVIEW += [E("pipo", "Y ahora las sílabas. Sa, se, si, so, su.", pause=2.4),
-           E("tula", "La, le, li, lo, lu.", pause=2.4),
-           E("pipo", "¡Bravo! ¡Ya sabes la ese y la ele!", pause=2.0, do=[("confetti", 1)])]
+REVIEW_V = [("zanahoria", "ZANAHORIA"), ("tomate", "TOMATE"), ("brocoli", "BRÓCOLI"), ("maiz", "MAÍZ"),
+            ("papa", "PAPA"), ("lechuga", "LECHUGA"), ("calabaza", "CALABAZA"), ("arvejas", "ARVEJAS")]
+REVIEW = [E(None, None, pause=1.0, do=[("scene", "freview", REVIEW_V)], chap="Repaso de las verduras"),
+          E("tula", "¡Repasemos! Di el nombre de cada verdura conmigo.", pause=0.6)]
+for i, (fk, nm) in enumerate(REVIEW_V, 1):
+    REVIEW.append(E("tula" if i % 2 else "pipo", "¡" + nm.capitalize() + "!", pause=0.9, do=[("rpop", i)]))
+REVIEW.append(E("pipo", "¡Bravo! ¡Te sabes todas las verduras!", pause=2.5, do=[("confetti", 1)]))
 
 OUTRO = [
     E(None, None, pause=0.6, do=[("scene", "bye")], chap="Despedida"),
     E("tula", "¡Lo hiciste muy, muy bien, amiguito!"),
-    E("pipo", "Hoy aprendimos la ese, de sol y de serpiente… ¡y la ele, de luna y de león!", pause=0.6),
-    E("tula", "En casa, busca cosas que empiecen con ese o con ele. ¿Cuántas encontraste?", pause=2.2),
-    E("tula", "Nos vemos en el próximo video. ¡Adiós!"),
+    E("pipo", "¿Cuál es tu verdura favorita? ¡La mía es el maíz!", pause=2.5),
+    E("tula", "Hoy, en la comida, busca una verdura en tu plato y di su nombre. Nos vemos en el próximo video. ¡Adiós!"),
     E("pipo", "¡Chau, chau! ¡Pío, pío!", pause=1.0),
-    E(None, None, pause=8.0, do=[("scene", "end")]),
+    E(None, None, pause=6.5, do=[("scene", "end")]),
 ]
 
 def build():
-    ev = list(INTRO) + S_PART
-    ev += dance("pipo", "¡Ya conocemos la ese! ¡Pausa para bailar! Muévete como una serpiente: para un lado, para el otro… ¡y otra vez!", "Pausa para bailar")
-    ev += L_PART + START + ODD
-    ev += dance("tula", "¡A bailar otra vez! Canta conmigo con la ele: ¡la, la, la! ¡Y aplaude: la, la, la!", "¡A bailar y cantar: la, la, la!")
-    ev += SOUND + FIND + GONE + REVIEW + OUTRO
+    ev = list(INTRO)
+    for k, f in enumerate(VEG, 1):
+        ev += veg_segment(f, k)
+    ev += dance("pipo", "¡Ya conocemos cuatro verduras! ¡Hagamos una pausa para bailar!", "Pausa para bailar")
+    for k, f in enumerate(VEG2, 5):
+        ev += veg_segment(f, k)
+    ev += HUERTA + QUIZ + COLORS + dance("tula", "¡Muy bien! ¡A bailar otra vez!", "¡A bailar otra vez!") + FALTA + SIZE + SOPA + REVIEW + OUTRO
     return ev
 
 if __name__ == "__main__":

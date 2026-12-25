@@ -2220,6 +2220,109 @@ def park_draw(d, kind, c, r, W, C, K):
         d.ellipse([c - r, c - r, c + r, c + r], fill=col, outline=(255, 255, 255), width=int(W * 0.03))
         f = font(int(r * 1.5)); d.text((c, c + r * 0.05), str(n), font=f, fill=(255, 255, 255), anchor="mm", stroke_width=int(W * 0.012), stroke_fill=dk)
 
+# ---------- verduras (episodio 2026-12-25) ----------
+VEG_SPRITES = ("tomate", "brocoli", "maiz", "papa", "lechuga", "calabaza", "arvejas", "pepino")
+def _blob(c, cy, rx, ry, rn, amp=0.06, n=48, ph=0.0):
+    pts = []
+    for k in range(n):
+        th = 2 * math.pi * k / n; q = 1 + amp * math.sin(3 * th + ph) + amp * 0.6 * math.sin(5 * th + rn)
+        pts.append((c + rx * q * math.cos(th), cy + ry * q * math.sin(th)))
+    return pts
+def veg_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012))
+    if kind == "tomate":
+        red = K((235, 55, 50)); ol = K((190, 30, 35))
+        pts = _blob(c, c + r * 0.12, r * 0.98, r * 0.82, 1.3, amp=0.035)
+        d.polygon(pts, fill=red); d.line(pts + [pts[0]], fill=ol, width=lw, joint="curve")
+        for sx in (-0.42, 0.42):
+            d.arc([c + r * sx - r * 0.35, c - r * 0.55, c + r * sx + r * 0.35, c + r * 0.9], 250 if sx < 0 else 200, 340 if sx < 0 else 290, fill=ol, width=lw)
+        d.ellipse([c - r * 0.62, c - r * 0.42, c - r * 0.28, c - r * 0.12], fill=K((255, 160, 150)))
+        d.polygon(star_pts(c, c - r * 0.66, r * 0.5, r * 0.16, n=5, rot=-90), fill=K((70, 160, 60)))
+        d.line([(c, c - r * 0.68), (c + r * 0.06, c - r * 1.0)], fill=K((60, 130, 50)), width=int(r * 0.1))
+    elif kind == "brocoli":
+        st = K((150, 205, 95)); stl = K((120, 175, 70))
+        d.polygon([(c - r * 0.22, c - r * 0.1), (c + r * 0.22, c - r * 0.1), (c + r * 0.3, c + r * 1.05), (c - r * 0.3, c + r * 1.05)], fill=st)
+        d.ellipse([c - r * 0.3, c + r * 0.95, c + r * 0.3, c + r * 1.15], fill=st)
+        d.line([(c - r * 0.1, c + r * 0.2), (c - r * 0.5, c - r * 0.2)], fill=st, width=int(r * 0.2))
+        d.line([(c + r * 0.1, c + r * 0.25), (c + r * 0.52, c - r * 0.15)], fill=st, width=int(r * 0.2))
+        d.line([(c - r * 0.05, c + r * 0.3), (c - r * 0.05, c + r * 0.95)], fill=stl, width=lw)
+        dk_ = K((45, 135, 55)); md = K((70, 165, 70)); lt = K((120, 200, 100))
+        for (x, y, rr) in ((-0.62, -0.25, 0.36), (0.62, -0.25, 0.36), (-0.35, -0.6, 0.42), (0.35, -0.6, 0.42), (0.0, -0.82, 0.42), (0.0, -0.3, 0.42)):
+            d.ellipse([c + r * (x - rr), c + r * (y - rr), c + r * (x + rr), c + r * (y + rr)], fill=md, outline=dk_, width=lw)
+        rn = random.Random(11)
+        for _ in range(34):
+            x, y = rn.uniform(-0.85, 0.85), rn.uniform(-1.1, -0.05)
+            if (x / 0.95) ** 2 + ((y + 0.5) / 0.65) ** 2 > 1: continue
+            q = r * rn.uniform(0.05, 0.08); d.ellipse([c + r * x - q, c + r * y - q, c + r * x + q, c + r * y + q], fill=lt if rn.random() < 0.6 else dk_)
+    elif kind == "maiz":
+        a = math.radians(-18); ca, sa = math.cos(a), math.sin(a)
+        def R(x, y): return (c + r * (x * ca - y * sa), c + r * (x * sa + y * ca))
+        cob = []
+        for k in range(40):
+            th = 2 * math.pi * k / 40; cob.append(R(0.42 * math.cos(th) * (1 - 0.15 * math.sin(th)), -0.05 + 1.0 * math.sin(th)))
+        d.polygon(cob, fill=K((255, 210, 40))); d.line(cob + [cob[0]], fill=K((220, 160, 20)), width=lw, joint="curve")
+        for row in range(11):
+            y = -0.88 + row * 0.165; half = 0.42 * math.sqrt(max(0, 1 - ((y + 0.05) / 1.0) ** 2))
+            nk = max(1, int(half / 0.13) * 2)
+            for j in range(nk):
+                x = -half + (j + 0.5) * (2 * half / nk); px, py = R(x, y); q = r * 0.055
+                d.ellipse([px - q * 1.1, py - q, px + q * 1.1, py + q], fill=K((255, 235, 110)))
+        for sx in (-1, 1):   # hojas verdes abajo
+            pts = [R(0, 0.95), R(sx * 0.62, 0.1), R(sx * 0.75, -0.55), R(sx * 0.42, 0.2), R(sx * 0.12, 0.98)]
+            d.polygon(pts, fill=K((95, 185, 75))); d.line(pts, fill=K((60, 140, 55)), width=lw, joint="curve")
+        d.polygon([R(-0.12, 0.95), R(0.12, 0.95), R(0.08, 1.2), R(-0.08, 1.2)], fill=K((95, 185, 75)))
+    elif kind == "papa":
+        br = K((205, 150, 85)); ol = K((160, 105, 55))
+        pts = _blob(c, c + r * 0.1, r * 1.0, r * 0.72, 2.1, amp=0.07, ph=0.8)
+        d.polygon(pts, fill=br); d.line(pts + [pts[0]], fill=ol, width=lw, joint="curve")
+        d.ellipse([c - r * 0.65, c - r * 0.4, c - r * 0.2, c - r * 0.15], fill=K((235, 195, 135)))
+        for (x, y) in ((-0.3, 0.3), (0.35, -0.2), (0.55, 0.35), (0.0, 0.05), (-0.62, 0.18)):
+            d.arc([c + r * (x - 0.08), c + r * (y - 0.05), c + r * (x + 0.08), c + r * (y + 0.06)], 180, 360, fill=ol, width=lw)
+            d.ellipse([c + r * (x - 0.03), c + r * (y - 0.02), c + r * (x + 0.03), c + r * (y + 0.04)], fill=ol)
+    elif kind == "lechuga":
+        rn = random.Random(4)
+        cols = (K((70, 160, 60)), K((100, 190, 75)), K((140, 215, 100)), K((185, 235, 140)))
+        for layer, (col, rx, ry, cy) in enumerate(((cols[0], 1.08, 0.82, 0.18), (cols[1], 0.85, 0.72, 0.2), (cols[2], 0.6, 0.6, 0.24), (cols[3], 0.34, 0.42, 0.28))):
+            pts = []
+            for k in range(72):
+                th = 2 * math.pi * k / 72; q = 1 + 0.07 * math.sin(14 * th + layer) + 0.03 * math.sin(23 * th)
+                pts.append((c + r * rx * q * math.cos(th), c + r * cy + r * ry * q * math.sin(th) * (1.0 if math.sin(th) < 0 else 0.75)))
+            d.polygon(pts, fill=col); d.line(pts + [pts[0]], fill=K((50, 130, 50)), width=max(2, lw // 2 + 1), joint="curve")
+        for ang in (-60, -25, 25, 60):
+            a_ = math.radians(ang - 90); d.line([(c, c + r * 0.55), (c + r * 0.85 * math.cos(a_), c + r * 0.55 + r * 0.95 * math.sin(a_))], fill=K((200, 240, 170)), width=lw)
+    elif kind == "calabaza":
+        orn = K((255, 140, 30)); ol = K((215, 95, 15))
+        for x, rx in ((-0.62, 0.42), (0.62, 0.42), (-0.32, 0.45), (0.32, 0.45), (0.0, 0.42)):
+            d.ellipse([c + r * (x - rx), c - r * 0.6, c + r * (x + rx), c + r * 0.95], fill=orn, outline=ol, width=lw)
+        d.ellipse([c - r * 0.5, c - r * 0.42, c - r * 0.3, c + r * 0.05], fill=K((255, 190, 110)))
+        d.polygon([(c - r * 0.09, c - r * 0.55), (c + r * 0.09, c - r * 0.55), (c + r * 0.16, c - r * 0.98), (c + r * 0.02, c - r * 1.0)], fill=K((120, 85, 45)))
+        _leaf(d, K, c + r * 0.42, c - r * 0.82, r * 0.3, r * 0.15, -20)
+        d.arc([c - r * 0.55, c - r * 1.05, c - r * 0.05, c - r * 0.6], 200, 360, fill=K((80, 160, 60)), width=lw)
+    elif kind == "arvejas":
+        a = math.radians(-20); ca, sa = math.cos(a), math.sin(a)
+        def R(x, y): return (c + r * (x * ca - y * sa), c + r * (x * sa + y * ca))
+        outer = [R(1.1 * math.cos(th), 0.15 + 0.62 * math.sin(th)) for th in [math.pi * k / 40 for k in range(41)]]
+        top = [R(1.1 * math.cos(th), 0.15 + 0.12 * math.sin(th)) for th in [math.pi * k / 40 for k in range(41)]]
+        d.polygon(outer + top[::-1], fill=K((95, 180, 70))); d.line(outer + top[::-1] + [outer[0]], fill=K((60, 135, 50)), width=lw, joint="curve")
+        for k in range(5):
+            x = -0.68 + k * 0.34; px, py = R(x, 0.18); q = r * 0.2
+            d.ellipse([px - q, py - q, px + q, py + q], fill=K((130, 210, 80)), outline=K((70, 150, 55)), width=lw)
+            d.ellipse([px - q * 0.6, py - q * 0.65, px - q * 0.1, py - q * 0.15], fill=K((200, 240, 160)))
+        back = [R(1.1 * math.cos(th), 0.15 - 0.3 * math.sin(th)) for th in [math.pi * k / 40 for k in range(41)]]
+        d.line(back, fill=K((75, 160, 60)), width=int(lw * 2.2), joint="curve")
+        d.line([R(1.08, 0.12), R(1.32, -0.2), R(1.25, -0.42)], fill=K((70, 140, 50)), width=int(r * 0.07), joint="curve")
+    elif kind == "pepino":
+        a = math.radians(-30); ca, sa = math.cos(a), math.sin(a)
+        def R(x, y): return (c + r * (x * ca - y * sa), c + r * (x * sa + y * ca))
+        pts = [R(1.1 * math.cos(th), 0.34 * math.sin(th)) for th in [2 * math.pi * k / 48 for k in range(48)]]
+        d.polygon(pts, fill=K((60, 150, 60))); d.line(pts + [pts[0]], fill=K((35, 110, 40)), width=lw, joint="curve")
+        d.line([R(-0.8, -0.16), R(0.7, -0.18)], fill=K((140, 210, 120)), width=int(r * 0.08))
+        rn = random.Random(2)
+        for _ in range(14):
+            px, py = R(rn.uniform(-0.9, 0.9), rn.uniform(-0.2, 0.22)); q = r * 0.03
+            d.ellipse([px - q, py - q, px + q, py + q], fill=K((170, 225, 150)))
+        px, py = R(1.08, 0); d.ellipse([px - r * 0.06, py - r * 0.06, px + r * 0.06, py + r * 0.06], fill=K((120, 90, 40)))
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     c = W / 2; r = W * 0.36 * {"hamaca": 0.95, "guitarra": 0.84, "trompeta": 0.94, "triangulom": 0.9}.get(kind, 1.0)   # que no toquen el borde
@@ -2439,6 +2542,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         bug_draw(d, kind, c, r, W, C, K)
     elif kind in PARK_SPRITES:
         park_draw(d, kind, c, r, W, C, K)
+    elif kind in VEG_SPRITES:
+        veg_draw(d, kind, c, r, W, C, K)
     return im.resize((size, size), Image.LANCZOS)
 
 KIND = {n: OBJS[n][0] for n in OBJS}
@@ -3202,7 +3307,7 @@ def draw_frame(L, scen, t):
     elif kind == "bowl":  # ensalada de frutas: ("scene", "bowl", [frutas]) + pop i (cae la fruta i) + confetti
         objs = b["args"][0]; n = len(objs)
         bx = L.W * (0.52 if not L.v else 0.5); top = L.H * (0.60 if not L.v else 0.56); bw = 330 if not L.v else 400; bh = 250 if not L.v else 290
-        banner(d, L, "¡ENSALADA DE FRUTAS!", bt, y=L.num_c[1] - (10 if not L.v else -60), size=96 if not L.v else 70, col=COL["orange"])
+        banner(d, L, b["args"][1] if len(b["args"]) > 1 else "¡ENSALADA DE FRUTAS!", bt, y=L.num_c[1] - (10 if not L.v else -60), size=96 if not L.v else 70, col=COL["orange"])
         shown = dict(b["pops"]); fs = 220 if not L.v else 250
         front = [k for k in range(n) if k % 2 == 0]; back = [k for k in range(n) if k % 2 == 1]; slots = [None] * n
         for row, ks, yy in ((0, front, top - 75), (1, back, top - 175)):
