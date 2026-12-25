@@ -212,6 +212,12 @@ PRON = [
     (r"\bWalz\b", "Uóls"), (r"\bNewlane\b", "Niuléin"), (r"\bUtah\b", "Iúta"), (r"\bGoLabs\b", "Go Labs"), (r"\bPIRG\b", "Perg"),
     (r"\bWalmart\b", "Uólmart"), (r"\bMacy's\b", "Méisis"), (r"\beBay\b", "Íbei"), (r"\bMattel\b", "Matél"), (r"\bGuinness\b", "Guínes"),
     (r"\bBronx\b", "Bronks"), (r"\bSan Francisco\b", "San Francisco"),
+    (r"\bthe cat is sleeping on the sofa because it is tired\b", "de cat is slíping on de sóufa bicós it is táierd"),
+    (r"s t, r a w y berry", "ese te, erre a doble ve, y béri"), (r"\bla palabra the\b", "la palabra de"),
+    (r"\bstrawberry\b", "stróberi"), (r"\bStrawberry\b", "Stróberi"), (r"\bberry\b", "béri"), (r"\bGPT-3\b", "yi pi ti tres"), (r"\bGPT-2\b", "yi pi ti dos"),
+    (r"\bo1\b", "o uno"), (r"\bPhilip Gage\b", "Fílip Guéich"), (r"\bSolidGoldMagikarp\b", "Sólid Góuld Mágicarp"), (r"\bdistribute\b", "distribiút"),
+    (r"\bJessica Rumbelow\b", "Yésica Rámbelou"), (r"\bMatthew Watkins\b", "Mátiu Uótkins"), (r"\bByte Latent Transformer\b", "Báit Léitent Transfórmer"),
+    (r"\bbytes?\b", "báits"), (r"\bClaude\b", "Clod"), (r"\bLego\b", "Légo"), (r"\bresa\b", "resa"),
     (r"«|»|\"", ""),
     (r"\bAstra\b", "Ástra"),
 ]
