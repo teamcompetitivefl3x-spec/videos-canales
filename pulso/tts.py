@@ -15,6 +15,8 @@ PAUSAS = {int(k): float(v) for k, v in json.loads(os.environ.get("PAUSAS", "{}")
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bXerox\b", "Sérox"), (r"\bKodak\b", "Kódak"), (r"\b42 %", "cuarenta y dos por ciento"), (r"\b94 %", "noventa y cuatro por ciento"),
+    (r"\b500 años\b", "quinientos años"), (r"\bmicrofilm\b", "microfilm"),
     (r"\bGPT-Ada\b", "yi pi ti Éida"), (r"\bAda Lovelace\b", "Éida Lóvleis"), (r"\bVoyager\b", "Vóiayer"), (r"\bRISC-V\b", "Risk Fáiv"),
     (r"\bLinux\b", "Línux"), (r"\bKaiser Permanente\b", "Káiser Permanénte"), (r"\bKaiser\b", "Káiser"), (r"\bMichelle Gutierrez Vo\b", "Mishél Gutiérrez Vo"),
     (r"\bClaude Code\b", "Clod Cóud"), (r"\bCursor\b", "Kérsor"), (r"\bskills\.sh\b", "skils punto esh"), (r"\bJFrog\b", "Yei Frog"),
