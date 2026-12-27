@@ -96,9 +96,11 @@ def heart(d, cx, cy, r, col):
     d.polygon([(cx - r * 0.97, cy - r * 0.15), (cx + r * 0.97, cy - r * 0.15), (cx, cy + r * 1.0)], fill=col)
 
 # ---------- formas geométricas (episodio de formas) ----------
-SHAPES = ("circulo", "cuadrado", "triangulo", "estrellaf", "corazonf")
-SHAPE_NAME = {"circulo": "CÍRCULO", "cuadrado": "CUADRADO", "triangulo": "TRIÁNGULO", "estrellaf": "ESTRELLA", "corazonf": "CORAZÓN"}
-SHAPE_COL = {"circulo": "red", "cuadrado": "blue", "triangulo": "green", "estrellaf": "yellow", "corazonf": "pink"}
+SHAPES = ("circulo", "cuadrado", "triangulo", "estrellaf", "corazonf", "rectangulo", "ovalo", "rombo", "hexagono")
+SHAPE_NAME = {"circulo": "CÍRCULO", "cuadrado": "CUADRADO", "triangulo": "TRIÁNGULO", "estrellaf": "ESTRELLA", "corazonf": "CORAZÓN",
+              "rectangulo": "RECTÁNGULO", "ovalo": "ÓVALO", "rombo": "ROMBO", "hexagono": "HEXÁGONO"}
+SHAPE_COL = {"circulo": "red", "cuadrado": "blue", "triangulo": "green", "estrellaf": "yellow", "corazonf": "pink",
+             "rectangulo": "orange", "ovalo": "purple", "rombo": "cyan", "hexagono": "yellow"}
 FACE_DY = {"triangulo": 0.25, "corazonf": -0.05, "estrellaf": 0.08}
 
 def shape_verts(kind, cx, cy, r):
@@ -109,12 +111,20 @@ def shape_verts(kind, cx, cy, r):
         return [(cx, cy - r * 1.05), (cx + r * 1.05, cy + r * 0.78), (cx - r * 1.05, cy + r * 0.78)]
     if kind == "estrellaf":
         return star_pts(cx, cy + r * 0.08, r * 1.12, r * 0.48)
+    if kind == "rectangulo":   # acostado, como una puerta tumbada o un libro
+        return [(cx - r * 1.12, cy - r * 0.66), (cx + r * 1.12, cy - r * 0.66), (cx + r * 1.12, cy + r * 0.66), (cx - r * 1.12, cy + r * 0.66)]
+    if kind == "rombo":
+        return [(cx, cy - r * 1.12), (cx + r * 0.8, cy), (cx, cy + r * 1.12), (cx - r * 0.8, cy)]
+    if kind == "hexagono":     # lado plano arriba, como una celdita de panal
+        return [(cx + r * 1.02 * math.cos(math.radians(a)), cy + r * 1.02 * math.sin(math.radians(a))) for a in (-120, -60, 0, 60, 120, 180)]
     return None
 
 def shape_pts(kind, cx, cy, r, dense=96):
     """Contorno cerrado de la forma (lista de puntos), empezando arriba y en sentido horario."""
     if kind == "circulo":
         return [(cx + r * math.cos(math.radians(-90 + 360 * i / dense)), cy + r * math.sin(math.radians(-90 + 360 * i / dense))) for i in range(dense)]
+    if kind == "ovalo":        # como un huevo parado (más alto que ancho)
+        return [(cx + r * 0.74 * math.cos(math.radians(-90 + 360 * i / dense)), cy + r * 1.1 * math.sin(math.radians(-90 + 360 * i / dense))) for i in range(dense)]
     if kind == "corazonf":
         pts = []
         for i in range(dense):
@@ -2323,6 +2333,70 @@ def veg_draw(d, kind, c, r, W, C, K):
             d.ellipse([px - q, py - q, px + q, py + q], fill=K((170, 225, 150)))
         px, py = R(1.08, 0); d.ellipse([px - r * 0.06, py - r * 0.06, px + r * 0.06, py + r * 0.06], fill=K((120, 90, 40)))
 
+# ---------- cosas con forma (episodio "más formas") ----------
+SHAPEOBJ_SPRITES = {"libro", "huevo", "espejo", "senal", "galletar", "panal", "tuerca", "tableta", "almohada"}
+def shapeobj_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012))
+    if kind == "libro":   # rectángulo: libro de cuentos con tapa y lomo
+        d.rounded_rectangle([c - r * 1.1, c - r * 0.72, c + r * 1.1, c + r * 0.72], radius=int(r * 0.08), fill=K((250, 245, 230)))
+        d.rounded_rectangle([c - r * 1.05, c - r * 0.8, c + r * 1.05, c + r * 0.66], radius=int(r * 0.1), fill=C("red"))
+        d.rectangle([c - r * 1.05, c - r * 0.8, c - r * 0.82, c + r * 0.66], fill=K((190, 45, 55)))
+        d.rounded_rectangle([c - r * 0.55, c - r * 0.5, c + r * 0.75, c - r * 0.05], radius=int(r * 0.08), fill=K((255, 236, 170)))
+        d.polygon(star_pts(c + r * 0.1, c + r * 0.3, r * 0.26, r * 0.11), fill=K(COL["yellow"]))
+        d.line([(c - r * 0.45, c - r * 0.28), (c + r * 0.62, c - r * 0.28)], fill=K((200, 150, 80)), width=lw * 2)
+    elif kind == "huevo":   # óvalo
+        d.ellipse([c - r * 0.72, c - r * 1.05, c + r * 0.72, c + r * 1.0], fill=K((255, 248, 232)), outline=K((225, 205, 175)), width=lw * 2)
+        d.arc([c - r * 0.5, c - r * 0.8, c + r * 0.5, c + r * 0.6], 200, 245, fill=(255, 255, 255), width=lw * 3)
+        for (x, y) in ((0.25, 0.3), (-0.3, 0.45), (0.1, -0.35)):
+            d.ellipse([c + r * x - r * 0.05, c + r * y - r * 0.05, c + r * x + r * 0.05, c + r * y + r * 0.05], fill=K((230, 210, 180)))
+    elif kind == "espejo":  # óvalo con marco y mango
+        d.rounded_rectangle([c - r * 0.13, c + r * 0.65, c + r * 0.13, c + r * 1.25], radius=int(r * 0.1), fill=C("pink"))
+        d.ellipse([c - r * 0.72, c - r * 1.15, c + r * 0.72, c + r * 0.82], fill=C("pink"))
+        d.ellipse([c - r * 0.56, c - r * 0.98, c + r * 0.56, c + r * 0.66], fill=K((200, 235, 252)))
+        d.line([(c - r * 0.3, c - r * 0.35), (c + r * 0.05, c - r * 0.72)], fill=(255, 255, 255), width=lw * 3)
+        d.line([(c - r * 0.18, c - r * 0.05), (c + r * 0.22, c - r * 0.48)], fill=(255, 255, 255, 170), width=lw * 2)
+    elif kind == "senal":   # rombo: cartel amarillo en un palo
+        d.rectangle([c - r * 0.07, c + r * 0.3, c + r * 0.07, c + r * 1.3], fill=K((150, 155, 165)))
+        pts = [(c, c - r * 1.15), (c + r * 0.85, c - r * 0.3), (c, c + r * 0.55), (c - r * 0.85, c - r * 0.3)]
+        d.polygon(pts, fill=K((40, 40, 50)))
+        pin = [(c, c - r * 1.0), (c + r * 0.7, c - r * 0.3), (c, c + r * 0.4), (c - r * 0.7, c - r * 0.3)]
+        d.polygon(pin, fill=C("yellow"))
+        d.rounded_rectangle([c - r * 0.08, c - r * 0.72, c + r * 0.08, c - r * 0.12], radius=int(r * 0.06), fill=K((40, 40, 50)))   # "!"
+        d.ellipse([c - r * 0.09, c - r * 0.04, c + r * 0.09, c + r * 0.14], fill=K((40, 40, 50)))
+    elif kind == "galletar":   # rombo: galleta con chispitas
+        pts = [(c, c - r * 1.1), (c + r * 0.85, c), (c, c + r * 1.1), (c - r * 0.85, c)]
+        d.polygon(pts, fill=K((215, 160, 90)))
+        pin = [(c, c - r * 0.85), (c + r * 0.64, c), (c, c + r * 0.85), (c - r * 0.64, c)]
+        d.polygon(pin, fill=C("pink"))
+        rn = random.Random(7)
+        for _ in range(10):
+            x, y = rn.uniform(-0.3, 0.3), rn.uniform(-0.45, 0.45)
+            if abs(x) / 0.64 + abs(y) / 0.85 > 0.8: continue
+            d.ellipse([c + r * x - r * 0.05, c + r * y - r * 0.05, c + r * x + r * 0.05, c + r * y + r * 0.05], fill=K(rn.choice([COL["yellow"], COL["cyan"], (255, 255, 255)])))
+    elif kind in ("panal", "tuerca"):
+        def hexp(x, y, rr): return [(x + rr * math.cos(math.radians(a)), y + rr * math.sin(math.radians(a))) for a in (0, 60, 120, 180, 240, 300)]
+        if kind == "panal":   # celditas de panal con miel
+            hr = r * 0.42; dx = hr * 1.5; dy = hr * math.sqrt(3) / 2
+            cells = [(0, 0), (-dx, -dy), (dx, -dy), (-dx, dy), (dx, dy), (0, -2 * dy), (0, 2 * dy)]
+            for k, (x, y) in enumerate(cells):
+                d.polygon(hexp(c + x, c + y, hr), fill=K((235, 160, 30)))
+                d.polygon(hexp(c + x, c + y, hr * 0.78), fill=K((255, 205, 60)) if k % 3 else K((255, 225, 120)))
+                if k in (0, 4): d.ellipse([c + x - hr * 0.2, c + y - hr * 0.35, c + x + hr * 0.05, c + y - hr * 0.1], fill=(255, 255, 255, 170))
+        else:   # tuerca gris con agujero
+            d.polygon(hexp(c, c, r * 1.05), fill=K((150, 160, 175)))
+            d.polygon(hexp(c, c, r * 0.88), fill=K((185, 195, 210)))
+            d.ellipse([c - r * 0.42, c - r * 0.42, c + r * 0.42, c + r * 0.42], fill=K((120, 128, 140)))
+            d.ellipse([c - r * 0.32, c - r * 0.32, c + r * 0.32, c + r * 0.32], fill=(0, 0, 0, 0))
+    elif kind == "tableta":   # rectángulo: pizarra con dibujito
+        d.rounded_rectangle([c - r * 1.12, c - r * 0.75, c + r * 1.12, c + r * 0.75], radius=int(r * 0.08), fill=K((160, 100, 55)))
+        d.rectangle([c - r * 0.98, c - r * 0.61, c + r * 0.98, c + r * 0.61], fill=K((50, 110, 80)))
+        d.line([(c - r * 0.7, c + r * 0.2), (c - r * 0.35, c - r * 0.3), (c, c + r * 0.2)], fill=(255, 255, 255), width=lw * 2)
+        d.ellipse([c + r * 0.25, c - r * 0.3, c + r * 0.75, c + r * 0.2], outline=(255, 255, 255), width=lw * 2)
+    elif kind == "almohada":
+        d.rounded_rectangle([c - r * 1.1, c - r * 0.6, c + r * 1.1, c + r * 0.6], radius=int(r * 0.35), fill=C("cyan"))
+        for k in range(-2, 3):
+            d.ellipse([c + k * r * 0.4 - r * 0.07, c - r * 0.07, c + k * r * 0.4 + r * 0.07, c + r * 0.07], fill=(255, 255, 255, 200))
+
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     c = W / 2; r = W * 0.36 * {"hamaca": 0.95, "guitarra": 0.84, "trompeta": 0.94, "triangulom": 0.9}.get(kind, 1.0)   # que no toquen el borde
@@ -2338,6 +2412,7 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         d.polygon(pts, fill=C(SHAPE_COL[kind]))
         d.line(pts + [pts[0], pts[1]], fill=(255, 255, 255), width=int(W * 0.035), joint="curve")
         if kind == "circulo": d.arc([c - rr * 0.72, c - rr * 0.72, c + rr * 0.72, c + rr * 0.72], 200, 250, fill=(255, 255, 255, 150), width=int(W * 0.03))
+        if kind == "ovalo": d.arc([c - rr * 0.52, c - rr * 0.8, c + rr * 0.52, c + rr * 0.8], 200, 250, fill=(255, 255, 255, 150), width=int(W * 0.03))
         if face: shape_face(d, kind, c, rr, S)
     elif kind == "regalo":
         d.rectangle([c - r * 0.95, c - r * 0.55, c + r * 0.95, c + r * 1.2], fill=C("red"))
@@ -2544,6 +2619,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         park_draw(d, kind, c, r, W, C, K)
     elif kind in VEG_SPRITES:
         veg_draw(d, kind, c, r, W, C, K)
+    elif kind in SHAPEOBJ_SPRITES:
+        shapeobj_draw(d, kind, c, r, W, C, K)
     return im.resize((size, size), Image.LANCZOS)
 
 KIND = {n: OBJS[n][0] for n in OBJS}
@@ -3215,12 +3292,19 @@ def draw_frame(L, scen, t):
         for i, (sk, cn, x, y, R) in enumerate(parts, 1):
             if i in shown and t >= shown[i]:
                 paste_c(im, sprite(sk, int(R / 0.389), color=COL[cn]), x, y, elastic((t - shown[i]) / 0.5))
-    elif kind == "sreview":  # repaso de todas las formas: rpop 1..5 + confetti
-        pos = [(600, 300), (960, 300), (1320, 300), (780, 600), (1140, 600)] if not L.v else \
-              [(290, 620), (790, 620), (290, 960), (790, 960), (540, 1170)]
+    elif kind == "sreview":  # repaso de todas las formas: ("scene", "sreview"[, [formas]]) + rpop 1..n + confetti
+        lst = b["args"][0] if b["args"] else SHAPES[:5]
+        if len(lst) == 5:
+            pos = [(600, 300), (960, 300), (1320, 300), (780, 600), (1140, 600)] if not L.v else \
+                  [(290, 620), (790, 620), (290, 960), (790, 960), (540, 1170)]
+        elif not L.v:
+            nn = len(lst); top = math.ceil(nn / 2); bot = nn - top
+            pos = [(960 + (k - (top - 1) / 2) * 330, 300) for k in range(top)] + [(960 + (k - (bot - 1) / 2) * 330, 610) for k in range(bot)]
+        else:
+            pos = [(290 + 500 * (k % 2), 620 + 340 * (k // 2)) for k in range(len(lst))]
         for i, tt in b["rpops"]:
             if t < tt: continue
-            sk = SHAPES[i - 1]; x, y = pos[i - 1]; y += math.sin(t * 3 + i) * 6
+            sk = lst[i - 1]; x, y = pos[i - 1]; y += math.sin(t * 3 + i) * 6
             paste_c(im, sprite(sk, 250, face=True), x, y, elastic((t - tt) / 0.5))
             if t - tt > 0.3: outlined(d, (x, y + 132), SHAPE_NAME[sk], font(46), (255, 255, 255), sw=7)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
@@ -4061,7 +4145,7 @@ def draw_frame(L, scen, t):
                 d.polygon([(SX(x) - rr_ * 0.45, SY(y) + rr_ * 0.8), (SX(x) - rr_ * 0.95, SY(y) + rr_ * 1.35), (SX(x) - rr_ * 0.05, SY(y) + rr_ * 0.95)], fill=(255, 255, 255, 235))
             swing_d = None
             if "~" in sk: sk, dd_ = sk.split("~"); swing_d = float(dd_ or 0)   # "pato~130": se hamaca colgado del punto (x, y) a 130 px
-            still = sk in ("arbol", "canasta", "columpio", "tobogan") or sk.startswith("ord_")
+            still = sk in ("arbol", "canasta", "columpio", "tobogan") or sk.startswith("ord_") or setting == "robot"   # robot de formas: piezas quietas
             bob = 0 if still else math.sin(t * 2.5 + k) * 6
             rot = 0 if still else math.sin(t * 2 + k) * 4
             sxo = 0
