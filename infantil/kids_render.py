@@ -2875,6 +2875,54 @@ def zone_panel(k, pw, ph):
     a = Image.fromarray(np.minimum(np.array(im.getchannel("A")), np.array(m))); im.putalpha(m)
     return im.resize((pw, ph), Image.LANCZOS)
 
+def home_panel(k, pw, ph):
+    """Paneles del juego ¿dónde vive?: 0 granja, 1 mar, 2 selva."""
+    S = 2; W_, H_ = pw * S, ph * S
+    im = Image.new("RGBA", (W_, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if k == 1:
+        top, bot = (110, 210, 235), (25, 110, 175)
+    elif k == 2:
+        top, bot = (170, 230, 190), (225, 245, 200)
+    else:
+        top, bot = (170, 222, 255), (235, 246, 255)
+    for y in range(H_):
+        f = y / H_; d.line([(0, y), (W_, y)], fill=tuple(int(top[i] + (bot[i] - top[i]) * f) for i in range(3)))
+    if k == 0:   # granja: loma, granero y cerca
+        d.ellipse([-W_ * 0.3, H_ * 0.62, W_ * 1.3, H_ * 1.5], fill=COL["hill1"])
+        g = obj_sprite("granero", int(150 * S)); im.alpha_composite(g, (int(W_ * 0.27 - g.width / 2), int(H_ * 0.66 - g.height * 0.72)))
+        fy = H_ * 0.8
+        d.rectangle([0, fy - 6 * S, W_, fy], fill=(250, 240, 225)); d.rectangle([0, fy + 14 * S, W_, fy + 20 * S], fill=(250, 240, 225))
+        for x in range(8 * S, W_, 34 * S):
+            d.rounded_rectangle([x, fy - 26 * S, x + 12 * S, fy + 34 * S], radius=4 * S, fill=(255, 250, 240))
+        d.ellipse([W_ * 0.78, H_ * 0.12 + 20 * S, W_ * 0.78 + 50 * S, H_ * 0.12 + 70 * S], fill=COL["yellow"])
+    elif k == 1:   # mar: fondo con arena, algas y burbujas
+        gy = H_ * 0.86
+        pts = [(x, gy + 8 * S * math.sin(x / (40 * S))) for x in range(0, W_ + 10, 10)]
+        d.polygon(pts + [(W_, H_), (0, H_)], fill=(244, 214, 150))
+        a = obj_sprite("alga", int(120 * S))
+        for x in (0.12, 0.9):
+            im.alpha_composite(a, (int(W_ * x - a.width / 2), int(gy - a.height * 0.8)))
+        rnd = random.Random(7)
+        for _ in range(9):
+            x = rnd.uniform(0.2, 0.8) * W_; y = rnd.uniform(0.2, 0.75) * H_; rr = rnd.uniform(5, 11) * S
+            d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=(230, 248, 255), width=2 * S)
+    else:   # selva: palmeras, hojas grandes y suelo verde
+        d.rectangle([0, H_ * 0.82, W_, H_], fill=(70, 150, 60))
+        pm = obj_sprite("palmera", int(170 * S))
+        for x, sc in ((0.13, 1.0), (0.88, 0.85)):
+            p2 = pm.resize((int(pm.width * sc), int(pm.height * sc)), Image.LANCZOS)
+            im.alpha_composite(p2, (int(W_ * x - p2.width / 2), int(H_ * 0.84 - p2.height * 0.92)))
+        for (x, y, w, h, col) in ((0.3, 0.86, 70, 40, (60, 165, 70)), (0.62, 0.88, 80, 44, (45, 140, 60)), (0.95, 0.9, 60, 36, (80, 180, 80)), (0.02, 0.92, 60, 36, (55, 150, 65))):
+            d.ellipse([W_ * x - w * S, H_ * y - h * S, W_ * x + w * S, H_ * y + h * S], fill=col)
+        for (x, col) in ((0.45, (255, 90, 120)), (0.72, (255, 200, 60))):
+            fx, fy_ = W_ * x, H_ * 0.8
+            for j in range(5):
+                an = math.radians(j * 72); d.ellipse([fx + 11 * S * math.cos(an) - 8 * S, fy_ + 11 * S * math.sin(an) - 8 * S, fx + 11 * S * math.cos(an) + 8 * S, fy_ + 11 * S * math.sin(an) + 8 * S], fill=col)
+            d.ellipse([fx - 6 * S, fy_ - 6 * S, fx + 6 * S, fy_ + 6 * S], fill=(255, 240, 120))
+    m = Image.new("L", (W_, H_), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, W_ - 1, H_ - 1], radius=28 * S, fill=255)
+    im.putalpha(Image.fromarray(np.minimum(np.array(im.getchannel("A")), np.array(m))))
+    return im.resize((pw, ph), Image.LANCZOS)
+
 _wxc = {}
 def _wx_cloud(size, shade):
     k = ("wxcloud", size, shade)
@@ -4480,8 +4528,10 @@ def draw_frame(L, scen, t):
             banner(d, L, name, t - b["reveal"], size=130 if len(name) <= 10 else 100, col=COL[cn])
         elif q_on(b, t):
             outlined(d, (L.W / 2 + 20, L.num_c[1] - 5 + math.sin(t * 5) * 6), "¿QUÉ ES?", font(110 if not L.v else 96), COL["yellow"], sw=11)
-    elif kind == "where":   # ¿por dónde va?: ("scene", "where", sprite, zona 0|1|2, "¡POR EL AIRE!", color) + qmark + reveal
+    elif kind in ("where", "home"):   # ¿por dónde va? (tierra/agua/aire) o ¿dónde vive? (granja/mar/selva): ("scene", kind, sprite, zona 0|1|2, "¡POR EL AIRE!", color) + qmark + reveal
         vk, zone, lab, cn = b["args"][:4]
+        HOME = kind == "home"; PANEL = home_panel if HOME else zone_panel
+        ZN = ("GRANJA", "MAR", "SELVA") if HOME else ("TIERRA", "AGUA", "AIRE"); QQ = "¿DÓNDE VIVE?" if HOME else "¿POR DÓNDE VA?"
         if not L.v: px0, pw, gap, py0, ph_ = 610, 262, 20, 425, 280; vx, vy, vs = 1000, 285, 240
         else: px0, pw, gap, py0, ph_ = 55, 310, 20, 830, 330; vx, vy, vs = L.W / 2, 600, 330
         rev = b["reveal"] is not None and t >= b["reveal"]
@@ -4489,8 +4539,8 @@ def draw_frame(L, scen, t):
             x0 = px0 + k * (pw + gap); tt = bt - 0.15 - k * 0.15
             if tt < 0: continue
             s = ease(tt / 0.4)
-            key = ("zone", k, pw, ph_)
-            if key not in _sp: _sp[key] = zone_panel(k, pw, ph_)
+            key = ("home" if HOME else "zone", k, pw, ph_)
+            if key not in _sp: _sp[key] = PANEL(k, pw, ph_)
             al = 1.0 if not rev or k == zone else 0.45
             pnl = _sp[key]
             if al < 1:
@@ -4500,7 +4550,7 @@ def draw_frame(L, scen, t):
             hl = rev and k == zone
             d.rounded_rectangle([x0, py0 + yoff, x0 + pw, py0 + ph_ + yoff], radius=28, outline=COL["yellow"] if hl else (255, 255, 255),
                                 width=int(14 + 4 * math.sin(t * 7)) if hl else 8)
-            outlined(d, (x0 + pw / 2, py0 + yoff + 42), ("TIERRA", "AGUA", "AIRE")[k], font(48 if not L.v else 50), (255, 255, 255), sw=7)
+            outlined(d, (x0 + pw / 2, py0 + yoff + 42), ZN[k], font(48 if not L.v else 50), (255, 255, 255), sw=7)
         if not rev:
             paste_c(im, sprite(vk, vs), vx, vy + math.sin(t * 2.5) * 8, elastic(bt / 0.5), math.sin(t * 2) * 3)
         else:
@@ -4513,8 +4563,8 @@ def draw_frame(L, scen, t):
                     a = j * 36 + rt * 90; r2 = 120 + (rt - 0.5) * 230
                     d.polygon(star_pts(tx + r2 * math.cos(math.radians(a)), ty + r2 * 0.8 * math.sin(math.radians(a)), 22 * (1.7 - rt), 9 * (1.7 - rt)), fill=RAINBOW[j])
             banner(d, L, lab, rt, y=L.num_c[1] - 10 if not L.v else None, size=110 if not L.v else 96, col=COL[cn])
-        if not rev and bt > 0.4:
-            outlined(d, (L.W / 2 + (20 if not L.v else 0), L.num_c[1] - 10 + math.sin(t * 5) * 6), "¿POR DÓNDE VA?", font(96 if not L.v else 84), COL["yellow"], sw=11)
+        if not rev and bt > 0.4 and not (L.v and SHORT_TITLE):
+            outlined(d, (L.W / 2 + (20 if not L.v else 0), L.num_c[1] - 10 + math.sin(t * 5) * 6), QQ, font(96 if not L.v else 84), COL["yellow"], sw=11)
     elif kind == "wx":   # el tiempo: ("scene", "wx", tipo, "¡HACE SOL!", color, [objetos]) tipo sol|nublado|lluvia|tormenta|viento|nieve + qmark + reveal + pop k + sa (sonido / rayo) + confetti
         tipo, lab, cn = b["args"][0], b["args"][1], b["args"][2]; objs = b["args"][3] if len(b["args"]) > 3 else []
         cx = (L.stage[0] + L.stage[2]) / 2 + 10; cy = (L.stage[1] + L.stage[3]) / 2 + (40 if not L.v else 60)
@@ -4951,7 +5001,7 @@ def draw_frame(L, scen, t):
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "bye":
         banner(d, L, "¡ADIÓS!", bt, size=160, col=COL["orange"])
-    if kind in ("card", "size", "bye", "animal", "fruit", "bowl", "word", "letter", "shape", "spattern", "teens", "odd", "paint", "colorw", "mix", "gone") and b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    if kind in ("card", "size", "bye", "animal", "fruit", "bowl", "word", "letter", "shape", "spattern", "teens", "odd", "paint", "colorw", "mix", "gone", "home") and b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     # ----- personajes -----
     tw = env if who == "tula" else 0.0; pw_ = env if who == "pipo" else 0.0
     tsp = draw_tula(t, tw, danc); psp = draw_pipo(t, pw_, danc)
