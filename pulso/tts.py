@@ -15,6 +15,14 @@ PAUSAS = {int(k): float(v) for k, v in json.loads(os.environ.get("PAUSAS", "{}")
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bGPT-4\.5\b", "yi pi ti cuatro punto cinco"), (r"\bLlama 3\.1\b", "Lama tres punto uno"), (r"\bAlan Turing\b", "Álan Tiúring"),
+    (r"\bTuring\b", "Tiúring"), (r"\bMind\b", "Máind"), (r"\bJoseph Weizenbaum\b", "Yósef Uáisenbaum"), (r"\bWeizenbaum\b", "Uáisenbaum"),
+    (r"\bEliza Doolittle\b", "Elisa Dúlitel"), (r"\bELIZA\b", "Elisa"), (r"\bEugene Goostman\b", "Iuyín Gústman"), (r"\bEugene\b", "Iuyín"),
+    (r"\bRoyal Society\b", "Róial Sosáieti"), (r"\bReading\b", "Réding"), (r"\bAI21 Labs\b", "Ei Ai tuenti uán Labs"),
+    (r"\bHuman or Not\b", "Jiúman or Not"), (r"\bProlific\b", "Prolífic"), (r"\bCameron Jones\b", "Cámeron Yóuns"), (r"\bJones\b", "Yóuns"),
+    (r"\bBen Bergen\b", "Ben Bérguen"), (r"\bBergen\b", "Bérguen"), (r"\bPNAS\b", "pe ene a ese"), (r"\bCanterbury\b", "Cánterberi"),
+    (r"\bPhilosophy of Science\b", "Filósofi of Sáiens"), (r"\bGPT-4 Turbo\b", "yi pi ti cuatro Túrbo"), (r"\bDaniel Dennett\b", "Dániel Dénet"),
+    (r"\bSan Diego\b", "San Diego"), (r"\bMIT\b", "em ai ti"),
     (r"128\.000", "ciento veintiocho mil"), (r"5,5 millones", "cinco coma cinco millones"), (r"\b23 de diciembre\b", "veintitrés de diciembre"),
     (r"\b46 %", "cuarenta y seis por ciento"), (r"\bNature\b", "Néichur"), (r"\bGoogle Scholar\b", "Gúgol Skólar"),
     (r"\bXerox\b", "Sérox"), (r"\bKodak\b", "Kódak"), (r"\b42 %", "cuarenta y dos por ciento"), (r"\b94 %", "noventa y cuatro por ciento"),
