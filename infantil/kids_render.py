@@ -2181,7 +2181,7 @@ def bug_draw(d, kind, c, r, W, C, K):
         d.rounded_rectangle([c - r * 0.5, c - r * 0.25, c - r * 0.38, c + r * 0.6], radius=int(r * 0.06), fill=(255, 255, 255, 120))
 
 # ---------- parque: columpio, tobogán, reloj de arena y números de la fila (episodio de esperar el turno) ----------
-PARK_SPRITES = ("columpio", "hamaca", "tobogan", "reloj", "ord_1", "ord_2", "ord_3", "ord_4")
+PARK_SPRITES = ("columpio", "hamaca", "tobogan", "reloj", "ord_1", "ord_2", "ord_3", "ord_4", "ord_5")
 def park_draw(d, kind, c, r, W, C, K):
     lw = max(2, int(W * 0.012)); dk = K(COL["dark"])
     if kind == "columpio":   # columpio en A con asiento amarillo y cadenas
@@ -2226,7 +2226,7 @@ def park_draw(d, kind, c, r, W, C, K):
         d.line([(c, c - r * 0.05), (c, bt_ - r * 0.5)], fill=sand, width=lw)
         d.line([(c - wd * 0.7, tp + r * 0.2), (c - r * 0.2, c - r * 0.15)], fill=(255, 255, 255, 190), width=lw)
     elif kind.startswith("ord_"):   # número de la fila en un círculo de color
-        n = int(kind[4:]); col = K([COL["red"], COL["orange"], COL["green"], COL["blue"]][(n - 1) % 4])
+        n = int(kind[4:]); col = K([COL["red"], COL["orange"], COL["green"], COL["blue"], COL["purple"]][(n - 1) % 5])
         d.ellipse([c - r, c - r, c + r, c + r], fill=col, outline=(255, 255, 255), width=int(W * 0.03))
         f = font(int(r * 1.5)); d.text((c, c + r * 0.05), str(n), font=f, fill=(255, 255, 255), anchor="mm", stroke_width=int(W * 0.012), stroke_fill=dk)
 
@@ -2396,6 +2396,118 @@ def shapeobj_draw(d, kind, c, r, W, C, K):
         d.rounded_rectangle([c - r * 1.1, c - r * 0.6, c + r * 1.1, c + r * 0.6], radius=int(r * 0.35), fill=C("cyan"))
         for k in range(-2, 3):
             d.ellipse([c + k * r * 0.4 - r * 0.07, c - r * 0.07, c + k * r * 0.4 + r * 0.07, c + r * 0.07], fill=(255, 255, 255, 200))
+
+# ---------- partes del cuerpo (episodio 2026-12-29) ----------
+# cu_cara (cara completa), cu_cara_sin<parte>, capas de la cara que encajan exactas al mismo tamaño y posición:
+# cu_cabeza, cu_p_ojos, cu_p_nariz, cu_p_boca, cu_p_orejas, cu_p_pelo; partes sueltas grandes: cu_ojo, cu_nariz, cu_boca, cu_oreja, cu_mano, cu_pie; cu_nene (cuerpo entero)
+CU_SKIN = (244, 192, 150); CU_SKD = (214, 150, 112); CU_HAIR = (118, 70, 38); CU_LIP = (236, 92, 112)
+CU_PARTS = ("cabeza", "ojos", "nariz", "boca", "orejas", "pelo")
+def cu_face(d, cx, cy, R, parts, K):
+    lw = max(2, int(R * 0.035))
+    if "orejas" in parts:
+        for s in (-1, 1):
+            x = cx + s * R * 0.86; y = cy + R * 0.08
+            d.ellipse([x - R * 0.2, y - R * 0.27, x + R * 0.2, y + R * 0.27], fill=K(CU_SKIN), outline=K(CU_SKD), width=lw)
+            d.ellipse([x - R * 0.1 + s * R * 0.02, y - R * 0.15, x + R * 0.1 + s * R * 0.02, y + R * 0.15], fill=K(CU_SKD))
+    if "cabeza" in parts:
+        d.ellipse([cx - R * 0.82, cy - R * 0.86, cx + R * 0.82, cy + R * 0.86], fill=K(CU_SKIN), outline=K(CU_SKD), width=lw)
+        for s in (-1, 1):
+            x = cx + s * R * 0.5; y = cy + R * 0.32
+            d.ellipse([x - R * 0.14, y - R * 0.09, x + R * 0.14, y + R * 0.09], fill=K((255, 150, 160)))
+    if "pelo" in parts:
+        d.chord([cx - R * 0.88, cy - R * 0.94, cx + R * 0.88, cy - R * 0.02], 180, 360, fill=K(CU_HAIR))
+        for x in (-0.6, -0.3, 0.0, 0.3, 0.6):
+            d.ellipse([cx + R * (x - 0.17), cy - R * 0.62, cx + R * (x + 0.17), cy - R * 0.32], fill=K(CU_HAIR))
+        d.ellipse([cx - R * 0.08, cy - R * 1.08, cx + R * 0.22, cy - R * 0.8], fill=K(CU_HAIR))
+        d.arc([cx - R * 0.55, cy - R * 0.85, cx + R * 0.2, cy - R * 0.45], 200, 260, fill=K((170, 115, 75)), width=lw * 2)
+    if "ojos" in parts:
+        for s in (-1, 1):
+            x = cx + s * R * 0.3; y = cy + R * 0.0
+            d.ellipse([x - R * 0.15, y - R * 0.18, x + R * 0.15, y + R * 0.18], fill=(255, 255, 255), outline=K(COL["dark"]), width=lw)
+            d.ellipse([x - R * 0.09, y - R * 0.07, x + R * 0.09, y + R * 0.13], fill=K(COL["dark"]))
+            d.ellipse([x - R * 0.03, y - R * 0.04, x + R * 0.03, y + R * 0.02], fill=(255, 255, 255))
+    if "nariz" in parts:
+        y = cy + R * 0.25
+        d.ellipse([cx - R * 0.13, y - R * 0.1, cx + R * 0.13, y + R * 0.1], fill=K(CU_SKD))
+        d.ellipse([cx - R * 0.07, y - R * 0.07, cx + R * 0.01, y - R * 0.01], fill=K((255, 222, 196)))
+    if "boca" in parts:
+        y = cy + R * 0.42
+        d.chord([cx - R * 0.26, y - R * 0.12, cx + R * 0.26, y + R * 0.22], 0, 180, fill=K((150, 35, 55)))
+        d.chord([cx - R * 0.14, y + R * 0.06, cx + R * 0.14, y + R * 0.26], 180, 360, fill=K((255, 130, 150)))
+        d.rectangle([cx - R * 0.2, y + R * 0.05, cx + R * 0.2, y + R * 0.09], fill=(255, 255, 255))
+        d.arc([cx - R * 0.26, y - R * 0.12, cx + R * 0.26, y + R * 0.22], 0, 180, fill=K(CU_LIP), width=lw * 2)
+
+def body_draw(d, kind, c, r, W, C, K):
+    lw = max(2, int(W * 0.012))
+    if kind == "cu_cara": cu_face(d, c, c, r, CU_PARTS, K)
+    elif kind.startswith("cu_cara_sin"): cu_face(d, c, c, r, [p for p in CU_PARTS if p != kind[11:]], K)
+    elif kind == "cu_cabeza": cu_face(d, c, c, r, ("cabeza",), K)
+    elif kind.startswith("cu_p_"): cu_face(d, c, c, r, (kind[5:],), K)
+    elif kind == "cu_ojo":
+        d.arc([c - r * 0.9, c - r * 1.15, c + r * 0.9, c - r * 0.55], 205, 335, fill=K(CU_HAIR), width=int(r * 0.12))
+        for k in range(5):
+            a = math.radians(205 + k * 32.5); x0, y0 = c + r * 1.0 * math.cos(a), c + r * 0.62 * math.sin(a)
+            d.line([(x0, y0), (x0 + r * 0.16 * math.cos(a), y0 + r * 0.2 * math.sin(a) - r * 0.05)], fill=K(COL["dark"]), width=int(r * 0.07))
+        d.ellipse([c - r * 1.0, c - r * 0.62, c + r * 1.0, c + r * 0.62], fill=(255, 255, 255), outline=K(COL["dark"]), width=lw * 2)
+        d.ellipse([c - r * 0.45, c - r * 0.45, c + r * 0.45, c + r * 0.45], fill=K((90, 160, 90)))
+        d.ellipse([c - r * 0.22, c - r * 0.22, c + r * 0.22, c + r * 0.22], fill=K(COL["dark"]))
+        d.ellipse([c - r * 0.3, c - r * 0.32, c - r * 0.08, c - r * 0.1], fill=(255, 255, 255))
+        d.ellipse([c + r * 0.12, c + r * 0.1, c + r * 0.22, c + r * 0.2], fill=(255, 255, 255, 200))
+    elif kind == "cu_nariz":
+        d.ellipse([c - r * 1.0, c - r * 0.75, c + r * 1.0, c + r * 0.85], fill=K((255, 214, 120)))   # fondo redondo para que se lea
+        for s in (-1, 1): d.ellipse([c + s * r * 0.45 - r * 0.32, c - r * 0.05, c + s * r * 0.45 + r * 0.32, c + r * 0.55], fill=K(CU_SKIN), outline=K(CU_SKD), width=lw)
+        d.polygon([(c - r * 0.3, c - r * 0.5), (c + r * 0.3, c - r * 0.5), (c + r * 0.5, c + r * 0.2), (c - r * 0.5, c + r * 0.2)], fill=K(CU_SKIN))
+        d.ellipse([c - r * 0.3, c - r * 0.65, c + r * 0.3, c - r * 0.35], fill=K(CU_SKIN))
+        d.ellipse([c - r * 0.48, c - r * 0.25, c + r * 0.48, c + r * 0.65], fill=K(CU_SKIN), outline=K(CU_SKD), width=lw)
+        d.rectangle([c - r * 0.3, c - r * 0.5, c + r * 0.3, c - r * 0.1], fill=K(CU_SKIN))
+        for s in (-1, 1): d.ellipse([c + s * r * 0.3 - r * 0.12, c + r * 0.38, c + s * r * 0.3 + r * 0.12, c + r * 0.56], fill=K((150, 85, 60)))
+        d.ellipse([c - r * 0.25, c - r * 0.12, c - r * 0.02, c + r * 0.1], fill=(255, 235, 215, 220))
+    elif kind == "cu_boca":
+        d.chord([c - r * 1.05, c - r * 0.75, c + r * 1.05, c + r * 0.95], 0, 180, fill=K(CU_LIP))
+        d.rounded_rectangle([c - r * 1.05, c - r * 0.06, c + r * 1.05, c + r * 0.2], radius=int(r * 0.12), fill=K(CU_LIP))
+        d.ellipse([c - r * 0.75, c - r * 0.25, c - r * 0.0, c + r * 0.12], fill=K(CU_LIP)); d.ellipse([c + r * 0.0, c - r * 0.25, c + r * 0.75, c + r * 0.12], fill=K(CU_LIP))
+        d.chord([c - r * 0.85, c - r * 0.5, c + r * 0.85, c + r * 0.76], 0, 180, fill=K((130, 30, 50)))
+        d.rounded_rectangle([c - r * 0.62, c + r * 0.13, c + r * 0.62, c + r * 0.3], radius=int(r * 0.05), fill=(255, 255, 255))
+        d.chord([c - r * 0.42, c + r * 0.38, c + r * 0.42, c + r * 0.98], 180, 360, fill=K((255, 130, 150)))
+        d.ellipse([c - r * 0.55, c - r * 0.2, c - r * 0.2, c - r * 0.08], fill=(255, 255, 255, 140))
+    elif kind == "cu_oreja":
+        d.ellipse([c - r * 0.62, c - r * 1.0, c + r * 0.62, c + r * 0.78], fill=K(CU_SKIN), outline=K(CU_SKD), width=lw * 2)
+        d.ellipse([c - r * 0.25, c + r * 0.45, c + r * 0.35, c + r * 1.08], fill=K(CU_SKIN), outline=K(CU_SKD), width=lw * 2)
+        d.ellipse([c - r * 0.55, c - r * 0.9, c + r * 0.55, c + r * 0.7], fill=K(CU_SKIN))
+        d.ellipse([c - r * 0.34, c - r * 0.68, c + r * 0.4, c + r * 0.45], fill=K(CU_SKD))
+        d.ellipse([c - r * 0.16, c - r * 0.48, c + r * 0.5, c + r * 0.3], fill=K(CU_SKIN))
+        d.ellipse([c - r * 0.2, c + r * 0.05, c + r * 0.12, c + r * 0.35], fill=K(CU_SKD))
+    elif kind == "cu_mano":
+        for g, q in ((lw, K(CU_SKD)), (0, K(CU_SKIN))):
+            for x, y in CU_FINGERS:
+                d.rounded_rectangle([c + r * (x - 0.15) - g, c + r * y - g, c + r * (x + 0.15) + g, c + r * 0.2 + g], radius=int(r * 0.15), fill=q)
+            d.line([(c - r * 0.4, c + r * 0.55), (c - r * 0.98, c - r * 0.05)], fill=q, width=int(r * 0.32 + 2 * g))
+            d.ellipse([c - r * 1.14 - g, c - r * 0.21 - g, c - r * 0.82 + g, c + r * 0.11 + g], fill=q)
+            d.rounded_rectangle([c - r * 0.7 - g, c - r * 0.3 - g, c + r * 0.72 + g, c + r * 1.05 + g], radius=int(r * 0.42), fill=q)
+        for x, y in CU_FINGERS: d.ellipse([c + r * (x - 0.08), c + r * (y + 0.04), c + r * (x + 0.08), c + r * (y + 0.16)], fill=K((255, 225, 215)))
+    elif kind == "cu_pie":
+        d.ellipse([c - r * 0.58, c - r * 0.62, c + r * 0.58, c + r * 1.1], fill=K(CU_SKIN), outline=K(CU_SKD), width=lw)
+        for (x, y, rr) in ((-0.34, -0.8, 0.22), (0.0, -0.9, 0.16), (0.24, -0.84, 0.14), (0.42, -0.72, 0.12), (0.56, -0.56, 0.1)):
+            d.ellipse([c + r * (x - rr), c + r * (y - rr), c + r * (x + rr), c + r * (y + rr)], fill=K(CU_SKIN), outline=K(CU_SKD), width=lw)
+            d.ellipse([c + r * (x - rr * 0.5), c + r * (y - rr * 0.6), c + r * (x + rr * 0.5), c + r * (y - rr * 0.0)], fill=K((255, 225, 215)))
+        d.ellipse([c - r * 0.58, c - r * 0.62, c + r * 0.58, c + r * 1.1], outline=K(CU_SKD), width=lw)
+        d.ellipse([c - r * 0.58 + lw, c - r * 0.62 + lw, c + r * 0.58 - lw, c + r * 1.1 - lw], fill=K(CU_SKIN))
+        d.arc([c - r * 0.4, c - r * 0.1, c + r * 0.1, c + r * 0.8], 120, 240, fill=K(CU_SKD), width=lw)
+    elif kind == "cu_nene":
+        shirt = C("orange")
+        hy = c - r * 0.82
+        for s in (-1, 1):   # brazos y manos
+            d.line([(c + s * r * 0.3, c - r * 0.25), (c + s * r * 0.78, c + r * 0.18)], fill=K(CU_SKIN), width=int(r * 0.16))
+            d.line([(c + s * r * 0.3, c - r * 0.25), (c + s * r * 0.5, c - r * 0.06)], fill=shirt, width=int(r * 0.2))
+            d.ellipse([c + s * r * 0.84 - r * 0.12, c + r * 0.12, c + s * r * 0.84 + r * 0.12, c + r * 0.36], fill=K(CU_SKIN))
+        for s in (-1, 1):   # piernas y pies
+            d.line([(c + s * r * 0.17, c + r * 0.4), (c + s * r * 0.2, c + r * 1.05)], fill=K(CU_SKIN), width=int(r * 0.17))
+            d.ellipse([c + s * r * 0.2 - r * 0.2 + s * r * 0.06, c + r * 1.0, c + s * r * 0.2 + r * 0.2 + s * r * 0.06, c + r * 1.2], fill=K(COL["red"]))
+        d.rounded_rectangle([c - r * 0.36, c + r * 0.25, c + r * 0.36, c + r * 0.62], radius=int(r * 0.1), fill=K(COL["blue"]))
+        d.rounded_rectangle([c - r * 0.36, c - r * 0.34, c + r * 0.36, c + r * 0.4], radius=int(r * 0.18), fill=shirt)
+        d.polygon(star_pts(c, c + r * 0.02, r * 0.14, r * 0.06), fill=K(COL["yellow"]))
+        cu_face(d, c, hy, r * 0.5, CU_PARTS, K)
+CU_FINGERS = ((-0.52, -0.95), (-0.18, -1.15), (0.16, -1.1), (0.48, -0.88))   # puntas de los dedos (x, y) en radios; pulgar en (-0.98, -0.05)
 
 def obj_sprite(kind, size=220, color=None, gray=False, face=False):
     S = 4; W = size * S; im = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -2621,6 +2733,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         veg_draw(d, kind, c, r, W, C, K)
     elif kind in SHAPEOBJ_SPRITES:
         shapeobj_draw(d, kind, c, r, W, C, K)
+    elif kind.startswith("cu_"):
+        body_draw(d, kind, c, r, W, C, K)
     return im.resize((size, size), Image.LANCZOS)
 
 KIND = {n: OBJS[n][0] for n in OBJS}
@@ -4193,7 +4307,7 @@ def draw_frame(L, scen, t):
                 d.polygon([(SX(x) - rr_ * 0.45, SY(y) + rr_ * 0.8), (SX(x) - rr_ * 0.95, SY(y) + rr_ * 1.35), (SX(x) - rr_ * 0.05, SY(y) + rr_ * 0.95)], fill=(255, 255, 255, 235))
             swing_d = None
             if "~" in sk: sk, dd_ = sk.split("~"); swing_d = float(dd_ or 0)   # "pato~130": se hamaca colgado del punto (x, y) a 130 px
-            still = sk in ("arbol", "canasta", "columpio", "tobogan") or sk.startswith("ord_") or setting == "robot"   # robot de formas: piezas quietas
+            still = sk in ("arbol", "canasta", "columpio", "tobogan") or sk.startswith("ord_") or setting in ("robot", "cuerpo") or (sk.startswith("cu_") and sk not in ("cu_ojo", "cu_nariz", "cu_boca", "cu_oreja", "cu_pie"))   # robot de formas: piezas quietas
             bob = 0 if still else math.sin(t * 2.5 + k) * 6
             rot = 0 if still else math.sin(t * 2 + k) * 4
             sxo = 0
