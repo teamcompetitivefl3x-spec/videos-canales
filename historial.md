@@ -92,3 +92,4 @@ fecha · canal · título · ID de YouTube
 2026-12-28 · Peque Planeta · auto · short · ¿Dónde vive? 🐮🐙🦁 ¡Granja, mar o selva con Tula y Pipo! #shorts · BtsrEByHagM
 2026-12-29 · Peque Planeta · auto · largo · ¡Las partes del cuerpo con Tula y Pipo! 👀 Ojos, nariz, boca, manos y más | Para niños · b9FUEzfezSw
 2026-12-29 · Pulso IA · auto · largo · La IA pasó por humana más veces que un humano… ¿aprobó el test de Turing? · QLmblZXxQKQ
+2026-12-31 · Pulso IA · auto · largo · Una IA regateó un auto con nombre falso… y otras 4 locuras reales de la IA · yX3LbStww_w

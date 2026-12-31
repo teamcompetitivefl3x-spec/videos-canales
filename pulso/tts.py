@@ -15,6 +15,15 @@ PAUSAS = {int(k): float(v) for k, v in json.loads(os.environ.get("PAUSAS", "{}")
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bThe Wall Street Journal\b", "De Guol Strit Yérnal"), (r"\bThe Guardian\b", "De Gárdian"), (r"\bHayley Hatsi\b", "Jéili Játsi"),
+    (r"\bMelbourne\b", "Mélburn"), (r"\bReshmi Bennett\b", "Réshmi Bénet"), (r"\bDustin Todd Rennells\b", "Dástin Tod Rénels"), (r"\bRennells\b", "Rénels"),
+    (r"\bCharlotte Dodds\b", "Shárlot Dods"), (r"\bGodzilla\b", "Godsíla"), (r"\bQuinta Fuerza\b", "Quinta Fuerza"),
+    (r"\bSaint-Jérôme\b", "San Yeróm"), (r"\bQuebec\b", "Kebék"), (r"\bCostco\b", "Cóstco"), (r"\bKarine Dulude\b", "Karín Dulúd"),
+    (r"\bCTV\b", "ce te ve"), (r"\bGrand-Héron\b", "Gran Erón"), (r"\bValmont\b", "Valmón"), (r"\bPickle\b", "Píkol"),
+    (r"\bSeoul Economic Daily\b", "Seúl Económic Déili"), (r"\bDetroit\b", "Detróit"), (r"\bNeil Dueweke\b", "Nil Duéueki"),
+    (r"\bKia Sportage\b", "Kía Spórtach"), (r"\bKia\b", "Kía"), (r"\bMarcus Kelley\b", "Márcus Kéli"), (r"\bMarcus\b", "Márcus"),
+    (r"\bleasing\b", "lísin"), (r"\bCarEdge\b", "Car Edch"), (r"\bBMW\b", "be eme doble ve"), (r"\bNueva Jersey\b", "Nueva Yérsei"),
+    (r"\bDriveCentric\b", "Dráiv Séntric"), (r"\bCascanueces\b", "Cascanueces"), (r"\bMontreal\b", "Montreal"),
     (r"\bGPT-4\.5\b", "yi pi ti cuatro punto cinco"), (r"\bLlama 3\.1\b", "Lama tres punto uno"), (r"\bAlan Turing\b", "Álan Tiúring"),
     (r"\bTuring\b", "Tiúring"), (r"\bMind\b", "Máind"), (r"\bJoseph Weizenbaum\b", "Yósef Uáisenbaum"), (r"\bWeizenbaum\b", "Uáisenbaum"),
     (r"\bEliza Doolittle\b", "Elisa Dúlitel"), (r"\bELIZA\b", "Elisa"), (r"\bEugene Goostman\b", "Iuyín Gústman"), (r"\bEugene\b", "Iuyín"),
