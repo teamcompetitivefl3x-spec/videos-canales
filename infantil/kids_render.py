@@ -29,6 +29,7 @@ COL = dict(sky1=(118, 197, 247), sky2=(214, 241, 255), hill1=(126, 206, 96), hil
            yellow=(255, 211, 51), orange=(255, 150, 40), red=(240, 70, 70), green=(98, 196, 84), purple=(160, 100, 230),
            pink=(255, 130, 190), cyan=(110, 205, 250), blue=(60, 120, 240), white=(255, 255, 255), brown=(140, 90, 50))
 RAINBOW = [COL[c] for c in ("red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink", "red", "orange")]
+COL.update(teal=(25, 175, 160), lime=(150, 205, 40), magenta=(215, 60, 150), gold=(225, 160, 25))   # colores extra (meses del año)
 
 # ---------- estado a partir de la línea de tiempo ----------
 def build_blocks():
@@ -1008,6 +1009,34 @@ def calendar_draw(d, n, c, r, W):
         d.text((c, c + r * 1.0), name, font=f, fill=COL["dark"], anchor="mm")
     else:
         d.text((c, c + r * 0.45), "?", font=font(r * 1.3), fill=(190, 190, 205), anchor="mm", stroke_width=int(W * 0.01), stroke_fill=COL["dark"])
+
+# ---------- meses del año ----------
+MONTHS = [("ENERO", "red"), ("FEBRERO", "pink"), ("MARZO", "orange"), ("ABRIL", "yellow"), ("MAYO", "green"), ("JUNIO", "cyan"),
+          ("JULIO", "blue"), ("AGOSTO", "purple"), ("SEPTIEMBRE", "lime"), ("OCTUBRE", "teal"), ("NOVIEMBRE", "magenta"), ("DICIEMBRE", "gold")]
+
+def month_cal_draw(d, n, c, r, W):
+    """Hoja de calendario de un mes: nombre arriba (en su color) y su número grande; n = 0 -> '?'."""
+    name, cn = MONTHS[n - 1] if n else ("", None)
+    col = COL[cn] if cn else (190, 190, 205)
+    x0, y0, x1, y1 = c - r * 1.1, c - r * 1.1, c + r * 1.1, c + r * 1.25
+    lw = int(W * 0.012)
+    d.rounded_rectangle([x0 + W * 0.015, y0 + W * 0.02, x1 + W * 0.015, y1 + W * 0.02], radius=int(r * 0.18), fill=(40, 40, 60, 90))
+    d.rounded_rectangle([x0, y0, x1, y1], radius=int(r * 0.18), fill=(255, 255, 255), outline=COL["dark"], width=lw)
+    d.rounded_rectangle([x0, y0, x1, y0 + r * 0.62], radius=int(r * 0.18), fill=col, outline=COL["dark"], width=lw)
+    d.rectangle([x0 + W * 0.006, y0 + r * 0.32, x1 - W * 0.006, y0 + r * 0.62 - W * 0.006], fill=col)
+    for sx in (-0.6, 0.6):   # argollas
+        d.rounded_rectangle([c + r * sx - r * 0.09, y0 - r * 0.22, c + r * sx + r * 0.09, y0 + r * 0.2], radius=int(r * 0.08), fill=(120, 120, 140), outline=COL["dark"], width=int(W * 0.008))
+    # cuadrícula suave de días
+    for j in range(4):
+        for i in range(5):
+            gx = x0 + r * 0.28 + i * (x1 - x0 - r * 0.56) / 4; gy = y0 + r * 0.9 + j * r * 0.36
+            d.ellipse([gx - r * 0.06, gy - r * 0.06, gx + r * 0.06, gy + r * 0.06], fill=(232, 232, 242))
+    if n:
+        f = fit_font(name, (x1 - x0) * 0.86, int(r * 0.42))
+        d.text((c, y0 + r * 0.34), name, font=f, fill=(255, 255, 255), anchor="mm", stroke_width=int(W * 0.008), stroke_fill=COL["dark"])
+        d.text((c, c + r * 0.52), str(n), font=font(r * (1.15 if n < 10 else 1.0)), fill=col, anchor="mm", stroke_width=int(W * 0.012), stroke_fill=COL["dark"])
+    else:
+        d.text((c, c + r * 0.5), "?", font=font(r * 1.25), fill=(190, 190, 205), anchor="mm", stroke_width=int(W * 0.01), stroke_fill=COL["dark"])
 
 STORY_SPRITES = ("canasta", "plato")
 
@@ -2717,6 +2746,8 @@ def obj_sprite(kind, size=220, color=None, gray=False, face=False):
         wx_draw(d, kind, c, r, W, C, K)
     elif kind.startswith("cal_"):   # hoja de calendario: cal_1..cal_7, cal_0 = '?'
         calendar_draw(d, int(kind[4:]), c, r, W)
+    elif kind.startswith("mes_"):   # hoja de un mes: mes_1..mes_12, mes_0 = '?'
+        month_cal_draw(d, int(kind[4:]), c, r * 0.95, W)
     elif kind in NAV_SPRITES:
         nav_draw(d, kind, c, r, W, C, K)
     elif kind in SEA_SPRITES:
@@ -3212,7 +3243,7 @@ def draw_frame(L, scen, t):
     d = ImageDraw.Draw(im)
     who, env = speaking(t)
     danc = 1.0 if (kind == "dance" and b["dancing"] and t >= b["dancing"]) or kind in ("title", "end") else 0.0
-    if kind in ("review", "sreview", "freview", "bowl", "lreview", "review20", "rainbow", "hop", "week", "day", "story", "share", "down") and b["confetti"] and t >= b["confetti"]: danc = 1.0
+    if kind in ("review", "sreview", "freview", "bowl", "lreview", "review20", "rainbow", "hop", "week", "day", "year", "month", "story", "share", "down") and b["confetti"] and t >= b["confetti"]: danc = 1.0
     if kind == "cmd" and b["rpops"] and t >= b["rpops"][0][1]: danc = 0.6
     if kind == "orch" and b["confetti"] and t >= b["confetti"]: danc = 1.0
     if kind == "oreview" and b["confetti"] and t >= b["confetti"]: danc = 1.0
@@ -4210,6 +4241,111 @@ def draw_frame(L, scen, t):
             banner(d, L, ("¡" + name + "!") if hide else name, st, y=L.num_c[1] - 5, size=130, col=col)
         elif bt > 0.3:
             outlined(d, (L.W / 2, L.num_c[1] - 5 + math.sin(t * 5) * 6), "¿QUÉ DÍA ES?", font(96 if not L.v else 72), COL["yellow"], sw=10)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "year":   # el año: ("scene", "year", hasta, falta|None, "TEXTO"|None, "names"|"count"|None) + rpop i + qmark + reveal + confetti
+        upto, miss, hdr = b["args"][0], b["args"][1], b["args"][2]; mode = b["args"][3] if len(b["args"]) > 3 else None
+        cw, ch_, gap = (214, 122, 16) if not L.v else (228, 150, 14)
+        if not L.v: rows_y, per = (302, 446, 590), 4
+        else: rows_y, per = (620, 790, 960, 1130), 3
+        def mpos(k):
+            row, kk = divmod(k, per)
+            return (L.W / 2 + (10 if not L.v else 0) + (kk - (per - 1) / 2) * (cw + gap), rows_y[row])
+        rp = {i: tt for i, tt in b["rpops"]}
+        rev = b["reveal"] is not None and t >= b["reveal"]
+        last = None
+        for i, tt in b["rpops"]:
+            if tt <= t: last = (i, tt)
+        for k in range(upto):
+            i = k + 1; x, y = mpos(k)
+            if rp:
+                if i not in rp or t < rp[i]: continue
+                tt = t - rp[i]
+            else: tt = bt - k * 0.12
+            if tt < 0: continue
+            sc = elastic(tt / 0.45); bob = math.sin(t * 2.5 + k) * 4
+            hi = last is not None and last[0] == i and t - last[1] < 1.6
+            if hi: sc *= 1 + 0.12 * math.sin(clamp((t - last[1]) / 0.5) * math.pi) + 0.06
+            if rev and miss:   # ola de festejo
+                ph = (t - b["reveal"]) - 0.5 - k * 0.08
+                if 0 <= ph < 0.4: bob -= 22 * math.sin(ph / 0.4 * math.pi)
+            name, cn = MONTHS[k]; col = COL[cn]
+            hw, hh = cw / 2 * sc, ch_ / 2 * sc
+            if hw < 2: continue
+            hidden = (i == miss and not rev)
+            if i == miss and rev:
+                rt = t - b["reveal"]; s2 = elastic(rt / 0.45); hw, hh = cw / 2 * s2, ch_ / 2 * s2
+                if rt < 1.2:
+                    for j in range(10):
+                        a_ = math.radians(j * 36 + rt * 90); r2 = 80 + rt * 190
+                        d.polygon(star_pts(x + r2 * math.cos(a_), y + r2 * math.sin(a_), 20 * (1.2 - rt), 8 * (1.2 - rt)), fill=RAINBOW[j])
+            yy = y + bob
+            d.rounded_rectangle([x - hw + 6, yy - hh + 8, x + hw + 6, yy + hh + 8], radius=int(24 * min(1, hw / (cw / 2))) + 1, fill=(40, 40, 60, 90))
+            if hidden:
+                d.rounded_rectangle([x - hw, yy - hh, x + hw, yy + hh], radius=int(24 * sc) + 1, fill=(215, 215, 228), outline=(255, 255, 255), width=7)
+                outlined(d, (x, yy + math.sin(t * 6) * 5), "?", font(max(1, 100 * sc)), (255, 255, 255), sw=6)
+                continue
+            d.rounded_rectangle([x - hw, yy - hh, x + hw, yy + hh], radius=int(24 * hw / (cw / 2)) + 1, fill=col, outline=(255, 255, 255), width=7)
+            fs = fit_font(name, cw * 0.84, 44)
+            f = font(max(1, fs.size * hw / (cw / 2)))
+            outlined(d, (x, yy + 20 * hh / (ch_ / 2)), name, f, (255, 255, 255), sw=max(1, int(6 * hw / (cw / 2))))
+            br = 23 * hw / (cw / 2)
+            if br > 4:
+                d.ellipse([x - br, yy - hh * 0.5 - br, x + br, yy - hh * 0.5 + br], fill=(255, 255, 255), outline=COL["dark"], width=3)
+                d.text((x, yy - hh * 0.5 + 1), str(i), font=font(br * (1.3 if i < 10 else 1.05)), fill=COL["dark"], anchor="mm")
+        if q_on(b, t): qmark(d, L, t)
+        elif rev and miss:
+            nm, cn = MONTHS[miss - 1]; banner(d, L, "¡" + nm + "!", t - b["reveal"], y=L.num_c[1] - 5, size=120 if len(nm) <= 8 else 100, col=COL[cn])
+        elif last is not None and mode == "names":
+            nm, cn = MONTHS[last[0] - 1]
+            outlined(d, (L.W / 2, L.num_c[1] - 5), nm, font((130 if len(nm) <= 8 else 104) * elastic((t - last[1]) / 0.4) + 1), COL[cn], sw=12)
+        elif last is not None and mode == "count":
+            outlined(d, (L.W / 2, L.num_c[1] - 5), str(last[0]), font(150 * elastic((t - last[1]) / 0.4) + 1), COL[MONTHS[last[0] - 1][1]], sw=12)
+        elif hdr and bt > 0.3:
+            outlined(d, (L.W / 2, L.num_c[1] - 5 + math.sin(t * 5) * 6), hdr, fit_font(hdr, L.W - 160, 96 if not L.v else 72), COL["yellow"], sw=10)
+        if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
+    elif kind == "month":   # un mes: ("scene", "month", i, [sprites (o (sprite, color))], esconder) + pop k + qmark + reveal + confetti
+        i, objs, hide = b["args"][0], b["args"][1], (b["args"][2] if len(b["args"]) > 2 else False)
+        name, cn = MONTHS[i - 1]; col = COL[cn]
+        rev = b["reveal"] is not None and t >= b["reveal"]
+        shown = (not hide) or rev
+        if not L.v: calc, csz = (720, 470), 390
+        else: calc, csz = (540, 720), 420
+        p0 = elastic(bt / 0.55)
+        if shown:
+            st = 0 if not hide else t - b["reveal"]
+            sc = p0 if not hide else (0.85 + 0.15 * elastic(st / 0.5))
+            paste_c(im, sprite(f"mes_{i}", csz), calc[0], calc[1] + math.sin(t * 2) * 5, sc, math.sin(t * 1.5) * 3)
+            if hide and st < 1.2:
+                for j in range(10):
+                    a_ = math.radians(j * 36 + st * 90); r2 = 170 + st * 240
+                    d.polygon(star_pts(calc[0] + r2 * math.cos(a_), calc[1] + r2 * math.sin(a_), 24 * (1.2 - st), 9 * (1.2 - st)), fill=RAINBOW[j])
+        else:
+            paste_c(im, sprite("mes_0", csz), calc[0], calc[1] + math.sin(t * 2) * 5, p0, math.sin(t * 1.5) * 3)
+        pops = {k: tt for k, tt in b["pops"]}
+        for k, o in enumerate(objs, 1):
+            ok, oc = (o if isinstance(o, (list, tuple)) else (o, None))
+            if not L.v:
+                x = 1170 if len(objs) == 1 else 1060 + (k - 1) * 230; y = 470 + (k - 1) * 40; sz = 320 if len(objs) == 1 else 250
+            else:
+                x = 540 + (k - (len(objs) + 1) / 2) * 300; y = 1090; sz = 280
+            if hide: tt = bt - 0.3 - k * 0.2
+            elif k in pops: tt = t - pops[k]
+            else: continue
+            if tt < 0: continue
+            paste_c(im, sprite(ok, sz, COL[oc] if oc else None), x, y + math.sin(t * 2.6 + k) * 8, elastic(tt / 0.45), math.sin(t * 2 + k) * 6)
+        if not L.v:   # fila del año (bolitas) para ubicar el mes
+            for k in range(12):
+                x = 1010 + (k - 5.5) * 54; y = 762; cur = (k + 1 == i) and shown
+                rr = (27 + 4 * math.sin(t * 5)) if cur else 16
+                c2 = COL[MONTHS[k][1]] if (k + 1 <= i and shown) or (not hide and k + 1 <= i) else (225, 225, 235)
+                d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=c2, outline=(255, 255, 255), width=5)
+                if cur: d.text((x, y + 1), str(i), font=font(rr * (1.2 if i < 10 else 0.95)), fill=(255, 255, 255), anchor="mm", stroke_width=3, stroke_fill=COL["dark"])
+        if q_on(b, t): qmark(d, L, t)
+        elif shown:
+            st = bt if not hide else t - b["reveal"]
+            banner(d, L, ("¡" + name + "!") if hide else name, st, y=L.num_c[1] - 5, size=130 if len(name) <= 8 else 108, col=col)
+        elif bt > 0.3:
+            outlined(d, (L.W / 2, L.num_c[1] - 5 + math.sin(t * 5) * 6), "¿QUÉ MES ES?", font(96 if not L.v else 72), COL["yellow"], sw=10)
         if b["confetti"] and t >= b["confetti"]: confetti(d, L, t - b["confetti"])
     elif kind == "gone":   # ¿qué falta? (memoria): ("scene", "gone", [(objeto, color|None)...], idx_falta, "TEXTO", color) + sa (cierra el telón) + sb (abre: falta uno) + qmark + reveal
         items, miss, lab, cn = b["args"][0], b["args"][1], b["args"][2], b["args"][3]; n = len(items)
