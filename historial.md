@@ -94,3 +94,4 @@ fecha · canal · título · ID de YouTube
 2026-12-29 · Pulso IA · auto · largo · La IA pasó por humana más veces que un humano… ¿aprobó el test de Turing? · QLmblZXxQKQ
 2026-12-31 · Pulso IA · auto · largo · Una IA regateó un auto con nombre falso… y otras 4 locuras reales de la IA · yX3LbStww_w
 2027-01-01 · Peque Planeta · auto · largo · ¡Los meses del año con Tula y Pipo! 📅 Enero, febrero, marzo y más | Para niños · yQoCBXiIxm4
+2027-01-01 · Pulso IA · auto · largo · Zillow dejó que un algoritmo comprara casas… y perdió 881 millones de dólares · MQBsCD4q1Is

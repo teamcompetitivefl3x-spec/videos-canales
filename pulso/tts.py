@@ -15,6 +15,12 @@ PAUSAS = {int(k): float(v) for k, v in json.loads(os.environ.get("PAUSAS", "{}")
 
 # Pronunciación para el TTS (el texto en pantalla no cambia)
 PRON = [
+    (r"\bChaNJestimate\b", "Chan Yestiméit"), (r"\bZestimate\b", "Sestiméit"), (r"\bZillow Prize\b", "Sílou Práis"),
+    (r"\bZillow Offers\b", "Sílou Ófers"), (r"\bZillow\b", "Sílou"), (r"\biBuying\b", "ái báiin"), (r"\bOpendoor\b", "Óupen dor"),
+    (r"\bOfferpad\b", "Ófer pad"), (r"\bRedfin\b", "Rédfin"), (r"\bKeyBanc\b", "Ki Bank"), (r"\bRich Barton\b", "Rich Bárton"),
+    (r"\bBarton\b", "Bárton"), (r"\bStan Humphries\b", "Stan Jámfris"), (r"\bBloomberg\b", "Blúmberg"), (r"\bSeattle\b", "Siátel"),
+    (r"\bPhoenix\b", "Fínix"), (r"\b2006\b", "dos mil seis"), (r"\b2017\b", "dos mil diecisiete"), (r"\b2018\b", "dos mil dieciocho"),
+    (r"\b2019\b", "dos mil diecinueve"), (r"\b2020\b", "dos mil veinte"), (r"\b2021\b", "dos mil veintiuno"), (r"\b2024\b", "dos mil veinticuatro"),
     (r"\bThe Wall Street Journal\b", "De Guol Strit Yérnal"), (r"\bThe Guardian\b", "De Gárdian"), (r"\bHayley Hatsi\b", "Jéili Játsi"),
     (r"\bMelbourne\b", "Mélburn"), (r"\bReshmi Bennett\b", "Réshmi Bénet"), (r"\bDustin Todd Rennells\b", "Dástin Tod Rénels"), (r"\bRennells\b", "Rénels"),
     (r"\bCharlotte Dodds\b", "Shárlot Dods"), (r"\bGodzilla\b", "Godsíla"), (r"\bQuinta Fuerza\b", "Quinta Fuerza"),
